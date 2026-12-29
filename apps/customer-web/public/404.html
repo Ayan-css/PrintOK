@@ -1,79 +1,100 @@
 <!DOCTYPE html>
-<!--
-  Vercel serves this file for any path that matches no route, and it resolves it
-  from the deployment's output root — which for this project is the repository
-  root. That is why it sits here rather than beside the other pages in
-  apps/customer-web/public/. It pulls its stylesheet from there via the
-  catch-all rewrite in vercel.json, so there is no duplicated CSS.
--->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="That PrintOk page could not be found.">
-  <meta name="theme-color" content="#0d0d0d">
-  <meta name="robots" content="noindex">
   <title>Page not found — PrintOk</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
+  <meta name="description" content="That PrintOk page could not be found.">
+  <meta name="robots" content="noindex">
+  <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/scene.css">
+  <link rel="stylesheet" href="/landing.css">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/styles.css">
+  <meta name="theme-color" content="#000000">
 </head>
-<body class="bg-paper">
-  <div class="app-wrapper">
-    <div class="page-container">
+<body data-scene="scroll">
+  <script src="/scene.js"></script>
 
-      <main class="notfound">
-        <p class="notfound-code" aria-hidden="true">404</p>
-        <h1>This page didn't print</h1>
-        <p class="notfound-lede">
-          The link is wrong, or whatever used to be here has moved.
-        </p>
-
-        <div class="notfound-actions">
-          <a href="/" class="btn btn-primary">Back to PrintOk</a>
-          <a href="/register" class="btn btn-outline">List your shop</a>
-        </div>
-
-        <!--
-          A customer who scanned a poster and landed here has a physical QR in
-          front of them and no idea what to do next, so say it plainly rather
-          than leaving them on a dead end.
-        -->
-        <div class="notfound-help">
-          <h2>Scanned a QR code at a shop?</h2>
-          <p>
-            That poster's code may be out of date. Ask the shop to show you its current QR code
-            from its PrintOk dashboard — or pay at the counter as usual.
-          </p>
-        </div>
-
-        <nav class="notfound-links" aria-label="Useful pages">
-          <a href="/#how">How it works</a>
-          <a href="/#pricing">Pricing</a>
-          <a href="/dashboard">Shop login</a>
-          <a href="/contact">Contact us</a>
-        </nav>
-      </main>
-
-      <footer class="landing-footer">
-        <div>
-          <strong><img src="/favicon.svg" alt="" width="16" height="16" class="icon"> PrintOk</strong>
-          <p class="meta-text">Ordering and payments for independent print shops. Operated by Mohd Ayan Nasruddin Ansari, trading as BitWise.</p>
-        </div>
-        <nav class="landing-footer-links" aria-label="Footer">
-          <a href="/privacy">Privacy</a>
-          <a href="/terms">Terms</a>
-          <a href="/refund">Refunds</a>
-        </nav>
-      </footer>
-
+  <header class="top">
+    <div class="grid">
+      <a class="brand" href="/"><img src="/images/mark-white.svg" alt="" width="36" height="36">PrintOk</a>
+      <nav aria-label="Main">
+        <a href="/#how">How it works</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/contact">Contact</a>
+        <a href="/dashboard">Shop login</a>
+      </nav>
     </div>
-  </div>
+  </header>
+
+  <main>
+    <section class="hero hero--short">
+      <div class="grid">
+        <div class="hero-copy">
+          <h1 id="headline">This page didn't print</h1>
+          <script>PrintOkScene.reveal(document.getElementById('headline'));</script>
+          <div class="hero-text">
+            <p>The link is wrong, or whatever used to be here has moved.</p>
+            <a href="/" class="cta">
+              <svg viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
+                <g class="sheet"><path d="M11 2h18v20H11z" fill="#fff"/><path d="M16 9h8M16 14h8" stroke-linecap="round"/></g>
+                <path d="M4 20h32a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V22a2 2 0 0 1 2-2z" class="cta-ink"/><path d="M10 30h12" stroke-linecap="round"/>
+              </svg>
+              Back to PrintOk
+            </a>
+          </div>
+        </div>
+        <canvas class="hero-printer" id="heroPrinter" aria-hidden="true"></canvas>
+      </div>
+    </section>
+
+    <div class="daybreak daybreak--short" aria-hidden="true"></div>
+
+    <div class="day-side">
+      <!--
+        A customer who scanned a poster and landed here has a physical QR in
+        front of them and no idea what to do next, so say it plainly rather
+        than leaving them on a dead end.
+      -->
+      <section class="section">
+        <div class="grid">
+          <div class="c-7">
+            <h2>Scanned a QR code at a shop?</h2>
+            <p class="muted" style="margin-top: 14px">
+              That poster's code may be out of date. Ask the shop to show you its current QR code
+              from its PrintOk dashboard, or pay at the counter as usual.
+            </p>
+          </div>
+          <div class="c-5 ruled">
+            <h3>Run a print shop?</h3>
+            <p><a href="/register">List your shop</a> or <a href="/dashboard">sign in to your dashboard</a>.</p>
+          </div>
+        </div>
+      </section>
+      <div class="closing"></div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="grid">
+      <div class="c-7">
+        <a class="brand" href="/"><img src="/images/mark-white.svg" alt="" width="36" height="36">PrintOk</a>
+        <p>Ordering and payments for independent print shops. Operated by Mohd Ayan Nasruddin Ansari, trading as BitWise.</p>
+      </div>
+      <nav class="c-5" aria-label="Footer">
+        <a href="/dashboard">Shop login</a>
+        <a href="/terms">Terms</a>
+        <a href="/#how">How it works</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/refund">Refunds</a>
+        <a href="/contact">Contact</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script defer src="/landing-glass.js"></script>
 </body>
 </html>

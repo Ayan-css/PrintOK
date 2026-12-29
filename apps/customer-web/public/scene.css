@@ -1,0 +1,136 @@
+/*
+ * Shared by every page: the typefaces, the one accent colour, the street behind
+ * the page, the headline reveal and the main button. scene.js is the other half.
+ */
+
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  /* The one accent: magenta, a printing ink. Change these four and every page,
+     the glass printer's lamp and the sunrise change with them. */
+  --accent: #e5006f;
+  --accent-edge: #8f0045;     /* in shade: the main button's edge */
+  --accent-text: #c4005f;     /* for words on white */
+  --on-accent: #fff;          /* words and lines on top of it */
+
+  /* 0 is night, 1 is day. scene.js moves it with the scroll. */
+  --day: 0;
+}
+
+/* --- Night to day ------------------------------------------------------ */
+
+.scene {
+  position: fixed; inset: 0; z-index: -1;
+  overflow: hidden;
+  background: linear-gradient(#000, #161616 70%, #2b2b2b);
+}
+.scene-day {
+  position: absolute; inset: 0;
+  background: linear-gradient(#c9c9c9, #f1f1f1 62%, #fff);
+  opacity: var(--day);
+}
+.scene-dawn {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(60% 60% at 74% 78%, color-mix(in srgb, var(--accent) 75%, #fff), transparent 72%),
+    linear-gradient(transparent 8%, color-mix(in srgb, var(--accent) 80%, transparent) 78%);
+  opacity: calc(3.6 * var(--day) * (1 - var(--day)));
+}
+.scene-stars { position: absolute; inset: 0; opacity: calc(1 - var(--day) * 2.2); }
+.scene-sun {
+  position: absolute; left: 74%; top: 88%;
+  width: clamp(120px, 15vw, 220px); aspect-ratio: 1; border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 120px 60px rgb(255 255 255 / 0.55);
+  opacity: calc(var(--day) * 1.6);
+  transform: translate(-50%, calc(var(--day) * -70vh));
+}
+.scene-street {
+  position: absolute; inset: auto 0 0; width: 100%; height: min(58vh, 560px);
+  transform: translateY(calc((1 - var(--day)) * 46%));
+}
+/* Each plane of the street has its own night and day grey. */
+.st-far  { fill: rgb(calc(16 + 184 * var(--day)) calc(16 + 184 * var(--day)) calc(16 + 184 * var(--day))); }
+.st-mid  { fill: rgb(calc(24 + 132 * var(--day)) calc(24 + 132 * var(--day)) calc(24 + 132 * var(--day))); }
+.st-near { fill: rgb(calc(10 + 60 * var(--day)) calc(10 + 60 * var(--day)) calc(10 + 60 * var(--day))); }
+.st-line { stroke: rgb(calc(52 + 40 * var(--day)) calc(52 + 40 * var(--day)) calc(52 + 40 * var(--day))); fill: none; stroke-width: 2; }
+/* Lamps still on upstairs, until morning. */
+.st-lit { fill: #fff; opacity: calc(0.5 - var(--day)); }
+.st-road { fill: rgb(calc(5 + 250 * var(--day)) calc(5 + 250 * var(--day)) calc(5 + 250 * var(--day))); }
+/* The open shop's awning: the one bit of colour on the street, once it is light. */
+.st-awning { fill: color-mix(in srgb, var(--accent) calc(var(--day) * 100%), rgb(16 16 16)); }
+.st-shutter { transform: translateY(calc(var(--open, 0) * -150px)); }
+
+/* Letters are split by a script; without it the headline is simply there. */
+.word { display: inline-block; white-space: nowrap; }
+.char {
+  display: inline-block;
+  animation: char-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 940ms); /* the last letter lands at 1.36s */
+}
+@keyframes char-in {
+  from { opacity: 0; transform: translateY(0.38em) rotate(4deg); }
+}
+
+/* --- The one button ---------------------------------------------------- */
+
+.cta {
+  --x: 50%; --y: 50%;
+  position: relative; isolation: isolate;
+  display: inline-flex; align-items: center; gap: 18px;
+  min-height: 76px; padding: 0 36px 0 28px; white-space: nowrap;
+  border: 0; border-radius: 14px;
+  background: var(--accent); color: var(--on-accent);
+  font: 600 var(--t-body)/1 'Inter', system-ui, sans-serif; text-decoration: none;
+  cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  box-shadow: 0 6px 0 var(--accent-edge);
+  transition: transform 160ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (max-width: 359px) { .cta { gap: 12px; padding: 0 20px 0 16px; } }
+/* Light that follows the pointer across the surface. */
+.cta::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: radial-gradient(140px circle at var(--x) var(--y), rgb(255 255 255 / 0.55), transparent 70%);
+  opacity: 0; transition: opacity 200ms;
+}
+.cta svg { width: 40px; height: 44px; overflow: visible; }
+.cta .sheet { transform: translateY(13px); transition: transform 380ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+
+@media (hover: hover) {
+  .cta:hover { transform: translateY(-3px); box-shadow: 0 9px 0 var(--accent-edge); }
+  .cta:hover::before { opacity: 1; }
+}
+.cta:hover .sheet, .cta:focus-visible .sheet { transform: translateY(0); }
+.cta:active, .cta.is-pressed {
+  transform: translateY(5px); box-shadow: 0 1px 0 var(--accent-edge); transition-duration: 60ms;
+}
+.cta:active .sheet, .cta.is-pressed .sheet { transform: translateY(-7px); transition-duration: 120ms; }
+.cta-ring {
+  position: absolute; left: var(--x); top: var(--y); z-index: -1;
+  width: 24px; height: 24px; margin: -12px; border-radius: 50%;
+  border: 2px solid var(--on-accent);
+  animation: ring 520ms ease-out forwards; pointer-events: none;
+}
+.cta-clip { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; }
+@keyframes ring { from { opacity: 0.5; } to { opacity: 0; transform: scale(18); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .char { animation: none; }
+  .cta, .cta .sheet, .cta::before { transition: none; }
+  .cta-ring { display: none; }
+}
+
+/* The sheet that lifts out of the button's icon is white, so its lines are ink. */
+.cta .sheet path + path { stroke: var(--accent); }
+.cta-ink { fill: var(--accent); }

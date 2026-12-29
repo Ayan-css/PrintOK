@@ -496,6 +496,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const stepNav3 = document.getElementById('stepNav3');
     const stepNav4 = document.getElementById('stepNav4');
 
+    // Next sits at the foot of a long form; start each step from its top.
+    const showStepTop = () => {
+      const card = document.getElementById('stepWizard')?.parentElement;
+      if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start' });
+    };
+
     let selectedPlan = 'free';
 
     const planPills = [
@@ -566,6 +572,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         formStep1.hidden = true;
         formStep2.hidden = false;
+        showStepTop();
         stepNav1.classList.remove('active');
         stepNav2.classList.add('active');
       });
@@ -575,6 +582,7 @@ document.addEventListener('DOMContentLoaded', () => {
       btnPrevStep2.addEventListener('click', () => {
         formStep2.hidden = true;
         formStep1.hidden = false;
+        showStepTop();
         stepNav2.classList.remove('active');
         stepNav1.classList.add('active');
       });
@@ -600,6 +608,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         formStep2.hidden = true;
         formStep3.hidden = false;
+        showStepTop();
         stepNav2.classList.remove('active');
         stepNav3.classList.add('active');
       });
@@ -609,6 +618,7 @@ document.addEventListener('DOMContentLoaded', () => {
       btnPrevStep3.addEventListener('click', () => {
         formStep3.hidden = true;
         formStep2.hidden = false;
+        showStepTop();
         stepNav3.classList.remove('active');
         stepNav2.classList.add('active');
       });
@@ -690,6 +700,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             formStep3.hidden = true;
             formStep4.hidden = false;
+            showStepTop();
             stepNav3.classList.remove('active');
             stepNav4.classList.add('active');
 
@@ -1013,6 +1024,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const ctx = ShopContext.read();
     let dashShopId = ctx.shopId || null;
+    // Up here because the first load reads them: declared beside the earnings
+    // code below, they did not exist yet and that tab silently stayed empty.
+    let moneyFrom = '';
+    let moneyTo = '';
     let dashPrinterId = ctx.printerId || null;
     // Resolved once from the session by resolveIdentity(), then reused so the
     // 8-second refresh does not re-fetch it.
@@ -1457,9 +1472,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ---------------------------------------------------------- earnings ---
 
-    let moneyFrom = '';
-    let moneyTo = '';
-
     /**
      * How the money actually reaches this shop.
      *
@@ -1504,7 +1516,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (detail.action) {
         const action = document.createElement('div');
         action.style.marginTop = '6px';
-        action.style.fontWeight = '600';
         action.textContent = detail.action;
         box.append(action);
       }
@@ -1823,7 +1834,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="empty-icon">${icon('store')}</div>
             <div class="empty-title">No Shop Connected</div>
             <div class="empty-sub">Register a shop to see its live queue here, or open this dashboard with <code>?shop=&lt;shopId&gt;</code>.</div>
-            <div style="margin-top:14px;"><a href="/register" class="btn btn-primary btn-sm" style="text-decoration:none;">${icon('store')} Register a Shop</a></div>
+            <div style="margin-top:14px;"><a href="/register" class="btn btn-primary btn-sm">${icon('store')} Register a Shop</a></div>
           </div>`;
       }
       const statusText = document.getElementById('dashAgentStatusText');
@@ -2281,7 +2292,7 @@ document.addEventListener('DOMContentLoaded', () => {
               : o.monthlyPriceCents > 0 ? `Pay &amp; switch to ${escapeHtml(o.name)}` : `Switch to ${escapeHtml(o.name)}`;
 
             return `
-            <div class="pricing-mini-card"${o.isCurrent ? ' style="border: 2px solid var(--color-primary);"' : ''}>
+            <div class="pricing-mini-card${o.isCurrent ? ' is-current' : ''}">
               <div class="pricing-type">${escapeHtml(o.name)}${o.isCurrent ? ' · current' : ''}</div>
               <div class="pricing-rate">${formatRupees(o.monthlyPriceCents)} <span>/ month</span></div>
               <div class="pricing-meta">
@@ -2290,7 +2301,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ${o.maxPrinters} printer${o.maxPrinters === 1 ? '' : 's'} •
                 ${o.maxStaff ?? 1} staff
               </div>
-              <div class="pricing-meta" style="font-weight: 600;">
+              <div class="pricing-meta">
                 At your volume: ${formatRupees(o.wouldCostCents)}/month
               </div>
               <button type="button"
@@ -3202,7 +3213,7 @@ document.addEventListener('DOMContentLoaded', () => {
           description: `Print order from ${payeeName}, via PrintOk`.slice(0, 255),
           order_id: order.orderId,
           notes: { jobId: job.id, shopId: currentShopId || '', shopName: payeeName.slice(0, 200) },
-          theme: { color: '#0e5e6f' },
+          theme: { color: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() },
           handler: async (response) => {
             try {
               const verifyRes = await fetch(`${API_BASE}/api/payments/verify`, {
@@ -3240,6 +3251,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function showJobStatus(job, message) {
       if (screenCustomer) screenCustomer.hidden = true;
       if (screenStatus) screenStatus.hidden = false;
+      // Paying happens at the foot of a long page; the token is at the top of a short one.
+      window.scrollTo(0, 0);
 
       document.getElementById('statusTokenNumber').textContent = `Token ${job.tokenNumber || '#001'}`;
       document.getElementById('stFileName').textContent = job.fileName;

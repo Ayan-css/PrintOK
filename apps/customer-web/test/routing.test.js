@@ -477,19 +477,30 @@ test('customer web routing', async (t) => {
     assert.match(readPublic('landing.js'), /PRINTOK_SUPPORT/, 'the landing page reads the shared config');
   });
 
-  await t.test('the landing page keeps to three type sizes and one accent', async () => {
-    const css = readPublic('landing.css').replace(/\/\*[\s\S]*?\*\//g, '');
-    const sizes = new Set([
-      ...[...css.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1]),
-      ...[...css.matchAll(/font:[^;]*?\s(var\([^)]+\)|[\d.]+(?:px|rem|em))\s*\//g)].map((m) => m[1]),
-    ]);
-    assert.deepStrictEqual([...sizes].sort(), ['var(--t-body)', 'var(--t-heading)', 'var(--t-sub)']);
+  await t.test('every page keeps to three type sizes and one accent', async () => {
+    const TOKENS = ['var(--t-body)', 'var(--t-heading)', 'var(--t-sub)'];
+    for (const file of ['landing.css', 'styles.css', 'scene.css']) {
+      const css = readPublic(file).replace(/\/\*[\s\S]*?\*\//g, '');
+      const sizes = new Set([
+        ...[...css.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1]),
+        ...[...css.matchAll(/font:[^;]*?\s(var\([^)]+\)|[\d.]+(?:px|rem|em))\s*\//g)].map((m) => m[1]),
+      ]);
+      for (const size of sizes) assert.ok(TOKENS.includes(size), `${file} has its own type size: ${size}`);
 
-    // Every hex colour is a grey, except the accent and the button's own shaded edge.
-    const coloured = new Set([...css.matchAll(/#([0-9a-f]{3,6})\b/gi)].map((m) => m[1].toLowerCase())
-      .map((c) => (c.length === 3 ? [...c].map((x) => x + x).join('') : c))
-      .filter((c) => c.slice(0, 2) !== c.slice(2, 4) || c.slice(2, 4) !== c.slice(4, 6)));
-    assert.deepStrictEqual([...coloured].sort(), ['8a6110', 'd99a1e']);
+      // Every hex colour is a grey, except the accent and its three shades.
+      const coloured = new Set([...css.matchAll(/#([0-9a-f]{3,6})\b/gi)].map((m) => m[1].toLowerCase())
+        .map((c) => (c.length === 3 ? [...c].map((x) => x + x).join('') : c))
+        .filter((c) => c.slice(0, 2) !== c.slice(2, 4) || c.slice(2, 4) !== c.slice(4, 6)));
+      const accents = { 'scene.css': ['8f0045', 'c4005f', 'e5006f'], 'styles.css': ['ff6cb0'], 'landing.css': [] };
+      assert.deepStrictEqual([...coloured].sort(), accents[file], `${file} adds a second colour`);
+    }
+    for (const page of ['404', 'admin', 'contact', 'dashboard', 'index', 'print', 'privacy', 'refund', 'register', 'setup', 'terms']) {
+      const html = readPublic(`${page}.html`);
+      assert.match(html, /<link rel="stylesheet" href="\/scene\.css">/, `${page} must use the shared scene`);
+      assert.match(html, /<body data-scene="(scroll|band)">/, `${page} must say how it uses the scene`);
+      assert.doesNotMatch(html, /style="[^"]*(font-size|color)/, `${page} must not set type or colour inline`);
+      assert.doesNotMatch(html, /fonts\.g(oogleapis|static)\.com/, `${page} must not load fonts from another origin`);
+    }
   });
 
   await t.test('the design mock-up is not on the public site', async () => {

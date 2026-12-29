@@ -4,37 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="PrintOk Merchant Registration — Register your stationery shop, select your subscription plan, pair your printer, and generate your shop QR code.">
-  <meta name="theme-color" content="#0d0d0d">
+  <meta name="theme-color" content="#000000">
   <title>Register Shop — PrintOk Merchant Portal</title>
-
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/scene.css">
 
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
-  <!--
-    Applied before the stylesheet paints, so a shop that chose dark never sees
-    a white flash on the way in. Deliberately inline: a deferred script lands
-    after first paint, which is the whole problem. The toggle itself lives in
-    /theme.js, which takes over once the page is up.
-  -->
-  <script>
-    (function () {
-      var chosen = null;
-      try { chosen = localStorage.getItem('printok.theme'); } catch (e) { /* private browsing */ }
-      if (chosen !== 'dark' && chosen !== 'light') {
-        chosen = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-          ? 'dark' : 'light';
-      }
-      document.documentElement.setAttribute('data-theme', chosen);
-    })();
-  </script>
 </head>
-<body class="bg-paper">
+<body data-scene="scroll">
+  <script src="/scene.js"></script>
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <div class="app-wrapper">
@@ -42,37 +23,17 @@
       
       <!-- Top Brand Header -->
       <header class="app-header">
-        <a href="/" class="brand" style="text-decoration: none; color: inherit;">
-          <img class="brand-mark" src="/favicon.svg" alt="" width="36" height="36">
-          <div class="brand-text">
-            <div class="brand-name">PrintOk</div>
-            <div class="brand-tagline">Merchant Onboarding</div>
-          </div>
-        </a>
-        <div style="display: flex; gap: 8px;">
-          <button type="button" id="btnThemeToggle" class="btn btn-outline btn-sm"
-                  aria-pressed="false" title="Switch between light and dark">
-            <span id="themeToggleIcon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/icons.svg#moon"/></svg></span>
-            <span id="themeToggleLabel">Dark</span>
-          </button>
-          <a href="/dashboard" class="btn btn-outline btn-sm" style="text-decoration: none; font-size: 11px;"><svg class="icon" aria-hidden="true"><use href="/icons.svg#store"/></svg> Merchant Dashboard</a>
-        </div>
+        <a href="/" class="brand"><img src="/images/mark-white.svg" alt="" width="36" height="36">PrintOk</a>
+        <a href="/dashboard" class="btn btn-sm">Shop login</a>
       </header>
 
-      <!-- Global Top Navigation Bar -->
-      <nav class="global-nav-bar" aria-label="Merchant Navigation">
-        <a href="/register" class="nav-pill active" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/icons.svg#store"/></svg> Register Shop</a>
-        <a href="/dashboard" class="nav-pill"><svg class="icon" aria-hidden="true"><use href="/icons.svg#zap"/></svg> Merchant Dashboard</a>
-      </nav>
-
       <!-- Main Registration View -->
-      <main class="main-content">
-        
-        <!-- Hero Header -->
-        <div class="hero-banner">
-          <span class="badge badge-success">4-Step Quick Onboarding</span>
-          <h1 class="hero-title" style="margin-top: 6px;">Start Accepting Mobile Print Jobs at Your Shop</h1>
-          <p class="hero-sub">Select your shop plan, pair your printer agent and generate your QR code. Customers see your shop's name when they order and pay; PrintOk collects the payment and pays you out.</p>
+      <main class="signup">
+        <div class="signup-intro" data-night>
+          <h1 id="headline">List your shop for free</h1>
+          <script>PrintOkScene.reveal(document.getElementById('headline'));</script>
+          <p>Add your shop, set your rates, pick a plan and print your QR poster. Customers see your shop's name when they order and pay; PrintOk collects the payment and pays you out.</p>
+          <canvas class="hero-printer" id="heroPrinter" aria-hidden="true"></canvas>
         </div>
 
         <!-- Registration Card Container -->
@@ -82,22 +43,22 @@
           <ol class="step-wizard" id="stepWizard" aria-label="Registration progress">
             <li class="step-item active" id="stepNav1">
               <div class="step-number">1</div>
-              <div class="step-label">Shop Info</div>
+              <div class="step-label">Shop</div>
             </li>
             <li class="step-line" aria-hidden="true"></li>
             <li class="step-item" id="stepNav2">
               <div class="step-number">2</div>
-              <div class="step-label">Rates &amp; UPI</div>
+              <div class="step-label">Rates</div>
             </li>
             <li class="step-line" aria-hidden="true"></li>
             <li class="step-item" id="stepNav3">
               <div class="step-number">3</div>
-              <div class="step-label">Select Plan</div>
+              <div class="step-label">Plan</div>
             </li>
             <li class="step-line" aria-hidden="true"></li>
             <li class="step-item" id="stepNav4">
               <div class="step-number">4</div>
-              <div class="step-label">QR &amp; Agent</div>
+              <div class="step-label">QR code</div>
             </li>
           </ol>
 
@@ -234,40 +195,48 @@
             </div>
 
             <div class="grid-2" role="group" aria-label="Subscription plan">
-              <label class="option-pill active" id="planPillFree" style="text-align: left; padding: 12px;">
+              <label class="option-pill plan-pick active" id="planPillFree">
                 <input type="radio" name="regPlanSelect" value="free" class="sr-only" checked>
-                <div style="font-weight: 800; font-size: 14px;"><svg class="icon" aria-hidden="true"><use href="/icons.svg#gift"/></svg> Free</div>
-                <div style="font-size: 16px; font-weight: 800; color: var(--color-primary);">₹0 <span>/ month</span></div>
-                <div class="meta-text" style="font-size: 10px; margin-top: 4px;">2% platform fee • 1 printer • 1 staff • 100 orders/month</div>
+                <strong>Free</strong>
+                <div>₹0 / month</div>
+                <div class="meta-text">2% platform fee • 1 printer • 1 staff • 100 orders/month</div>
               </label>
 
-              <label class="option-pill" id="planPillStarter" style="text-align: left; padding: 12px;">
+              <label class="option-pill plan-pick" id="planPillStarter">
                 <input type="radio" name="regPlanSelect" value="starter" class="sr-only">
-                <div style="font-weight: 800; font-size: 14px;"><svg class="icon" aria-hidden="true"><use href="/icons.svg#rocket"/></svg> Starter</div>
-                <div style="font-size: 16px; font-weight: 800; color: var(--color-primary);">₹149 <span>/ month</span></div>
-                <div class="meta-text" style="font-size: 10px; margin-top: 4px;">1% platform fee • 2 printers • 3 staff • 1,000 orders/month</div>
+                <strong>Starter</strong>
+                <div>₹149 / month</div>
+                <div class="meta-text">1% platform fee • 2 printers • 3 staff • 1,000 orders/month</div>
               </label>
 
-              <label class="option-pill" id="planPillBusiness" style="text-align: left; padding: 12px;">
+              <label class="option-pill plan-pick" id="planPillBusiness">
                 <input type="radio" name="regPlanSelect" value="business" class="sr-only">
-                <div style="font-weight: 800; font-size: 14px;"><svg class="icon" aria-hidden="true"><use href="/icons.svg#zap"/></svg> Business</div>
-                <div style="font-size: 16px; font-weight: 800; color: var(--color-primary);">₹349 <span>/ month</span></div>
-                <div class="meta-text" style="font-size: 10px; margin-top: 4px;">0.5% platform fee • 5 printers • 8 staff • 4,000 orders/month</div>
+                <strong>Business</strong>
+                <div>₹349 / month</div>
+                <div class="meta-text">0.5% platform fee • 5 printers • 8 staff • 4,000 orders/month</div>
               </label>
 
-              <label class="option-pill" id="planPillPro" style="text-align: left; padding: 12px;">
+              <label class="option-pill plan-pick" id="planPillPro">
                 <input type="radio" name="regPlanSelect" value="pro" class="sr-only">
-                <div style="font-weight: 800; font-size: 14px;"><svg class="icon" aria-hidden="true"><use href="/icons.svg#crown"/></svg> Pro</div>
-                <div style="font-size: 16px; font-weight: 800; color: var(--color-primary);">₹699 <span>/ month</span></div>
-                <div class="meta-text" style="font-size: 10px; margin-top: 4px;">No platform fee • 10 printers • 15 staff • 10,000 orders/month</div>
+                <strong>Pro</strong>
+                <div>₹699 / month</div>
+                <div class="meta-text">No platform fee • 10 printers • 15 staff • 10,000 orders/month</div>
               </label>
 
-              <p class="meta-text" style="font-size: 11px; margin-top: 10px;">
+              <p class="meta-text" style="margin-top: 10px;">
                 Paid plans are billed monthly through Razorpay — you will be taken there to set up
                 the payment once your shop is created. Razorpay's payment processing charges are
                 separate from the PrintOk platform fee on every plan.
               </p>
             </div>
+
+            <!-- Checked by the API as well: a shop cannot be created without it. -->
+            <label class="form-check" for="regAcceptTerms">
+              <input type="checkbox" id="regAcceptTerms" required>
+              <span>I agree to the PrintOk <a href="/terms" target="_blank" rel="noopener">Terms &amp; Conditions</a>
+                and applicable policies, including the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+                and <a href="/refund" target="_blank" rel="noopener">Refund Policy</a>.</span>
+            </label>
 
             <div class="grid-2" style="margin-top: 14px;">
               <button type="button" id="btnPrevStep3" class="btn btn-outline">
@@ -277,22 +246,13 @@
                 Create my shop
               </button>
             </div>
-
-            <!-- Checked by the API as well: a shop cannot be created without it. -->
-            <label class="form-check" for="regAcceptTerms" style="display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; font-size: 13px;">
-              <input type="checkbox" id="regAcceptTerms" required style="margin-top: 3px;">
-              <span>I agree to the PrintOk <a href="/terms" target="_blank" rel="noopener">Terms &amp; Conditions</a>
-                and applicable policies, including the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>
-                and <a href="/refund" target="_blank" rel="noopener">Refund Policy</a>.</span>
-            </label>
           </div>
 
           <!-- STEP 4 RESULT: QR Code & Agent Downloads -->
           <div id="formStep4" class="wizard-pane" hidden>
             <div class="registration-success-banner">
-              <div class="success-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#party-popper"/></svg></div>
-              <h3>Shop &amp; Plan Activated Successfully!</h3>
-              <p>Your shop is live on PrintOk. Place your QR poster on your shop counter and download the Windows Agent.</p>
+              <h3>Your shop is live</h3>
+              <p>Place your QR poster on your shop counter and download the Windows Agent.</p>
             </div>
 
             <!-- QR Code Display Box -->
@@ -310,7 +270,7 @@
                 <button type="button" id="btnDownloadPosterPng" class="btn btn-secondary btn-sm">
                   <svg class="icon" aria-hidden="true"><use href="/icons.svg#download"/></svg> Download QR Poster (PNG)
                 </button>
-                <a id="btnGoToDashboard" href="/dashboard" class="btn btn-primary btn-sm" style="text-decoration: none; text-align: center;">
+                <a id="btnGoToDashboard" href="/dashboard" class="btn btn-primary btn-sm">
                   <svg class="icon" aria-hidden="true"><use href="/icons.svg#zap"/></svg> Open Control Dashboard
                 </a>
               </div>
@@ -320,7 +280,6 @@
             <div class="card card--accent" style="margin-top: 16px;">
               <div class="card-header">
                 <h4 class="card-title"><svg class="icon" aria-hidden="true"><use href="/icons.svg#printer"/></svg> Windows Agent Installation</h4>
-                <span class="badge badge-queued">Shop PC Setup</span>
               </div>
 
               <div class="key-value-list">
@@ -339,10 +298,10 @@
               </div>
 
               <div class="grid-2" style="margin-top: 12px;">
-                <a id="btnDownloadAgentExe" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration: none; text-align: center;">
+                <a id="btnDownloadAgentExe" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
                   <svg class="icon" aria-hidden="true"><use href="/icons.svg#download"/></svg> Download PrintAgent.exe
                 </a>
-                <a id="btnDownloadAgentConfig" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="text-decoration: none; text-align: center;">
+                <a id="btnDownloadAgentConfig" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
                   <svg class="icon" aria-hidden="true"><use href="/icons.svg#settings"/></svg> Auto-Config (.json)
                 </a>
               </div>
@@ -357,18 +316,19 @@
       <!-- Footer -->
       <footer class="app-footer">
         <div>PrintOk — ordering and payments for independent print shops. Operated by Mohd Ayan Nasruddin Ansari, trading as BitWise.</div>
-        <div style="margin-top: 4px;">
-          <a href="/" style="color: var(--color-primary); font-weight:600;">About PrintOk</a> •
-          <a href="/dashboard" style="color: var(--color-primary); font-weight:600;">Merchant Dashboard</a> •
-          <a href="/terms" style="color: var(--color-primary); font-weight:600;">Terms</a> •
-          <a href="/privacy" style="color: var(--color-primary); font-weight:600;">Privacy</a> •
-          <a href="/contact" style="color: var(--color-primary); font-weight:600;">Contact</a>
-        </div>
+        <nav class="app-footer-links" aria-label="Policies and support">
+          <a href="/">About PrintOk</a>
+          <a href="/dashboard">Merchant Dashboard</a>
+          <a href="/terms">Terms</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/contact">Contact</a>
+        </nav>
       </footer>
 
     </div>
   </div>
 
   <script src="/app.js" defer></script>
+  <script src="/landing-glass.js" defer></script>
 </body>
 </html>

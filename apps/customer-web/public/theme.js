@@ -58,7 +58,7 @@
       }
 
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', dark ? '#121210' : '#0d0d0d');
+      if (meta) meta.setAttribute('content', '#000000');
     },
 
     init() {

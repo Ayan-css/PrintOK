@@ -26,6 +26,8 @@
   var gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true, powerPreference: 'low-power' });
   if (!gl || !gl.getExtension('OES_standard_derivatives')) return;
 
+  var hex = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  var accent = [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16) / 255; });
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // --- Shaders ---------------------------------------------------------------
@@ -393,7 +395,7 @@
     paint(0.16); put(meshes.lip, move(0, -0.13, 0.925));
     // The one spot of the page's accent, lit while there is work to do.
     var glow = printing ? 1.35 + 0.35 * Math.sin(seconds * 4) : 0.55;
-    gl.uniform3f(solid.at.colour, 0.851 * glow, 0.604 * glow, 0.118 * glow);
+    gl.uniform3f(solid.at.colour, accent[0] * glow, accent[1] * glow, accent[2] * glow);
     put(meshes.lamp, move(-0.98, 0.26, 0.93));
 
     gl.enable(gl.BLEND); gl.enable(gl.CULL_FACE); gl.depthMask(false);

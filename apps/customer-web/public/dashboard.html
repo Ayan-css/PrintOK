@@ -4,13 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="PrintOk Merchant Control Dashboard — Manage live print queue, approve cash payments, monitor agent connectivity, and update rates.">
-  <meta name="theme-color" content="#0d0d0d">
+  <meta name="theme-color" content="#000000">
   <title>Merchant Dashboard — PrintOk</title>
-
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/scene.css">
 
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -38,7 +35,8 @@
     })();
   </script>
 </head>
-<body class="bg-paper">
+<body data-scene="band">
+  <script src="/scene.js"></script>
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <div class="app-wrapper">
@@ -46,13 +44,7 @@
       
       <!-- Top Navigation Header -->
       <header class="app-header">
-        <a href="/" class="brand" style="text-decoration: none; color: inherit;">
-          <img class="brand-mark" src="/favicon.svg" alt="" width="36" height="36">
-          <div class="brand-text">
-            <div class="brand-name">PrintOk</div>
-            <div class="brand-tagline">Merchant Console</div>
-          </div>
-        </a>
+        <a href="/" class="brand"><img src="/images/mark-white.svg" alt="" width="36" height="36">PrintOk</a>
 
         <!-- Agent Telemetry Live Badge -->
         <div class="agent-live-pill" id="dashTelemetryPill" role="status" aria-live="polite">
@@ -60,46 +52,24 @@
           <span id="dashAgentStatusText">Checking Agent...</span>
         </div>
 
-        <div style="display: flex; gap: 8px;">
+        <div class="header-actions">
           <button id="btnRefreshQueue" class="btn btn-outline btn-sm" type="button" title="Refresh Live Queue">
             <svg class="icon" aria-hidden="true"><use href="/icons.svg#refresh-cw"/></svg> Refresh
           </button>
-          <a href="/register" class="btn btn-secondary btn-sm" style="text-decoration: none; font-size: 11px;">+ New Shop</a>
+          <a href="/register" class="btn btn-outline btn-sm">New shop</a>
         </div>
       </header>
 
       <!-- SIGN IN GATE -->
       <section id="merchantLoginView" class="merchant-auth-view" hidden>
         <div class="auth-split">
-
-          <!-- Left: brand panel -->
-          <div class="auth-brand-panel">
-            <a href="/" class="auth-brand-panel__logo" aria-label="PrintOk home">
-              <img src="/favicon.svg" alt="">
-              <span class="auth-brand-panel__logo-name">PrintOk</span>
-            </a>
-
-            <div class="auth-brand-panel__body">
-              <h2 class="auth-brand-panel__title">Your shop,<br>your queue</h2>
-              <p class="auth-brand-panel__sub">
-                Approve cash jobs, monitor your print agent, and track daily earnings — all in one place.
-              </p>
-              <ul class="auth-brand-features">
-                <li>Live print queue &amp; job approvals</li>
-                <li>Agent connectivity status</li>
-                <li>Rate card &amp; pricing control</li>
-                <li>Daily earnings &amp; payout details</li>
-              </ul>
-            </div>
-
-            <p class="auth-brand-panel__footer">Merchant console · PrintOk</p>
+          <div class="auth-side">
+            <h1 data-reveal>Shop sign in</h1>
+            <p id="merchantAuthSubtitle">Sign in to manage your print queue.</p>
+            <canvas class="hero-printer" id="heroPrinter" aria-hidden="true"></canvas>
           </div>
 
-          <!-- Right: sign-in form -->
           <div class="auth-form-panel">
-            <p class="auth-form-panel__eyebrow">Merchant console</p>
-            <h1 class="auth-form-panel__title">Shop Sign In</h1>
-            <p class="auth-form-panel__sub" id="merchantAuthSubtitle">Sign in to manage your print queue.</p>
 
             <form id="formMerchantLogin" autocomplete="on">
               <div class="form-group">
@@ -141,23 +111,12 @@
       -->
       <section id="merchantForgotView" class="merchant-auth-view" hidden>
         <div class="auth-split">
-
-          <div class="auth-brand-panel">
-            <a href="/" class="auth-brand-panel__logo" aria-label="PrintOk home">
-              <img src="/favicon.svg" alt="">
-              <span class="auth-brand-panel__logo-name">PrintOk</span>
-            </a>
-            <div class="auth-brand-panel__body">
-              <h2 class="auth-brand-panel__title">Forgot your<br>password?</h2>
-              <p class="auth-brand-panel__sub">No worries — we'll email you a one-time link.</p>
-            </div>
-            <p class="auth-brand-panel__footer">Merchant console · PrintOk</p>
+          <div class="auth-side">
+            <h1 data-reveal>Reset your password</h1>
+            <p>We will email you a link. It works once and expires in 30 minutes.</p>
           </div>
 
           <div class="auth-form-panel">
-            <p class="auth-form-panel__eyebrow">Account recovery</p>
-            <h1 class="auth-form-panel__title">Reset your password</h1>
-            <p class="auth-form-panel__sub">We will email you a link. It works once and expires in 30 minutes.</p>
 
             <form id="formForgotPassword">
               <div class="form-group">
@@ -189,24 +148,12 @@
       -->
       <section id="merchantResetView" class="merchant-auth-view" hidden>
         <div class="auth-split">
-
-          <div class="auth-brand-panel">
-            <a href="/" class="auth-brand-panel__logo" aria-label="PrintOk home">
-              <img src="/favicon.svg" alt="">
-              <span class="auth-brand-panel__logo-name">PrintOk</span>
-            </a>
-            <div class="auth-brand-panel__body">
-              <h2 class="auth-brand-panel__title">Choose a<br>new password</h2>
-              <p class="auth-brand-panel__sub">At least 12 characters. Make it strong.</p>
-            </div>
-            <p class="auth-brand-panel__footer">Merchant console · PrintOk</p>
+          <div class="auth-side">
+            <h1 data-reveal>Choose a new password</h1>
+            <p>At least 12 characters. Don't reuse old passwords.</p>
           </div>
 
-
           <div class="auth-form-panel">
-            <p class="auth-form-panel__eyebrow">Account recovery</p>
-            <h1 class="auth-form-panel__title">Choose a new password</h1>
-            <p class="auth-form-panel__sub">At least 12 characters. Don't reuse old passwords.</p>
 
             <form id="formResetPassword">
               <div class="form-group">
@@ -238,26 +185,20 @@
 
 
       <div id="dashboardView" hidden>
-      <!-- GLOBAL TOP NAVIGATION BAR -->
-      <nav class="global-nav-bar" aria-label="Merchant Navigation">
-        <a href="/dashboard" class="nav-pill active" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/icons.svg#zap"/></svg> Merchant Dashboard</a>
-        <a href="/register" class="nav-pill"><svg class="icon" aria-hidden="true"><use href="/icons.svg#store"/></svg> Register Shop</a>
-      </nav>
-
       <!-- Main Dashboard Grid -->
       <main class="main-content">
 
         <!-- Header Shop Info Banner -->
-        <div class="dash-shop-header">
+        <div class="dash-shop-header on-night">
           <div>
             <div class="dash-shop-badge" id="dashShopIdBadge">Shop ID: --</div>
-            <h1 class="dash-shop-title" id="dashShopTitle">Metro Print &amp; Stationers</h1>
+            <h1 class="dash-shop-title" id="dashShopTitle" data-reveal>Metro Print &amp; Stationers</h1>
             <div class="dash-printer-subtitle" id="dashPrinterTitle">Canon ImageRUNNER 2525</div>
           </div>
           <div class="dash-header-actions">
             <!-- The wizard is a page of its own rather than a seventh tab here:
                  six nested tabs inside a tab is not navigation anyone follows. -->
-            <a id="btnBusinessSetup" href="/setup" class="btn btn-outline btn-sm" style="text-decoration: none;">
+            <a id="btnBusinessSetup" href="/setup" class="btn btn-outline btn-sm">
               <svg class="icon" aria-hidden="true"><use href="/icons.svg#settings"/></svg> Business Setup
             </a>
             <button type="button" id="btnThemeToggle" class="btn btn-outline btn-sm"
@@ -265,49 +206,49 @@
               <span id="themeToggleIcon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/icons.svg#moon"/></svg></span>
               <span id="themeToggleLabel">Dark</span>
             </button>
-            <a id="btnCustomerLink" href="/" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="text-decoration: none;">
+            <a id="btnCustomerLink" href="/" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
               <svg class="icon" aria-hidden="true"><use href="/icons.svg#smartphone"/></svg> Open Customer View
             </a>
             <button type="button" id="btnSignOut" class="btn btn-outline btn-sm"
                     title="Sign out of this shop on this PC">
-              ⏻ Sign out
+              Sign out
             </button>
           </div>
         </div>
 
         <!-- KPI Metrics Grid -->
-        <div class="kpi-grid">
+        <div class="kpi-grid" data-band-end>
           <div class="kpi-card">
             <div class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#wallet"/></svg></div>
             <div class="kpi-body">
-              <div class="kpi-label">Today's Revenue</div>
+              <div class="kpi-label">Revenue today</div>
               <div class="kpi-value" id="statTodayRevenue">₹0.00</div>
-              <div class="kpi-sub">Direct Payouts</div>
+              <div class="kpi-sub">Paid orders</div>
             </div>
           </div>
 
           <div class="kpi-card">
             <div class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#zap"/></svg></div>
             <div class="kpi-body">
-              <div class="kpi-label">Queued Jobs</div>
+              <div class="kpi-label">Jobs waiting</div>
               <div class="kpi-value" id="statQueuedCount">0</div>
-              <div class="kpi-sub">Awaiting Agent / Cash</div>
+              <div class="kpi-sub">For the printer or cash</div>
             </div>
           </div>
 
           <div class="kpi-card">
             <div class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#file-text"/></svg></div>
             <div class="kpi-body">
-              <div class="kpi-label">Printed Pages</div>
+              <div class="kpi-label">Pages printed</div>
               <div class="kpi-value" id="statPrintedPages">0</div>
-              <div class="kpi-sub">Total Spooled</div>
+              <div class="kpi-sub">So far</div>
             </div>
           </div>
 
           <div class="kpi-card">
             <div class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#printer"/></svg></div>
             <div class="kpi-body">
-              <div class="kpi-label">Agent Latency</div>
+              <div class="kpi-label">Agent latency</div>
               <div class="kpi-value" id="statAgentLatency">-- ms</div>
               <div class="kpi-sub" id="statAgentStatusSub">Heartbeat 30s</div>
             </div>
@@ -315,7 +256,7 @@
         </div>
 
         <!-- Tabbed Dashboard Navigation -->
-        <div class="card card--elevated" style="padding: 0;">
+        <div class="card" style="padding: 0; gap: 0;">
           <div class="dash-tabs-bar">
             <div class="dash-tabs-group" role="tablist" aria-label="Dashboard sections">
             <button class="dash-tab-btn active" id="tabBtnQueue" data-tab="tabQueue" type="button"
@@ -475,7 +416,6 @@
               <div class="card card--accent">
                 <div class="card-header">
                   <h4 class="card-title"><svg class="icon" aria-hidden="true"><use href="/icons.svg#printer"/></svg> Windows Agent Configuration</h4>
-                  <span class="badge badge-queued">Shop PC Setup</span>
                 </div>
 
                 <div class="key-value-list">
@@ -494,10 +434,10 @@
                 </div>
 
                 <div class="grid-2" style="margin-top: 12px;">
-                  <a id="btnDownloadAgentExe" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration: none; text-align: center;">
+                  <a id="btnDownloadAgentExe" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
                     <svg class="icon" aria-hidden="true"><use href="/icons.svg#download"/></svg> Download Agent for Windows
                   </a>
-                  <a id="btnDownloadAgentConfigFile" href="#" target="_blank" class="btn btn-secondary btn-sm" style="text-decoration: none; text-align: center;">
+                  <a id="btnDownloadAgentConfigFile" href="#" target="_blank" class="btn btn-secondary btn-sm">
                     <svg class="icon" aria-hidden="true"><use href="/icons.svg#settings"/></svg> Auto-Config (.json)
                   </a>
                 </div>
@@ -564,7 +504,7 @@
                   </div>
                 </div>
 
-                <div id="agentStatusText" class="meta-text" style="margin-top: 8px; font-weight: 600; color: var(--color-primary-text);">
+                <div id="agentStatusText" class="meta-text" style="margin-top: 8px;">
                   Agent Status: Offline
                 </div>
               </div>
@@ -588,12 +528,12 @@
               </div>
               <div class="stat-card">
                 <div class="stat-label">Gateway &amp; Platform Fees</div>
-                <div class="stat-value" id="statTotalDeductions" style="color: var(--color-danger);">₹0.00</div>
-                <div class="meta-text" style="font-size: 10px;">2% Razorpay (+18% GST) + Commission</div>
+                <div class="stat-value" id="statTotalDeductions">₹0.00</div>
+                <div class="meta-text">2% Razorpay (+18% GST) + Commission</div>
               </div>
               <div class="stat-card">
                 <div class="stat-label">Net Available Payout</div>
-                <div class="stat-value" id="statNetAvailable" style="color: var(--color-success);">₹0.00</div>
+                <div class="stat-value" id="statNetAvailable">₹0.00</div>
               </div>
             </div>
 
@@ -614,7 +554,7 @@
               <div class="key-value-list" style="margin-top: 12px;">
                 <div class="key-value-row">
                   <span>Net transferable balance:</span>
-                  <strong id="dashWithdrawBalance" style="color: var(--color-success); font-size: 16px;">₹0.00</strong>
+                  <strong id="dashWithdrawBalance">₹0.00</strong>
                 </div>
               </div>
 
@@ -642,9 +582,9 @@
                 </div>
 
                 <div id="payoutDetailsError" class="form-error" hidden></div>
-                <div id="payoutDetailsSaved" class="form-help" hidden style="color: var(--color-success); font-weight: 600;"></div>
+                <div id="payoutDetailsSaved" class="form-help" hidden></div>
 
-                <div style="margin-top: 10px; display: flex; gap: 10px;">
+                <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 10px;">
                   <button type="submit" id="btnSavePayoutDetails" class="btn btn-primary">
                     Save payout details
                   </button>
@@ -693,7 +633,7 @@
                   <input type="text" id="rzpContactName" class="form-input" minlength="4" maxlength="255" required>
                   <label class="form-label" for="rzpLegalName" style="margin-top: 8px;">Legal business name (if different from the shop name)</label>
                   <input type="text" id="rzpLegalName" class="form-input" maxlength="200">
-                  <label style="display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; font-size: 12px;">
+                  <label style="display: flex; gap: 8px; align-items: flex-start; margin-top: 10px;">
                     <input type="checkbox" id="rzpTnc" required style="margin-top: 2px;">
                     <span>I accept Razorpay's terms for receiving payments through Razorpay Route.</span>
                   </label>
@@ -729,8 +669,8 @@
 
       <!-- Footer -->
       <footer class="app-footer">
-        <div>PrintOk Merchant Control Dashboard</div>
-        <div style="margin-top: 4px;"><a href="/" style="color: var(--color-primary-text); font-weight:600;">Customer Interface</a> • <a href="/register" style="color: var(--color-primary-text); font-weight:600;">Register New Shop</a></div>
+        <div>PrintOk shop dashboard</div>
+        <nav class="app-footer-links" aria-label="Footer"><a href="/">About PrintOk</a><a href="/register">List another shop</a><a href="/contact">Contact</a></nav>
       </footer>
 
       </div>
@@ -741,5 +681,6 @@
   <script src="/session.js" defer></script>
   <script src="/poster.js" defer></script>
   <script src="/app.js"></script>
+  <script src="/landing-glass.js" defer></script>
 </body>
 </html>

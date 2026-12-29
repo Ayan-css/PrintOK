@@ -314,28 +314,32 @@
 
   // ------------------------------------------------------------------- UI ---
 
+  // Canvas and SVG need the colour itself. Read when drawing: the warp maths in
+  // this file is also loaded outside a browser, by its tests.
+  const accent = () => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#e5006f';
+
   const CSS = `
-  .scan-overlay{position:fixed;inset:0;z-index:1000;background:#0b1d21;color:#fbfaf7;display:flex;flex-direction:column;
+  .scan-overlay{position:fixed;inset:0;z-index:1000;background:#000;color:#fff;display:flex;flex-direction:column;
     padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);font-family:inherit}
   .scan-top,.scan-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px}
-  .scan-top h2{font-size:16px;margin:0}
+  .scan-top h2{font-size:var(--t-body);margin:0}
   .scan-stage{flex:1;position:relative;display:grid;place-items:center;overflow:hidden;touch-action:none}
   .scan-stage video,.scan-stage canvas.scan-view{max-width:100%;max-height:100%;display:block}
   .scan-btn{background:rgba(255,255,255,.1);color:inherit;border:1px solid rgba(255,255,255,.25);border-radius:10px;
-    padding:10px 14px;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-  .scan-btn.primary{background:#d99a1e;border-color:#d99a1e;color:#10262b;font-weight:700}
-  .scan-shutter{width:68px;height:68px;border-radius:50%;border:4px solid #fbfaf7;background:#fbfaf7;box-shadow:inset 0 0 0 4px #0b1d21;cursor:pointer}
-  .scan-handle{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid #d99a1e;
-    background:rgba(217,154,30,.25);touch-action:none;cursor:grab}
+    padding:10px 14px;font:inherit;font-size:var(--t-body);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .scan-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+  .scan-shutter{width:68px;height:68px;border-radius:50%;border:4px solid #fff;background:#fff;box-shadow:inset 0 0 0 4px #000;cursor:pointer}
+  .scan-handle{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid var(--accent);
+    background:color-mix(in srgb,var(--accent) 25%,transparent);touch-action:none;cursor:grab}
   .scan-svg{position:absolute;inset:0;pointer-events:none}
-  .scan-loupe{position:absolute;width:110px;height:110px;border-radius:50%;border:3px solid #fbfaf7;overflow:hidden;pointer-events:none;
+  .scan-loupe{position:absolute;width:110px;height:110px;border-radius:50%;border:3px solid #fff;overflow:hidden;pointer-events:none;
     box-shadow:0 6px 18px rgba(0,0,0,.5)}
   .scan-chips{display:flex;gap:6px;flex-wrap:wrap}
-  .scan-chip{background:none;color:inherit;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
-  .scan-chip[aria-pressed="true"]{background:#fbfaf7;color:#10262b}
+  .scan-chip{background:none;color:inherit;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 12px;font:inherit;font-size:var(--t-body);cursor:pointer}
+  .scan-chip[aria-pressed="true"]{background:#fff;color:#000}
   .scan-thumbs{display:flex;gap:6px;overflow-x:auto;padding:0 14px}
   .scan-thumbs img{height:54px;border-radius:4px;border:1px solid rgba(255,255,255,.3)}
-  .scan-note{font-size:13px;opacity:.8;padding:0 14px}
+  .scan-note{font-size:var(--t-body);opacity:.8;padding:0 14px}
   `;
 
   function el(tag, attrs = {}, children = []) {
@@ -459,7 +463,7 @@
       svg.setAttribute('viewBox', `0 0 ${view.width} ${view.height}`);
       const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
       poly.setAttribute('fill', 'rgba(217,154,30,0.15)');
-      poly.setAttribute('stroke', '#d99a1e');
+      poly.setAttribute('stroke', accent());
       poly.setAttribute('stroke-width', '2');
       svg.append(poly);
       const loupe = el('canvas', { class: 'scan-loupe', width: 110, height: 110, hidden: '' });
@@ -508,7 +512,7 @@
         const sx = x / scale, sy = y / scale;
         lctx.fillStyle = '#000'; lctx.fillRect(0, 0, 110, 110);
         lctx.drawImage(source, sx - 27, sy - 27, 55, 55, 0, 0, 110, 110);
-        lctx.strokeStyle = '#d99a1e'; lctx.lineWidth = 2;
+        lctx.strokeStyle = accent(); lctx.lineWidth = 2;
         lctx.beginPath(); lctx.moveTo(55, 40); lctx.lineTo(55, 70); lctx.moveTo(40, 55); lctx.lineTo(70, 55); lctx.stroke();
       }
       draw();
@@ -612,18 +616,18 @@
     const K = canvas.width / PAGE[0]; // preview pixels per mm
 
     function draw() {
-      ctx.fillStyle = '#e9e5dc'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#e4e4e4'; ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = '#fff'; ctx.fillRect(4, 4, canvas.width - 8, canvas.height - 8);
       const x = ((PAGE[0] - w) / 2) * K;
       [['front', TOP], ['back', TOP + h + GAP]].forEach(([side, y]) => {
         const img = sides[side];
         if (img) cover(ctx, img, x, y * K, w * K, h * K);
-        else { ctx.fillStyle = '#f1efe9'; ctx.fillRect(x, y * K, w * K, h * K); ctx.fillStyle = '#8a8f8c'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(side === 'front' ? 'Front' : 'Back', x + (w * K) / 2, (y + h / 2) * K + 4); }
-        ctx.strokeStyle = '#0e5e6f'; ctx.lineWidth = 1.5; ctx.strokeRect(x, y * K, w * K, h * K);
+        else { ctx.fillStyle = '#f0f0f0'; ctx.fillRect(x, y * K, w * K, h * K); ctx.fillStyle = '#636363'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(side === 'front' ? 'Front' : 'Back', x + (w * K) / 2, (y + h / 2) * K + 4); }
+        ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.strokeRect(x, y * K, w * K, h * K);
       });
       // The drag handle, on the front card's bottom-right corner.
       const hx = x + w * K, hy = (TOP + h) * K;
-      ctx.fillStyle = '#d99a1e'; ctx.beginPath(); ctx.arc(hx, hy, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = accent(); ctx.beginPath(); ctx.arc(hx, hy, 8, 0, Math.PI * 2); ctx.fill();
       $('idSizeLabel').textContent = `${Math.round(w)} × ${Math.round(h)} mm`;
       $('idWidth').value = Math.round(w); $('idHeight').value = Math.round(h);
       $('btnMakeIdPage').disabled = !(sides.front && sides.back);

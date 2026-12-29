@@ -3,177 +3,217 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="When a PrintOk order can be cancelled, when it is refunded, and how long a refund takes.">
-  <meta name="theme-color" content="#0d0d0d">
   <title>Cancellation &amp; Refund Policy — PrintOk</title>
+  <meta name="description" content="When a PrintOk order can be cancelled, when it is refunded, and how long a refund takes.">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
+  <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/scene.css">
+  <link rel="stylesheet" href="/landing.css">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/styles.css">
+  <meta name="theme-color" content="#000000">
 </head>
-<body class="bg-paper">
-  <div class="app-wrapper">
-    <div class="page-container page-container--reading">
+<body data-scene="scroll">
+  <script src="/scene.js"></script>
 
-      <nav class="legal-nav" aria-label="Breadcrumb">
-        <a href="/">← PrintOk</a>
+  <header class="top">
+    <div class="grid">
+      <a class="brand" href="/"><img src="/images/mark-white.svg" alt="" width="36" height="36">PrintOk</a>
+      <nav aria-label="Main">
+        <a href="/#how">How it works</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/contact">Contact</a>
+        <a href="/dashboard">Shop login</a>
       </nav>
-
-      <article class="legal">
-        <h1>Cancellation &amp; Refund Policy</h1>
-        <p class="legal-meta">
-          Last updated: <strong>25 September 2026</strong> · Forms part of the
-          <a href="/terms">Terms &amp; Conditions</a>.
-        </p>
-
-        <div class="legal-callout" role="note">
-          <p>
-            <strong>The rule of thumb.</strong> Before it prints, you can cancel and get your money
-            back. Once paper and toner have been used, it cannot be un-printed — but if the printing
-            went wrong, you are refunded or reprinted.
-          </p>
-        </div>
-
-        <h2>1. Cancelling before printing</h2>
-        <p>
-          <strong>Before you pay</strong>, there is nothing to cancel: close the page or the payment
-          window and the order simply stays unpaid. It is never sent to print and costs nothing.
-        </p>
-        <p>
-          <strong>After paying, before it prints</strong>, there is no cancel button on the order
-          page — a paid order usually goes to the shop's printer within moments. To stop it, ask the
-          shop at the counter straight away: the shop can decline the order from its dashboard, and
-          declining a paid order refunds the full amount to you automatically. If you cannot reach
-          the shop, contact PrintOk support (see <a href="/contact">Contact</a>) with your order
-          reference. If the order had not printed, the full amount is refunded.
-        </p>
-
-        <h2>2. Once printing has started</h2>
-        <p>
-          Printing consumes paper and toner that cannot be recovered, so an order that has printed
-          correctly, to the settings you chose, is <strong>not refundable</strong> simply because you
-          changed your mind.
-        </p>
-
-        <h2>3. When you are refunded anyway</h2>
-        <p>A <strong>full refund</strong> is due where:</p>
-        <ul>
-          <li>you paid but the job never printed;</li>
-          <li>the shop refused, cancelled or could not fulfil the job;</li>
-          <li>
-            the printout does not match the settings you paid for — printed in black and white when
-            you paid for colour, single sided when you paid for double, wrong page range, wrong
-            paper size, wrong number of copies;
-          </li>
-          <li>
-            the printout is unusable through a fault at the shop — blank or streaked pages, jammed
-            or damaged paper, toner failure;
-          </li>
-          <li>you were charged twice for the same job;</li>
-          <li>you were charged an amount other than the total shown before you paid.</li>
-        </ul>
-        <p>
-          A <strong>partial refund</strong> applies where only some of the order was affected — for
-          example, three of ten copies unusable means those three are refunded.
-        </p>
-        <p>
-          At the shop's discretion, a reprint may be offered instead of a refund. You are not obliged
-          to accept it.
-        </p>
-
-        <h2>4. When a refund is not due</h2>
-        <ul>
-          <li>The job printed correctly and you changed your mind.</li>
-          <li>
-            The document itself was wrong — wrong file, wrong version, a typo, formatting that came
-            out as the file specified. The preview shows the pages before you pay, so check it.
-          </li>
-          <li>You chose the wrong settings and the job printed as chosen.</li>
-          <li>You did not collect the printout.</li>
-        </ul>
-
-        <h2>5. How to ask</h2>
-        <p>
-          <strong>Speak to the shop first.</strong> They have the printout and can usually resolve it
-          on the spot with a reprint or a cash refund.
-        </p>
-        <p>
-          If that does not resolve it, contact us within <strong>7 days</strong> of the order with
-          your <strong>token number</strong> and a short description of the problem, through the
-          <a href="/#contact">contact form</a>. A photo of the printout helps.
-        </p>
-
-        <h2>6. How long it takes</h2>
-        <ul>
-          <li>We acknowledge a refund request within <strong>48 hours</strong>.</li>
-          <li>We decide within <strong>7 working days</strong>, after checking with the shop.</li>
-          <li>
-            An approved refund is initiated through Razorpay within <strong>2 working days</strong>
-            of the decision.
-          </li>
-          <li>
-            The money reaches you in <strong>5–7 working days</strong> from then, depending on your
-            bank or UPI provider. That leg is outside our control.
-          </li>
-        </ul>
-        <p>
-          Refunds go back to the <strong>original payment method</strong>. We cannot redirect a
-          refund to a different account, card or UPI ID.
-        </p>
-
-        <h2>7. Cash payments</h2>
-        <p>
-          Cash paid at the counter is settled by the shop directly. Ask the shop for a cash refund —
-          we never received that money and cannot return it. We will still help mediate if the shop
-          does not resolve it.
-        </p>
-
-        <h2>8. Shop subscription plans</h2>
-        <p>
-          Monthly plan fees are charged in advance and are <strong>not refundable for a partial
-          month</strong>. Cancel at any time by moving to the Free plan from your dashboard: the paid
-          plan stays active until the end of the period already paid for, is not renewed, and the
-          shop then moves to Free. We have no lock-in and no cancellation fee.
-        </p>
-        <p>
-          Switching to a different paid plan starts the new plan as soon as its first payment goes
-          through, and ends the old plan at that moment so you are never billed for two plans at
-          once. The unused part of the old plan's month is not refunded.
-        </p>
-        <p>
-          If we ever suspend or remove a shop for a reason that is not its fault, the unused part of
-          its plan fee is refunded pro rata.
-        </p>
-
-        <h2>9. If you are still not satisfied</h2>
-        <p>
-          Escalate to the Grievance Officer named in our
-          <a href="/privacy#grievance">Privacy Policy</a>. You may also use the National Consumer
-          Helpline (1915) or e-Daakhil at
-          <a href="https://edaakhil.nic.in" rel="noopener noreferrer" target="_blank">edaakhil.nic.in</a>.
-          Your rights under the Consumer Protection Act, 2019 are unaffected by this policy.
-        </p>
-      </article>
-
-      <footer class="landing-footer">
-        <div>
-          <strong><img src="/favicon.svg" alt="" width="16" height="16" class="icon"> PrintOk</strong>
-          <p class="meta-text">Ordering and payments for independent print shops. Operated by Mohd Ayan Nasruddin Ansari, trading as BitWise.</p>
-        </div>
-        <nav class="landing-footer-links" aria-label="Footer">
-          <a href="/">Home</a>
-          <a href="/privacy">Privacy</a>
-          <a href="/terms">Terms</a>
-          <a href="/contact">Contact</a>
-        </nav>
-      </footer>
-
     </div>
-  </div>
+  </header>
+
+  <main>
+    <section class="hero hero--short">
+      <div class="grid">
+        <div class="hero-copy">
+          <h1 id="headline">Cancellation &amp; Refund Policy</h1>
+          <script>PrintOkScene.reveal(document.getElementById('headline'));</script>
+          <div class="hero-text">
+            <p>Before it prints, you can cancel and get your money back. Once paper and toner have been used, it cannot be un-printed — but if the printing went wrong, you are refunded or reprinted.</p>
+            <a href="mailto:support@printok.store" class="cta">
+              <svg viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
+                <g class="sheet"><path d="M9 2h22v22H9z" fill="#fff"/><path d="M15 9h10M15 14h10" stroke-linecap="round"/></g>
+                <path d="M2 18l18 13 18-13v18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" class="cta-ink"/>
+              </svg>
+              Email support
+            </a>
+          </div>
+        </div>
+        <canvas class="hero-printer" id="heroPrinter" aria-hidden="true"></canvas>
+      </div>
+    </section>
+
+    <div class="daybreak daybreak--short" aria-hidden="true"></div>
+
+    <div class="day-side">
+      <section class="section">
+        <div class="grid">
+          <nav class="toc c-4" aria-label="On this page">
+            <p class="legal-meta">Last updated: <strong>25 September 2026</strong> · Forms part of the <a href="/terms">Terms &amp; Conditions</a>.</p>
+            <ul>
+              <li><a href="#cancelling-before-printing">1. Cancelling before printing</a></li>
+              <li><a href="#once-printing-has-started">2. Once printing has started</a></li>
+              <li><a href="#when-you-are-refunded-anyway">3. When you are refunded anyway</a></li>
+              <li><a href="#when-a-refund-is-not-due">4. When a refund is not due</a></li>
+              <li><a href="#how-to-ask">5. How to ask</a></li>
+              <li><a href="#how-long-it-takes">6. How long it takes</a></li>
+              <li><a href="#cash-payments">7. Cash payments</a></li>
+              <li><a href="#shop-subscription-plans">8. Shop subscription plans</a></li>
+              <li><a href="#if-you-are-still-not-satisfied">9. If you are still not satisfied</a></li>
+            </ul>
+          </nav>
+          <article class="legal c-8">
+          <h2 id="cancelling-before-printing">1. Cancelling before printing</h2>
+          <p>
+            <strong>Before you pay</strong>, there is nothing to cancel: close the page or the payment
+            window and the order simply stays unpaid. It is never sent to print and costs nothing.
+          </p>
+          <p>
+            <strong>After paying, before it prints</strong>, there is no cancel button on the order
+            page — a paid order usually goes to the shop's printer within moments. To stop it, ask the
+            shop at the counter straight away: the shop can decline the order from its dashboard, and
+            declining a paid order refunds the full amount to you automatically. If you cannot reach
+            the shop, contact PrintOk support (see <a href="/contact">Contact</a>) with your order
+            reference. If the order had not printed, the full amount is refunded.
+          </p>
+
+          <h2 id="once-printing-has-started">2. Once printing has started</h2>
+          <p>
+            Printing consumes paper and toner that cannot be recovered, so an order that has printed
+            correctly, to the settings you chose, is <strong>not refundable</strong> simply because you
+            changed your mind.
+          </p>
+
+          <h2 id="when-you-are-refunded-anyway">3. When you are refunded anyway</h2>
+          <p>A <strong>full refund</strong> is due where:</p>
+          <ul>
+            <li>you paid but the job never printed;</li>
+            <li>the shop refused, cancelled or could not fulfil the job;</li>
+            <li>
+              the printout does not match the settings you paid for — printed in black and white when
+              you paid for colour, single sided when you paid for double, wrong page range, wrong
+              paper size, wrong number of copies;
+            </li>
+            <li>
+              the printout is unusable through a fault at the shop — blank or streaked pages, jammed
+              or damaged paper, toner failure;
+            </li>
+            <li>you were charged twice for the same job;</li>
+            <li>you were charged an amount other than the total shown before you paid.</li>
+          </ul>
+          <p>
+            A <strong>partial refund</strong> applies where only some of the order was affected — for
+            example, three of ten copies unusable means those three are refunded.
+          </p>
+          <p>
+            At the shop's discretion, a reprint may be offered instead of a refund. You are not obliged
+            to accept it.
+          </p>
+
+          <h2 id="when-a-refund-is-not-due">4. When a refund is not due</h2>
+          <ul>
+            <li>The job printed correctly and you changed your mind.</li>
+            <li>
+              The document itself was wrong — wrong file, wrong version, a typo, formatting that came
+              out as the file specified. The preview shows the pages before you pay, so check it.
+            </li>
+            <li>You chose the wrong settings and the job printed as chosen.</li>
+            <li>You did not collect the printout.</li>
+          </ul>
+
+          <h2 id="how-to-ask">5. How to ask</h2>
+          <p>
+            <strong>Speak to the shop first.</strong> They have the printout and can usually resolve it
+            on the spot with a reprint or a cash refund.
+          </p>
+          <p>
+            If that does not resolve it, contact us within <strong>7 days</strong> of the order with
+            your <strong>token number</strong> and a short description of the problem, through the
+            <a href="/#contact">contact form</a>. A photo of the printout helps.
+          </p>
+
+          <h2 id="how-long-it-takes">6. How long it takes</h2>
+          <ul>
+            <li>We acknowledge a refund request within <strong>48 hours</strong>.</li>
+            <li>We decide within <strong>7 working days</strong>, after checking with the shop.</li>
+            <li>
+              An approved refund is initiated through Razorpay within <strong>2 working days</strong>
+              of the decision.
+            </li>
+            <li>
+              The money reaches you in <strong>5–7 working days</strong> from then, depending on your
+              bank or UPI provider. That leg is outside our control.
+            </li>
+          </ul>
+          <p>
+            Refunds go back to the <strong>original payment method</strong>. We cannot redirect a
+            refund to a different account, card or UPI ID.
+          </p>
+
+          <h2 id="cash-payments">7. Cash payments</h2>
+          <p>
+            Cash paid at the counter is settled by the shop directly. Ask the shop for a cash refund —
+            we never received that money and cannot return it. We will still help mediate if the shop
+            does not resolve it.
+          </p>
+
+          <h2 id="shop-subscription-plans">8. Shop subscription plans</h2>
+          <p>
+            Monthly plan fees are charged in advance and are <strong>not refundable for a partial
+            month</strong>. Cancel at any time by moving to the Free plan from your dashboard: the paid
+            plan stays active until the end of the period already paid for, is not renewed, and the
+            shop then moves to Free. We have no lock-in and no cancellation fee.
+          </p>
+          <p>
+            Switching to a different paid plan starts the new plan as soon as its first payment goes
+            through, and ends the old plan at that moment so you are never billed for two plans at
+            once. The unused part of the old plan's month is not refunded.
+          </p>
+          <p>
+            If we ever suspend or remove a shop for a reason that is not its fault, the unused part of
+            its plan fee is refunded pro rata.
+          </p>
+
+          <h2 id="if-you-are-still-not-satisfied">9. If you are still not satisfied</h2>
+          <p>
+            Escalate to the Grievance Officer named in our
+            <a href="/privacy#grievance">Privacy Policy</a>. You may also use the National Consumer
+            Helpline (1915) or e-Daakhil at
+            <a href="https://edaakhil.nic.in" rel="noopener noreferrer" target="_blank">edaakhil.nic.in</a>.
+            Your rights under the Consumer Protection Act, 2019 are unaffected by this policy.
+          </p>
+          </article>
+        </div>
+      </section>
+      <div class="closing"></div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="grid">
+      <div class="c-7">
+        <a class="brand" href="/"><img src="/images/mark-white.svg" alt="" width="36" height="36">PrintOk</a>
+        <p>Ordering and payments for independent print shops. Operated by Mohd Ayan Nasruddin Ansari, trading as BitWise.</p>
+      </div>
+      <nav class="c-5" aria-label="Footer">
+        <a href="/dashboard">Shop login</a>
+        <a href="/terms">Terms</a>
+        <a href="/#how">How it works</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/refund">Refunds</a>
+        <a href="/contact">Contact</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script defer src="/landing-glass.js"></script>
 </body>
 </html>

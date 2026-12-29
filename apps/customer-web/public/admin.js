@@ -587,10 +587,10 @@
         : (s.payoutStatus === 'processing' ? 'badge-warning' : (s.payoutStatus === 'held' ? 'badge-danger' : 'badge-muted'));
 
       const destination = s.payoutUpi
-        ? `<div class="mono" style="font-size:11px;">UPI: ${escapeHtml(s.payoutUpi)}</div>`
+        ? `<div class="mono">UPI: ${escapeHtml(s.payoutUpi)}</div>`
         : (s.payoutBank
-          ? `<div class="meta-text" style="font-size:11px;">${escapeHtml(s.payoutBank)}</div>`
-          : '<div class="meta-text" style="color:var(--color-danger);font-size:11px;">No payout details set</div>');
+          ? `<div class="meta-text">${escapeHtml(s.payoutBank)}</div>`
+          : '<div class="meta-text">No payout details set</div>');
 
       return `
         <tr>

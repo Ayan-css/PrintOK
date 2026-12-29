@@ -3,309 +3,352 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="The terms on which PrintOk is provided to print shops and to the customers who print through them.">
-  <meta name="theme-color" content="#0d0d0d">
   <title>Terms &amp; Conditions — PrintOk</title>
+  <meta name="description" content="The terms on which PrintOk is provided to print shops and to the customers who print through them.">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
+  <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/scene.css">
+  <link rel="stylesheet" href="/landing.css">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/styles.css">
+  <meta name="theme-color" content="#000000">
 </head>
-<body class="bg-paper">
-  <div class="app-wrapper">
-    <div class="page-container page-container--reading">
+<body data-scene="scroll">
+  <script src="/scene.js"></script>
 
-      <nav class="legal-nav" aria-label="Breadcrumb">
-        <a href="/">← PrintOk</a>
+  <header class="top">
+    <div class="grid">
+      <a class="brand" href="/"><img src="/images/mark-white.svg" alt="" width="36" height="36">PrintOk</a>
+      <nav aria-label="Main">
+        <a href="/#how">How it works</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/contact">Contact</a>
+        <a href="/dashboard">Shop login</a>
       </nav>
-
-      <article class="legal">
-        <h1>Terms &amp; Conditions</h1>
-        <p class="legal-meta">
-          Last updated: <strong>25 September 2026</strong> · Effective from the same date.
-        </p>
-
-        <div class="legal-callout" role="note">
-          <p>
-            <strong>In plain terms.</strong> PrintOk connects you to a print shop; the shop does the
-            printing and sets its own prices. PrintOk adds no fee to your bill — the shop pays us a
-            platform fee out of the price you pay. Your document is deleted once the job is done.
-          </p>
-        </div>
-
-        <h2>1. Who you are contracting with</h2>
-        <p>
-          PrintOk is operated by <strong>Mohd Ayan Nasruddin Ansari</strong>, an individual trading as <strong>BitWise</strong>,
-          based in <strong>Chembur, Mumbai, Maharashtra, India</strong>.
-          Customer care: use the <a href="/#contact">contact form</a>, which reaches us directly.
-          Email: <strong><a href="mailto:support@printok.store">support@printok.store</a></strong>.
-        </p>
-        <p>
-          These terms are an electronic record under the Information Technology Act, 2000, and need
-          no physical signature. By using PrintOk you agree to them. If you do not, do not use the
-          service.
-        </p>
-
-        <h2>2. What PrintOk is — and is not</h2>
-        <p>
-          PrintOk is a <strong>technology platform and intermediary</strong>. We list independent
-          print shops, take print jobs and payments on their behalf, and pass the job to the shop's
-          own printer.
-        </p>
-        <p>
-          <strong>We do not print anything.</strong> The printing is performed by the shop you chose,
-          on its own equipment, using its own paper and consumables. The contract for the printing
-          itself is between you and that shop. We are not a party to it and we do not control the
-          quality, timing or outcome of the printing.
-        </p>
-
-        <h2>3. If you are a customer printing a document</h2>
-
-        <h3>3.1 What you may print</h3>
-        <p>You confirm that the document you upload:</p>
-        <ul>
-          <li>is yours, or you have the right to print it;</li>
-          <li>
-            does not infringe anyone's copyright, trade mark or other intellectual property —
-            printing a book, exam paper or licensed material you do not have rights to is your
-            responsibility, not the shop's and not ours;
-          </li>
-          <li>
-            is not obscene, defamatory, or otherwise unlawful under Indian law, including material
-            prohibited by the Information Technology Act, 2000 and the rules made under it;
-          </li>
-          <li>
-            is not counterfeit currency, a forged document, a forged identity or academic credential,
-            or anything intended to deceive;
-          </li>
-          <li>does not contain malware.</li>
-        </ul>
-        <p>
-          A shop may refuse any job at its discretion, and we may remove a job and suspend access
-          where we reasonably believe this clause has been broken.
-        </p>
-
-        <h3>3.2 Price and payment</h3>
-        <ul>
-          <li>
-            <strong>The shop sets its own rates</strong> per page, by colour, single or double sided,
-            and paper size. The total is calculated from the shop's current rate card and shown to
-            you in full before you pay. There are no fees added at the counter.
-          </li>
-          <li>
-            <strong>You pay the shop's price and nothing more.</strong> PrintOk adds no fee to your
-            bill. PrintOk's platform fee is paid by the shop, out of the amount you pay.
-          </li>
-          <li>
-            The order page names the shop you are ordering from — the shop that will print and hand
-            over your order — before you pay, and again on your confirmation. Online payments are
-            collected by PrintOk on that shop's behalf through Razorpay.
-          </li>
-          <li>
-            The page count is verified on our servers from the document itself, so you are charged
-            for the pages actually in the file.
-          </li>
-          <li>
-            You may pay online by UPI, card, net banking or wallet through <strong>Razorpay</strong>,
-            or in cash at the counter where the shop offers it.
-          </li>
-          <li>
-            Online payments below <strong>₹1</strong> cannot be processed by the gateway; pay at the
-            counter instead.
-          </li>
-          <li>A job is only sent to the printer once payment is confirmed, or the shop approves it.</li>
-        </ul>
-
-        <h3>3.3 Collecting your printout</h3>
-        <p>
-          You will be given a <strong>token number</strong>. Show it at the shop counter to collect.
-          Collect on the same day unless the shop agrees otherwise — an uncollected printout may be
-          disposed of, and is not refundable once printed.
-        </p>
-
-        <h3>3.4 Your document</h3>
-        <p>
-          Your file is deleted from our servers automatically once the job is finished. See the
-          <a href="/privacy">Privacy Policy</a>.
-        </p>
-
-        <h2>4. If you run a print shop</h2>
-
-        <h3>4.1 Your obligations</h3>
-        <ul>
-          <li>You are responsible for your own business licences, GST registration and tax filings.</li>
-          <li>You set and maintain your own rate card, and honour the price a customer was shown.</li>
-          <li>
-            You keep the print agent connected and your printer in working order. Jobs queue while
-            it is offline; customers can see that state.
-          </li>
-          <li>
-            You handle customers' documents confidentially, print them only for the job they were
-            sent for, and do not retain, copy or share them.
-          </li>
-          <li>You keep your account credentials secure. Anything done with your session is your responsibility.</li>
-          <li>You give the payout details that are yours, and keep them current.</li>
-        </ul>
-
-        <h3>4.2 Plans and platform fees</h3>
-        <p>
-          Every paid order carries a <strong>PrintOk platform fee</strong>, charged as a percentage
-          of the order value and set by your plan. It is ours, and it is separate from the payment
-          gateway's charge described below:
-        </p>
-        <table class="legal-table">
-          <thead>
-            <tr><th>Plan</th><th>Monthly</th><th>PrintOk platform fee</th><th>Orders / month</th><th>Printers</th><th>Staff</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Free</td><td>Free</td><td>2.0%</td><td>100</td><td>1</td><td>1</td></tr>
-            <tr><td>Starter</td><td>₹149</td><td>1.0%</td><td>1,000</td><td>2</td><td>3</td></tr>
-            <tr><td>Business</td><td>₹349</td><td>0.5%</td><td>4,000</td><td>5</td><td>8</td></tr>
-            <tr><td>Pro</td><td>₹699</td><td>0%</td><td>10,000</td><td>10</td><td>15</td></tr>
-          </tbody>
-        </table>
-        <p>
-          <strong>Payment gateway charges are separate</strong> and are deducted before settlement.
-          They are set by Razorpay, not by us, and depend on how the customer paid; the deduction is
-          the charge Razorpay actually applies to that payment. At Razorpay's standard rate of
-          <strong>2.36%</strong> of the order value (2% plus GST), a ₹100 order on the Business plan
-          returns <strong>₹97.14</strong>: ₹100 less the ₹0.50 platform fee and the ₹2.36 gateway
-          charge. On the Free plan the same order returns <strong>₹95.64</strong>, because the
-          platform fee is ₹2.00 rather than ₹0.50. Note that on Pro, where the PrintOk platform
-          fee is nil, Razorpay's charge still applies — a 0% platform fee does not mean nothing is
-          deducted. The figure shown in your dashboard payout summary is the figure you are paid.
-        </p>
-        <p>
-          We may change plan pricing or fees on <strong>30 days' notice</strong> by email. Orders
-          already placed keep the fee that applied when they were placed.
-        </p>
-
-        <h3>4.3 How you are paid</h3>
-        <ul>
-          <li>
-            <strong>Today</strong>, online payments are received into PrintOk's Razorpay account on
-            your behalf and paid out to you separately, less the platform fee and the gateway charge.
-            Self-service withdrawal is not available yet and the dashboard says so rather than
-            pretending otherwise.
-          </li>
-          <li>
-            <strong>Where direct settlement is enabled</strong> (Razorpay Route) and Razorpay has
-            activated your linked account, your share of each online payment — the order total less
-            the platform fee and the gateway charge on that payment — is transferred to your linked
-            account when the payment is captured. It is held until the job has printed, then
-            released for Razorpay to settle to your bank on its settlement cycle. If the order is
-            declined or refunded before that, the transfer is reversed and the customer refunded.
-            Razorpay's fee for the transfer itself is paid by PrintOk, not deducted from your share.
-          </li>
-          <li>
-            <strong>Cash orders.</strong> A customer who pays cash pays you directly, so no gateway
-            charge applies. The PrintOk platform fee at your plan's rate does apply to cash orders:
-            it is deducted from the online payments PrintOk pays out to you, and where those are not
-            enough to cover it, the balance is owed to PrintOk. It is never added to the
-            customer's bill.
-          </li>
-          <li>
-            Direct settlement requires you to complete Razorpay's KYC. Until Razorpay marks your
-            account active, nothing can be transferred to it.
-          </li>
-        </ul>
-
-        <h3>4.4 Suspension and removal</h3>
-        <p>
-          We may suspend or remove a shop that breaks these terms, repeatedly fails to fulfil jobs,
-          or where we are legally required to. A shop with paid orders in its history is archived
-          rather than deleted, so payment records remain auditable. You may close your account at
-          any time; outstanding settlements will still be paid.
-        </p>
-
-        <h2>5. Cancellations and refunds</h2>
-        <p>
-          Set out in full in the <a href="/refund">Cancellation &amp; Refund Policy</a>, which forms
-          part of these terms.
-        </p>
-
-        <h2>6. Availability</h2>
-        <p>
-          We give no uptime guarantee. The service may be unavailable for maintenance, or because of
-          a failure at a provider we depend on. We are not liable for printing that did not happen
-          because a shop's printer, PC or internet connection was down.
-        </p>
-
-        <h2>7. Liability</h2>
-        <p>
-          Nothing here excludes liability that cannot lawfully be excluded, including for death or
-          personal injury caused by negligence, or for fraud. Your rights under the Consumer
-          Protection Act, 2019 are unaffected.
-        </p>
-        <p>Subject to that:</p>
-        <ul>
-          <li>
-            We are not liable for the printing itself — its quality, accuracy, timing, or a shop's
-            refusal to print. That is between you and the shop.
-          </li>
-          <li>
-            We are not liable for indirect or consequential loss, loss of profit, business or data.
-          </li>
-          <li>
-            Our total liability for any claim is limited to <strong>the amount you paid for the
-            order the claim relates to</strong>, or, for a shop, the service fees you paid us in the
-            three months before the claim.
-          </li>
-        </ul>
-
-        <h2>8. Intellectual property</h2>
-        <p>
-          PrintOk's name, design, software and content are ours. You keep all rights in the documents
-          you upload; we claim no ownership of them and use them only to provide the service.
-        </p>
-
-        <h2>9. Grievances</h2>
-        <p>
-          As required by the Consumer Protection (E-Commerce) Rules, 2020 and the Information
-          Technology Act, 2000, complaints go to the Grievance Officer named in our
-          <a href="/privacy#grievance">Privacy Policy</a>. We acknowledge within
-          <strong>48 hours</strong> and resolve within <strong>one month</strong>.
-        </p>
-        <p>
-          You may also use the National Consumer Helpline (1915) or the e-Daakhil portal at
-          <a href="https://edaakhil.nic.in" rel="noopener noreferrer" target="_blank">edaakhil.nic.in</a>.
-        </p>
-
-        <h2>10. Governing law</h2>
-        <p>
-          These terms are governed by the laws of India. The courts at
-          <strong>Mumbai, Maharashtra</strong> have exclusive jurisdiction, without prejudice to
-          any right a consumer has to bring proceedings where they live, under the Consumer
-          Protection Act, 2019.
-        </p>
-
-        <h2>11. Changes</h2>
-        <p>
-          We may update these terms. The date at the top changes, and for a significant change we
-          will tell shop owners by email before it takes effect. Continuing to use PrintOk after
-          that means you accept the change.
-        </p>
-      </article>
-
-      <footer class="landing-footer">
-        <div>
-          <strong><img src="/favicon.svg" alt="" width="16" height="16" class="icon"> PrintOk</strong>
-          <p class="meta-text">Ordering and payments for independent print shops. Operated by Mohd Ayan Nasruddin Ansari, trading as BitWise.</p>
-        </div>
-        <nav class="landing-footer-links" aria-label="Footer">
-          <a href="/">Home</a>
-          <a href="/privacy">Privacy</a>
-          <a href="/refund">Refunds</a>
-          <a href="/contact">Contact</a>
-        </nav>
-      </footer>
-
     </div>
-  </div>
+  </header>
+
+  <main>
+    <section class="hero hero--short">
+      <div class="grid">
+        <div class="hero-copy">
+          <h1 id="headline">Terms &amp; Conditions</h1>
+          <script>PrintOkScene.reveal(document.getElementById('headline'));</script>
+          <div class="hero-text">
+            <p>PrintOk connects you to a print shop; the shop does the printing and sets its own prices. PrintOk adds no fee to your bill — the shop pays us a platform fee out of the price you pay. Your document is deleted once the job is done.</p>
+            <a href="/contact" class="cta">
+              <svg viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
+                <g class="sheet"><path d="M9 2h22v22H9z" fill="#fff"/><path d="M15 9h10M15 14h10" stroke-linecap="round"/></g>
+                <path d="M2 18l18 13 18-13v18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" class="cta-ink"/>
+              </svg>
+              Contact us
+            </a>
+          </div>
+        </div>
+        <canvas class="hero-printer" id="heroPrinter" aria-hidden="true"></canvas>
+      </div>
+    </section>
+
+    <div class="daybreak daybreak--short" aria-hidden="true"></div>
+
+    <div class="day-side">
+      <section class="section">
+        <div class="grid">
+          <nav class="toc c-4" aria-label="On this page">
+            <p class="legal-meta">Last updated: <strong>25 September 2026</strong> · Effective from the same date.</p>
+            <ul>
+              <li><a href="#who-you-are-contracting-with">1. Who you are contracting with</a></li>
+              <li><a href="#what-printok-is-and-is-not">2. What PrintOk is — and is not</a></li>
+              <li><a href="#if-you-are-a-customer-printing-a-document">3. If you are a customer printing a document</a></li>
+              <li><a href="#if-you-run-a-print-shop">4. If you run a print shop</a></li>
+              <li><a href="#cancellations-and-refunds">5. Cancellations and refunds</a></li>
+              <li><a href="#availability">6. Availability</a></li>
+              <li><a href="#liability">7. Liability</a></li>
+              <li><a href="#intellectual-property">8. Intellectual property</a></li>
+              <li><a href="#grievances">9. Grievances</a></li>
+              <li><a href="#governing-law">10. Governing law</a></li>
+              <li><a href="#changes">11. Changes</a></li>
+            </ul>
+          </nav>
+          <article class="legal c-8">
+          <h2 id="who-you-are-contracting-with">1. Who you are contracting with</h2>
+          <p>
+            PrintOk is operated by <strong>Mohd Ayan Nasruddin Ansari</strong>, an individual trading as <strong>BitWise</strong>,
+            based in <strong>Chembur, Mumbai, Maharashtra, India</strong>.
+            Customer care: use the <a href="/#contact">contact form</a>, which reaches us directly.
+            Email: <strong><a href="mailto:support@printok.store">support@printok.store</a></strong>.
+          </p>
+          <p>
+            These terms are an electronic record under the Information Technology Act, 2000, and need
+            no physical signature. By using PrintOk you agree to them. If you do not, do not use the
+            service.
+          </p>
+
+          <h2 id="what-printok-is-and-is-not">2. What PrintOk is — and is not</h2>
+          <p>
+            PrintOk is a <strong>technology platform and intermediary</strong>. We list independent
+            print shops, take print jobs and payments on their behalf, and pass the job to the shop's
+            own printer.
+          </p>
+          <p>
+            <strong>We do not print anything.</strong> The printing is performed by the shop you chose,
+            on its own equipment, using its own paper and consumables. The contract for the printing
+            itself is between you and that shop. We are not a party to it and we do not control the
+            quality, timing or outcome of the printing.
+          </p>
+
+          <h2 id="if-you-are-a-customer-printing-a-document">3. If you are a customer printing a document</h2>
+
+          <h3>3.1 What you may print</h3>
+          <p>You confirm that the document you upload:</p>
+          <ul>
+            <li>is yours, or you have the right to print it;</li>
+            <li>
+              does not infringe anyone's copyright, trade mark or other intellectual property —
+              printing a book, exam paper or licensed material you do not have rights to is your
+              responsibility, not the shop's and not ours;
+            </li>
+            <li>
+              is not obscene, defamatory, or otherwise unlawful under Indian law, including material
+              prohibited by the Information Technology Act, 2000 and the rules made under it;
+            </li>
+            <li>
+              is not counterfeit currency, a forged document, a forged identity or academic credential,
+              or anything intended to deceive;
+            </li>
+            <li>does not contain malware.</li>
+          </ul>
+          <p>
+            A shop may refuse any job at its discretion, and we may remove a job and suspend access
+            where we reasonably believe this clause has been broken.
+          </p>
+
+          <h3>3.2 Price and payment</h3>
+          <ul>
+            <li>
+              <strong>The shop sets its own rates</strong> per page, by colour, single or double sided,
+              and paper size. The total is calculated from the shop's current rate card and shown to
+              you in full before you pay. There are no fees added at the counter.
+            </li>
+            <li>
+              <strong>You pay the shop's price and nothing more.</strong> PrintOk adds no fee to your
+              bill. PrintOk's platform fee is paid by the shop, out of the amount you pay.
+            </li>
+            <li>
+              The order page names the shop you are ordering from — the shop that will print and hand
+              over your order — before you pay, and again on your confirmation. Online payments are
+              collected by PrintOk on that shop's behalf through Razorpay.
+            </li>
+            <li>
+              The page count is verified on our servers from the document itself, so you are charged
+              for the pages actually in the file.
+            </li>
+            <li>
+              You may pay online by UPI, card, net banking or wallet through <strong>Razorpay</strong>,
+              or in cash at the counter where the shop offers it.
+            </li>
+            <li>
+              Online payments below <strong>₹1</strong> cannot be processed by the gateway; pay at the
+              counter instead.
+            </li>
+            <li>A job is only sent to the printer once payment is confirmed, or the shop approves it.</li>
+          </ul>
+
+          <h3>3.3 Collecting your printout</h3>
+          <p>
+            You will be given a <strong>token number</strong>. Show it at the shop counter to collect.
+            Collect on the same day unless the shop agrees otherwise — an uncollected printout may be
+            disposed of, and is not refundable once printed.
+          </p>
+
+          <h3>3.4 Your document</h3>
+          <p>
+            Your file is deleted from our servers automatically once the job is finished. See the
+            <a href="/privacy">Privacy Policy</a>.
+          </p>
+
+          <h2 id="if-you-run-a-print-shop">4. If you run a print shop</h2>
+
+          <h3>4.1 Your obligations</h3>
+          <ul>
+            <li>You are responsible for your own business licences, GST registration and tax filings.</li>
+            <li>You set and maintain your own rate card, and honour the price a customer was shown.</li>
+            <li>
+              You keep the print agent connected and your printer in working order. Jobs queue while
+              it is offline; customers can see that state.
+            </li>
+            <li>
+              You handle customers' documents confidentially, print them only for the job they were
+              sent for, and do not retain, copy or share them.
+            </li>
+            <li>You keep your account credentials secure. Anything done with your session is your responsibility.</li>
+            <li>You give the payout details that are yours, and keep them current.</li>
+          </ul>
+
+          <h3>4.2 Plans and platform fees</h3>
+          <p>
+            Every paid order carries a <strong>PrintOk platform fee</strong>, charged as a percentage
+            of the order value and set by your plan. It is ours, and it is separate from the payment
+            gateway's charge described below:
+          </p>
+          <div class="table-wrap"><table class="legal-table">
+            <thead>
+              <tr><th>Plan</th><th>Monthly</th><th>PrintOk platform fee</th><th>Orders / month</th><th>Printers</th><th>Staff</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Free</td><td>Free</td><td>2.0%</td><td>100</td><td>1</td><td>1</td></tr>
+              <tr><td>Starter</td><td>₹149</td><td>1.0%</td><td>1,000</td><td>2</td><td>3</td></tr>
+              <tr><td>Business</td><td>₹349</td><td>0.5%</td><td>4,000</td><td>5</td><td>8</td></tr>
+              <tr><td>Pro</td><td>₹699</td><td>0%</td><td>10,000</td><td>10</td><td>15</td></tr>
+            </tbody>
+          </table></div>
+          <p>
+            <strong>Payment gateway charges are separate</strong> and are deducted before settlement.
+            They are set by Razorpay, not by us, and depend on how the customer paid; the deduction is
+            the charge Razorpay actually applies to that payment. At Razorpay's standard rate of
+            <strong>2.36%</strong> of the order value (2% plus GST), a ₹100 order on the Business plan
+            returns <strong>₹97.14</strong>: ₹100 less the ₹0.50 platform fee and the ₹2.36 gateway
+            charge. On the Free plan the same order returns <strong>₹95.64</strong>, because the
+            platform fee is ₹2.00 rather than ₹0.50. Note that on Pro, where the PrintOk platform
+            fee is nil, Razorpay's charge still applies — a 0% platform fee does not mean nothing is
+            deducted. The figure shown in your dashboard payout summary is the figure you are paid.
+          </p>
+          <p>
+            We may change plan pricing or fees on <strong>30 days' notice</strong> by email. Orders
+            already placed keep the fee that applied when they were placed.
+          </p>
+
+          <h3>4.3 How you are paid</h3>
+          <ul>
+            <li>
+              <strong>Today</strong>, online payments are received into PrintOk's Razorpay account on
+              your behalf and paid out to you separately, less the platform fee and the gateway charge.
+              Self-service withdrawal is not available yet and the dashboard says so rather than
+              pretending otherwise.
+            </li>
+            <li>
+              <strong>Where direct settlement is enabled</strong> (Razorpay Route) and Razorpay has
+              activated your linked account, your share of each online payment — the order total less
+              the platform fee and the gateway charge on that payment — is transferred to your linked
+              account when the payment is captured. It is held until the job has printed, then
+              released for Razorpay to settle to your bank on its settlement cycle. If the order is
+              declined or refunded before that, the transfer is reversed and the customer refunded.
+              Razorpay's fee for the transfer itself is paid by PrintOk, not deducted from your share.
+            </li>
+            <li>
+              <strong>Cash orders.</strong> A customer who pays cash pays you directly, so no gateway
+              charge applies. The PrintOk platform fee at your plan's rate does apply to cash orders:
+              it is deducted from the online payments PrintOk pays out to you, and where those are not
+              enough to cover it, the balance is owed to PrintOk. It is never added to the
+              customer's bill.
+            </li>
+            <li>
+              Direct settlement requires you to complete Razorpay's KYC. Until Razorpay marks your
+              account active, nothing can be transferred to it.
+            </li>
+          </ul>
+
+          <h3>4.4 Suspension and removal</h3>
+          <p>
+            We may suspend or remove a shop that breaks these terms, repeatedly fails to fulfil jobs,
+            or where we are legally required to. A shop with paid orders in its history is archived
+            rather than deleted, so payment records remain auditable. You may close your account at
+            any time; outstanding settlements will still be paid.
+          </p>
+
+          <h2 id="cancellations-and-refunds">5. Cancellations and refunds</h2>
+          <p>
+            Set out in full in the <a href="/refund">Cancellation &amp; Refund Policy</a>, which forms
+            part of these terms.
+          </p>
+
+          <h2 id="availability">6. Availability</h2>
+          <p>
+            We give no uptime guarantee. The service may be unavailable for maintenance, or because of
+            a failure at a provider we depend on. We are not liable for printing that did not happen
+            because a shop's printer, PC or internet connection was down.
+          </p>
+
+          <h2 id="liability">7. Liability</h2>
+          <p>
+            Nothing here excludes liability that cannot lawfully be excluded, including for death or
+            personal injury caused by negligence, or for fraud. Your rights under the Consumer
+            Protection Act, 2019 are unaffected.
+          </p>
+          <p>Subject to that:</p>
+          <ul>
+            <li>
+              We are not liable for the printing itself — its quality, accuracy, timing, or a shop's
+              refusal to print. That is between you and the shop.
+            </li>
+            <li>
+              We are not liable for indirect or consequential loss, loss of profit, business or data.
+            </li>
+            <li>
+              Our total liability for any claim is limited to <strong>the amount you paid for the
+              order the claim relates to</strong>, or, for a shop, the service fees you paid us in the
+              three months before the claim.
+            </li>
+          </ul>
+
+          <h2 id="intellectual-property">8. Intellectual property</h2>
+          <p>
+            PrintOk's name, design, software and content are ours. You keep all rights in the documents
+            you upload; we claim no ownership of them and use them only to provide the service.
+          </p>
+
+          <h2 id="grievances">9. Grievances</h2>
+          <p>
+            As required by the Consumer Protection (E-Commerce) Rules, 2020 and the Information
+            Technology Act, 2000, complaints go to the Grievance Officer named in our
+            <a href="/privacy#grievance">Privacy Policy</a>. We acknowledge within
+            <strong>48 hours</strong> and resolve within <strong>one month</strong>.
+          </p>
+          <p>
+            You may also use the National Consumer Helpline (1915) or the e-Daakhil portal at
+            <a href="https://edaakhil.nic.in" rel="noopener noreferrer" target="_blank">edaakhil.nic.in</a>.
+          </p>
+
+          <h2 id="governing-law">10. Governing law</h2>
+          <p>
+            These terms are governed by the laws of India. The courts at
+            <strong>Mumbai, Maharashtra</strong> have exclusive jurisdiction, without prejudice to
+            any right a consumer has to bring proceedings where they live, under the Consumer
+            Protection Act, 2019.
+          </p>
+
+          <h2 id="changes">11. Changes</h2>
+          <p>
+            We may update these terms. The date at the top changes, and for a significant change we
+            will tell shop owners by email before it takes effect. Continuing to use PrintOk after
+            that means you accept the change.
+          </p>
+          </article>
+        </div>
+      </section>
+      <div class="closing"></div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="grid">
+      <div class="c-7">
+        <a class="brand" href="/"><img src="/images/mark-white.svg" alt="" width="36" height="36">PrintOk</a>
+        <p>Ordering and payments for independent print shops. Operated by Mohd Ayan Nasruddin Ansari, trading as BitWise.</p>
+      </div>
+      <nav class="c-5" aria-label="Footer">
+        <a href="/dashboard">Shop login</a>
+        <a href="/terms">Terms</a>
+        <a href="/#how">How it works</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/refund">Refunds</a>
+        <a href="/contact">Contact</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script defer src="/landing-glass.js"></script>
 </body>
 </html>

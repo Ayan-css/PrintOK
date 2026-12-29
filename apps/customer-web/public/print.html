@@ -4,16 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Order prints from a local print shop. Scan the shop's QR code, upload your document, and pay the shop's price through PrintOk.">
-  <meta name="theme-color" content="#0d0d0d">
+  <meta name="theme-color" content="#000000">
   <meta property="og:title" content="PrintOk — Order prints from local print shops">
   <meta property="og:description" content="Scan the shop's QR, upload, pay. The shop prints your order.">
   <title>PrintOk — Order prints from local print shops</title>
   <meta name="robots" content="noindex">
-
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/scene.css">
 
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -36,12 +33,14 @@
   <script src="/site-config.js" defer></script>
   <script src="/scan.js" defer></script>
   <script src="/app.js" defer></script>
+  <script src="/landing-glass.js" defer></script>
   <meta property="og:image" content="https://printok.store/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
 </head>
-<body class="bg-paper">
+<body data-scene="scroll">
+  <script src="/scene.js"></script>
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <div class="app-wrapper">
@@ -49,13 +48,7 @@
 
       <!-- APP HEADER -->
       <header class="app-header">
-        <a href="/" class="brand" style="text-decoration: none; color: inherit;">
-          <img class="brand-mark" src="/favicon.svg" alt="" width="36" height="36">
-          <div class="brand-text">
-            <div class="brand-name">PrintOk</div>
-            <div class="brand-tagline">Order from local print shops</div>
-          </div>
-        </a>
+        <a href="/" class="brand"><img src="/images/mark-white.svg" alt="" width="36" height="36">PrintOk</a>
 
         <!-- Shop Connection Status Badge -->
         <div class="shop-status-badge" id="shopStatusBadge">
@@ -75,38 +68,25 @@
       <!-- ==============================================
            SCREEN 1: LANDING HERO (When no ?printer= parameter)
       ================================================== -->
-      <main id="screenLanding" class="main-content" hidden>
-        <div class="landing-hero">
-          <div class="landing-badge"><svg class="icon" aria-hidden="true"><use href="/icons.svg#store"/></svg> Order from local print shops</div>
-          <h1 class="landing-title">Scan the shop's<br><em>QR code.</em></h1>
-          <p class="landing-desc">
+      <main id="screenLanding" class="split" hidden>
+        <!--
+          No prices and no demo shop here: each shop sets its own rates, and they
+          are only known once the customer has scanned that shop's QR.
+        -->
+        <div class="split-copy">
+          <h1 data-reveal data-night>Scan the shop's QR code</h1>
+          <p>
             This page opens from the QR code on a print shop's counter. Scan it to see that
             shop's name and prices, upload your document and pay. The shop you scanned prints
             and hands over your order; PrintOk handles the ordering and payment.
           </p>
-
-          <div style="margin-top: 16px;">
-            <a href="/" class="btn btn-primary btn-full" style="text-decoration: none; text-align: center;">
-              Find out more about PrintOk
-            </a>
-          </div>
-        </div>
-
-        <!--
-          There used to be a "Standard Printing Rates" card here with fixed
-          prices, and a demo button pointing at a printer that does not exist in
-          production. Neither was true of any shop: each shop sets its own rates,
-          and they are only known once the customer has scanned that shop's QR.
-        -->
-        <div class="card card--elevated" style="margin-top: 20px;">
-          <div class="card-header">
-            <h2 class="card-title">Who sets the price?</h2>
-          </div>
-          <p class="form-help" style="margin: 0;">
+          <p>
             Prices are set by the selected print shop. You see the shop's name, its rates and the
             full total before you pay, and PrintOk adds no fee to your bill.
           </p>
+          <a href="/" class="btn btn-primary">Find out more about PrintOk</a>
         </div>
+        <canvas class="hero-printer" id="heroPrinter" aria-hidden="true"></canvas>
       </main>
 
       <!-- ==============================================
@@ -120,11 +100,10 @@
           customer's money is for. Filled from /api/printers/:id, which reads
           the shop from the database — never from anything in the URL.
         -->
-        <section class="shop-identity-card" id="shopIdentityCard" aria-labelledby="shopIdentityName" aria-busy="true">
-          <div class="shop-identity-icon" aria-hidden="true"><svg class="icon"><use href="/icons.svg#store"/></svg></div>
+        <section data-night class="shop-identity-card" id="shopIdentityCard" aria-labelledby="shopIdentityName" aria-busy="true">
           <div class="shop-identity-body">
             <div class="shop-identity-eyebrow">You are ordering from</div>
-            <h1 class="shop-identity-name" id="shopIdentityName" data-shop-name>Loading shop…</h1>
+            <h1 class="shop-identity-name" id="shopIdentityName" data-shop-name data-reveal>Loading shop…</h1>
             <div class="shop-identity-place" id="shopIdentityPlace" hidden></div>
             <div class="shop-identity-role" id="shopIdentityRole">Independent print shop · Fulfils your order</div>
             <div class="shop-identity-platform">Ordering and payments by PrintOk</div>
@@ -134,8 +113,8 @@
         <!-- File Upload Card -->
         <div class="card card--elevated">
           <div class="card-header">
-            <h2 class="card-title">1. Upload Document</h2>
-            <span class="badge badge-primary">PDF / Image</span>
+            <h2 class="card-title">Upload your document</h2>
+            
           </div>
 
           <div id="dropZone" class="file-drop-zone" role="button" tabindex="0"
@@ -151,8 +130,8 @@
             <input type="file" id="fileInput" class="sr-only"
                    accept=".pdf,.png,.jpg,.jpeg,.webp">
             <div class="drop-zone-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/icons.svg#file-text"/></svg></div>
-            <div class="drop-zone-text">Tap or Drop Document Here</div>
-            <div class="drop-zone-sub">PDF &amp; Images (Max 25MB) — export Word or Excel as PDF first</div>
+            <div class="drop-zone-text">Choose a file</div>
+            <div class="drop-zone-sub">PDF or image, up to 25 MB. Save Word or Excel files as PDF first.</div>
           </div>
 
           <!-- Paper in hand, no file: scan it here, in the page, like a document scanner. -->
@@ -189,7 +168,7 @@
               <p class="form-help">
                 <strong id="idSizeLabel">86 × 54 mm</strong><br>
                 Card size is the real size of an Aadhaar, PAN, driving licence or voter ID card.
-                Drag the orange corner to make both sides bigger or smaller.
+                Drag the round handle to make both sides bigger or smaller.
               </p>
             </div>
 
@@ -265,14 +244,13 @@
           </div>
 
           <div id="customerDetailsError" class="form-help" role="alert"
-               style="color: var(--color-danger); margin-top: 6px;" hidden></div>
+               style="margin-top: 6px;" hidden></div>
         </div>
 
         <!-- Print Configuration Card -->
         <div id="configSection" class="card card--elevated" style="margin-top: 14px;" hidden>
           <div class="card-header">
-            <h2 class="card-title">2. Print Configuration</h2>
-            <span class="badge badge-queued">Live Pricing</span>
+            <h2 class="card-title">Print settings</h2>
           </div>
 
           <!-- Page Selection Range Pills -->
@@ -430,7 +408,7 @@
             <button id="btnPayRazorpay" class="btn btn-primary btn-full">
               <svg class="icon" aria-hidden="true"><use href="/icons.svg#credit-card"/></svg> Pay online (UPI / card)
             </button>
-            <button id="btnPayCash" class="btn btn-secondary btn-full">
+            <button id="btnPayCash" class="btn btn-outline btn-full pay-cash">
               <svg class="icon" aria-hidden="true"><use href="/icons.svg#banknote"/></svg> Pay Cash at Counter
             </button>
           </div>
@@ -444,12 +422,12 @@
       <main id="screenStatus" class="main-content" hidden>
         
         <!-- Live Token Banner -->
-        <div class="token-card">
-          <div class="token-header">YOUR PRINT TOKEN</div>
+        <div class="token-card on-night" data-night>
+          <div class="token-header">Your print token</div>
           <div class="token-number" id="statusTokenNumber">#001</div>
-          <div class="token-sub">Show Token Number at Shop Counter</div>
+          <div class="token-sub">Show this number at the shop counter</div>
           
-          <button id="btnCopyToken" type="button" class="btn btn-outline btn-sm" style="margin-top: 10px; border-color: #fff; color: #fff;">
+          <button id="btnCopyToken" type="button" class="btn btn-outline btn-sm" style="margin-top: 10px;">
             <svg class="icon" aria-hidden="true"><use href="/icons.svg#clipboard-copy"/></svg> Copy Token Number
           </button>
         </div>

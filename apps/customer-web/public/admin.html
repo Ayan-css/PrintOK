@@ -6,6 +6,8 @@
   <!-- Operator console: never index, never follow. -->
   <meta name="robots" content="noindex, nofollow">
   <title>Platform Admin — PrintOk</title>
+  <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/scene.css">
   <link rel="stylesheet" href="/styles.css">
   <!--
     Applied before the stylesheet paints, so a shop that chose dark never sees
@@ -28,42 +30,22 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
-<body class="bg-paper">
+<body data-scene="band">
+  <script src="/scene.js"></script>
   <div class="app-wrapper">
     <div class="page-container page-container--reading">
 
       <!-- SIGN IN -->
       <section id="adminAuthView" class="admin-auth-view">
         <div class="auth-split">
-
-          <!-- Left: brand context -->
-          <div class="auth-brand-panel">
-            <a href="/" class="auth-brand-panel__logo" aria-label="PrintOk home">
-              <img src="/favicon.svg" alt="">
-              <span class="auth-brand-panel__logo-name">PrintOk</span>
-            </a>
-
-            <div class="auth-brand-panel__body">
-              <h2 class="auth-brand-panel__title">Platform<br>Operations</h2>
-              <p class="auth-brand-panel__sub">
-                Full visibility into the shop network, payout flows, and live print jobs.
-              </p>
-              <ul class="auth-brand-features">
-                <li>Shop fleet &amp; registration oversight</li>
-                <li>Daily earnings &amp; payout tracking</li>
-                <li>Live job queue monitoring</li>
-                <li>Audit log &amp; admin actions</li>
-              </ul>
-            </div>
-
-            <p class="auth-brand-panel__footer">Restricted access — operators only</p>
+          <div class="auth-side">
+            <a href="/" class="brand"><img src="/images/mark-white.svg" alt="" width="36" height="36">PrintOk</a>
+            <h1 id="adminAuthSubtitle" data-reveal>Sign in</h1>
+            <p>Use your PrintOk operator credentials.</p>
+            <canvas class="hero-printer" id="heroPrinter" aria-hidden="true"></canvas>
           </div>
 
-          <!-- Right: form -->
           <div class="auth-form-panel">
-            <p class="auth-form-panel__eyebrow">Admin console</p>
-            <h1 class="auth-form-panel__title" id="adminAuthSubtitle">Sign in</h1>
-            <p class="auth-form-panel__sub">Use your PrintOk operator credentials.</p>
 
             <form id="formAdminAuth" autocomplete="on">
               <div class="form-group">
@@ -98,9 +80,9 @@
 
       <!-- CONSOLE -->
       <section id="adminConsoleView" hidden>
-        <header class="admin-topbar">
+        <header class="admin-topbar on-night">
           <div>
-            <h1 class="card-title">Platform Admin</h1>
+            <h1 data-reveal>Platform admin</h1>
             <p class="meta-text" id="adminWhoami">—</p>
           </div>
           <div class="admin-topbar-actions">
@@ -109,13 +91,13 @@
               <span id="themeToggleIcon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/icons.svg#moon"/></svg></span>
               <span id="themeToggleLabel">Dark</span>
             </button>
-            <button class="btn btn-outline btn-sm" id="btnAdminRefresh" type="button">↻ Refresh</button>
+            <button class="btn btn-outline btn-sm" id="btnAdminRefresh" type="button">Refresh</button>
             <button class="btn btn-outline btn-sm" id="btnAdminSignOut" type="button">Sign Out</button>
           </div>
         </header>
 
         <!-- Network overview -->
-        <div class="stat-grid" id="adminStatGrid" aria-live="polite">
+        <div class="stat-grid" id="adminStatGrid" data-band-end aria-live="polite">
           <div class="stat-tile">
             <div class="stat-label">Shops</div>
             <div class="stat-value" id="statShops">—</div>
@@ -217,7 +199,7 @@
                 <option value="settled">Settled / Paid</option>
                 <option value="held">Held</option>
               </select>
-              <button class="btn btn-outline btn-sm" id="btnLoadDailyEarnings" type="button">↻ Load Day</button>
+              <button class="btn btn-outline btn-sm" id="btnLoadDailyEarnings" type="button">Load Day</button>
             </div>
           </div>
 
@@ -396,5 +378,7 @@
 
   <div id="toastStack" class="toast-stack" aria-live="polite"></div>
   <script src="/admin.js"></script>
+  <script src="/theme.js" defer></script>
+  <script src="/landing-glass.js" defer></script>
 </body>
 </html>
