@@ -503,6 +503,25 @@ test('customer web routing', async (t) => {
     }
   });
 
+  await t.test('the receipt on the landing page matches the plans, and the trust section invents nothing', async () => {
+    const html = readPublic('index.html');
+    const js = readPublic('landing.js');
+    const gateway = Number(js.match(/GATEWAY_BPS = (\d+)/)[1]);
+    const types = require('fs').readFileSync(require('path').join(__dirname, '../../../packages/shared-types/src/index.ts'), 'utf8');
+    assert.strictEqual(gateway, Number(types.match(/PAYMENT_GATEWAY_FEE_BPS = (\d+)/)[1]));
+    const shown = [...html.matchAll(/name="receiptPlan" value="(\d+)"/g)].map((m) => Number(m[1]));
+    const charged = [...js.matchAll(/platformFeeBps: (\d+)/g)].map((m) => Number(m[1]));
+    assert.deepStrictEqual(shown, charged, 'the receipt must offer the fees shops are charged');
+    assert.match(html, new RegExp(`id="receiptYours">₹${((10000 - shown[0] - gateway) / 100).toFixed(2)}<`));
+    // PrintOk has no reviews to quote yet. Take this out when there are real ones.
+    assert.doesNotMatch(html, /testimonial|trusted by|happy (shops|customers)|\d+\+ shops|★/i);
+  });
+
+  await t.test('a plan chosen on the pricing table is still chosen at sign-up', async () => {
+    assert.match(readPublic('landing.js'), /\/register\?plan=\$\{/);
+    assert.match(readPublic('app.js'), /URLSearchParams\(location\.search\)\.get\('plan'\)/);
+  });
+
   await t.test('the design mock-up is not on the public site', async () => {
     const res = await get('/example');
     assert.strictEqual(res.status, 404);

@@ -537,6 +537,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (radio) radio.addEventListener('change', () => selectPlan(p.id, p.val));
     });
 
+    // "Choose Business" on the pricing table arrives as /register?plan=business.
+    const asked = planPills.find((p) => p.val === new URLSearchParams(location.search).get('plan'));
+    if (asked) {
+      const radio = document.querySelector(`#${asked.id} input[type="radio"]`);
+      if (radio) radio.checked = true;
+      selectPlan(asked.id, asked.val);
+    }
+
     if (btnSubmitRegister) {
       btnSubmitRegister.addEventListener('click', async () => {
         const shopName = document.getElementById('regShopName').value.trim();

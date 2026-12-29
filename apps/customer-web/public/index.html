@@ -41,6 +41,7 @@
       <a class="brand" href="/"><img src="/images/mark-on-dark.svg" alt="" width="36" height="36">PrintOk</a>
       <nav aria-label="Main">
         <a href="#how">How it works</a>
+        <a href="#trust">Money and safety</a>
         <a href="#pricing">Pricing</a>
         <a href="#contact">Contact</a>
         <a href="/dashboard">Shop login</a>
@@ -63,6 +64,11 @@
               </svg>
               List your shop for free
             </a>
+            <ul class="hero-facts">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5"/></svg>Payments through Razorpay</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5"/></svg>Full refund if it never prints</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5"/></svg>Files deleted after printing</li>
+            </ul>
           </div>
         </div>
         <canvas class="hero-printer" id="heroPrinter" aria-hidden="true"></canvas>
@@ -128,6 +134,56 @@
         </div>
       </section>
 
+      <section class="section" id="trust">
+        <div class="grid">
+          <div class="section-head c-8">
+            <h2>Check us before you trust us</h2>
+            <p>Other people's money and other people's papers go through PrintOk. This is what happens to both.</p>
+          </div>
+
+          <div class="receipt c-5">
+            <h3>A ₹100 order, paid online</h3>
+            <fieldset class="receipt-plans">
+              <legend class="sr-only">Your plan</legend>
+              <label><input type="radio" name="receiptPlan" value="200" checked><span>Free</span></label>
+              <label><input type="radio" name="receiptPlan" value="100"><span>Starter</span></label>
+              <label><input type="radio" name="receiptPlan" value="50"><span>Business</span></label>
+              <label><input type="radio" name="receiptPlan" value="0"><span>Pro</span></label>
+            </fieldset>
+            <dl aria-live="polite">
+              <div><dt>Your customer pays</dt><dd>₹100.00</dd></div>
+              <div><dt>Added to their bill by us</dt><dd>₹0.00</dd></div>
+              <div><dt>PrintOk fee, <span id="receiptRate">2%</span></dt><dd id="receiptFee">−₹2.00</dd></div>
+              <div><dt>Razorpay, 2% and GST</dt><dd>−₹2.36</dd></div>
+              <div class="receipt-total"><dt>You receive</dt><dd id="receiptYours">₹95.64</dd></div>
+            </dl>
+            <p>Razorpay's charge is theirs, at their standard rate. If a customer pays you cash, there is none.</p>
+          </div>
+
+          <dl class="promises c-7">
+            <div><dt>If it never prints</dt><dd>The customer gets a full refund, back to the way they paid. Once approved, we start it within 2 working days. <a href="/refund">Refund policy</a></dd></div>
+            <div><dt>After it prints</dt><dd>The file is deleted from our servers automatically, and the deletion is recorded against the job. <a href="/privacy">Privacy policy</a></dd></div>
+            <div><dt>Card and UPI details</dt><dd>Customers give these to Razorpay, not to us. We never see a card number, a CVV or a UPI PIN.</dd></div>
+            <div><dt>The program on your PC</dt><dd>It only connects outward, so nothing on your network is opened up. Each PC has its own key, and you can cancel one from your dashboard.</dd></div>
+            <div><dt>If our fees change</dt><dd>You get 30 days' notice by email. Orders already placed keep the old fee. <a href="/terms">Terms</a></dd></div>
+            <div><dt>If you want to leave</dt><dd>Close your account at any time. Money still owed to you is still paid.</dd></div>
+          </dl>
+
+          <div class="ruled c-4 sm-6">
+            <h3>Who runs PrintOk</h3>
+            <p>Mohd Ayan Nasruddin Ansari, trading as BitWise, from Chembur in Mumbai. One person is answerable for it, by name, in the <a href="/terms">Terms</a>.</p>
+          </div>
+          <div class="ruled c-4 sm-6">
+            <h3>How to reach us</h3>
+            <p><a data-contact-email href="/contact">Contact page</a>. We reply within one working day.</p>
+          </div>
+          <div class="ruled c-4 sm-6">
+            <h3>Is it working right now?</h3>
+            <p id="liveStatus" role="status">Your browser asks our server when this part of the page comes into view.</p>
+          </div>
+        </div>
+      </section>
+
       <section class="section" id="compare">
         <div class="grid">
           <h2>Why not just carry on as before?</h2>
@@ -183,6 +239,7 @@
             <details><summary>Do I have to open my network or install a server?</summary><p>No. The only thing in your shop is a small program on your PC, and it only ever connects outward. It pairs once with a code and reconnects by itself after a restart.</p></details>
             <details><summary>What file types can customers send?</summary><p>PDFs and images (JPG, PNG, WebP). Page count is verified on our side, so the price reflects what actually prints. Word, Excel and PowerPoint files are not accepted, because their page count cannot be measured before printing — customers export them as PDF first. Customers can also scan a paper document with their phone's camera on the order page.</p></details>
             <details><summary>How do customers pay?</summary><p>On their own phone, before printing. You can also approve a job manually if someone pays cash at the counter.</p></details>
+            <details><summary>How do I get my money?</summary><p>Cash goes straight into your hand. Online payments come into PrintOk's Razorpay account first, and we pay your share out to you, less the platform fee and Razorpay's charge. You cannot withdraw it yourself yet, and your dashboard always shows what you are owed. Where direct settlement is switched on for your shop, your share goes to your own Razorpay account and is released once the job has printed.</p></details>
             <details><summary>What happens to customer documents?</summary><p>They're removed once the job reaches a final state, both from our storage and from your PC.</p></details>
             <details><summary>Can I use more than one printer?</summary><p>Yes. Each printer gets its own QR code and its own queue.</p></details>
           </div>

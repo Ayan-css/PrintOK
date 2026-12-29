@@ -71,6 +71,8 @@ public sealed class TrayIcon : IDisposable
             _window.HiddenForTheFirstTime += () => Balloon("PrintOk is still printing", "Its icon is here, by the clock. Click it to open the window again.");
         }
         _window.Open();
+        // Home shows the same order; asking twice at once reads as two orders.
+        if (_window.Shell.Current == "Home") _popup?.Close();
         return _window.Shell;
     }
 

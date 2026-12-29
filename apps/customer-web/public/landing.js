@@ -62,6 +62,10 @@
     note: 'Charged by Razorpay and deducted before settlement. Separate from the PrintOk platform fee.',
   };
 
+  // PAYMENT_GATEWAY_FEE_BPS in @printok/shared-types: 2% plus GST, in basis points,
+  // which on ₹100 is the same number in paise.
+  const GATEWAY_BPS = 236;
+
   function escapeHtml(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -126,6 +130,44 @@
     } catch {
       renderPricing(FALLBACK_PLANS, FALLBACK_GATEWAY);
     }
+  }
+
+  /** The receipt: what a shop keeps of a ₹100 online order, on each plan. */
+  function wireReceipt() {
+    const money = (cents) => '\u20B9' + (cents / 100).toFixed(2);
+    document.querySelectorAll('[name="receiptPlan"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        const fee = Math.round((10000 * Number(radio.value)) / 10000);
+        document.getElementById('receiptRate').textContent = percent(Number(radio.value));
+        document.getElementById('receiptFee').textContent = fee ? '\u2212' + money(fee) : money(0);
+        document.getElementById('receiptYours').textContent = money(10000 - fee - GATEWAY_BPS);
+      });
+    });
+  }
+
+  /**
+   * "Is it working right now?", answered by the server and not by us. If it does
+   * not answer, the page says so: a status that can only say yes is decoration.
+   */
+  function watchStatus() {
+    const line = document.getElementById('liveStatus');
+    if (!line || !('IntersectionObserver' in window)) return;
+    const watcher = new IntersectionObserver(async (entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      watcher.disconnect();
+      line.textContent = 'Asking our server.';
+      const at = () => new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+      try {
+        const res = await fetch(`${API_BASE}/health`, { cache: 'no-store' });
+        const body = await res.json();
+        line.textContent = body.status === 'ok'
+          ? `Yes. Our server and its database answered your browser at ${at()}.`
+          : `Partly. Our server answered at ${at()}, but reports a problem on our side.`;
+      } catch {
+        line.textContent = `Our server did not answer your browser at ${at()}. Check your connection, or try again in a minute.`;
+      }
+    });
+    watcher.observe(line);
   }
 
   /** Renders the contact address from the shared site config. */
@@ -220,5 +262,7 @@
     wireAnchors();
     renderContactEmail();
     wireContactForm();
+    wireReceipt();
+    watchStatus();
   });
 })();

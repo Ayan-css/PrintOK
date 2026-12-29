@@ -114,6 +114,9 @@ h3 { font: 600 var(--t-body)/1.4 'Inter', system-ui, sans-serif; }
 }
 .hero p { max-width: 34em; margin-top: 28px; color: #c9c9c9; }
 .hero .cta { margin-top: 40px; }
+.hero-facts { margin-top: 32px; color: #c9c9c9; display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.hero-facts li { display: flex; align-items: center; gap: 10px; }
+.hero-facts svg { width: 18px; height: 18px; color: var(--white); flex: none; }
 .hero-printer { position: relative; width: 100%; height: min(78vw, 380px); margin-top: 12px; }
 
 @media (min-width: 960px) {
@@ -160,6 +163,36 @@ h3 { font: 600 var(--t-body)/1.4 'Inter', system-ui, sans-serif; }
 .ruled { border-top: 2px solid var(--black); padding-top: 18px; }
 .ruled p { margin-top: 6px; color: var(--grey); }
 .ruled--quiet { border-top: 1px solid var(--line); }
+
+/* Money and safety: a till receipt beside the promises */
+.receipt {
+  align-self: start; background: var(--wash); padding: 32px clamp(20px, 2.4vw, 36px) 44px;
+  --tooth: 14px; /* torn off the roll */
+  -webkit-mask: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% / var(--tooth) 100%;
+  mask: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% / var(--tooth) 100%;
+}
+.receipt-plans { border: 0; margin: 18px 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.receipt-plans label { position: relative; cursor: pointer; }
+.receipt-plans input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.receipt-plans span { display: block; padding: 8px 14px; border: 1px solid #8c8c8c; border-radius: 8px; background: var(--white); }
+.receipt-plans input:checked + span { background: var(--black); border-color: var(--black); color: var(--white); font-weight: 600; }
+.receipt-plans input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.receipt dl { font-variant-numeric: tabular-nums; }
+.receipt dl > div { display: flex; justify-content: space-between; gap: 16px; padding-block: 12px; border-bottom: 1px dashed #8c8c8c; }
+.receipt dd { white-space: nowrap; }
+.receipt-total { font-weight: 600; color: var(--black); border-bottom: 2px solid var(--black) !important; }
+.receipt-total dd { font: 600 var(--t-sub)/1 'Space Grotesk', 'Inter', system-ui, sans-serif; letter-spacing: -0.02em; }
+.receipt p { margin-top: 18px; color: var(--grey); }
+
+.promises > div { border-top: 1px solid var(--line); padding-block: 18px; }
+.promises > div:first-child { border-top: 2px solid var(--black); }
+.promises dt { font-weight: 600; color: var(--black); }
+.promises dd { color: var(--grey); margin-top: 4px; }
+@media (min-width: 1100px) {
+  .promises > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); gap: var(--gap); }
+  .promises dd { margin: 0; }
+}
+@media (min-width: 960px) { .promises { padding-left: var(--gap); } }
 
 /* Before and after */
 .table-wrap { overflow-x: auto; }

@@ -43,7 +43,11 @@
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
-    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <!-- Not compressed: a compressed single file is unpacked into memory and
+         stays there, on counter PCs that often have 4 GB. The installer
+         compresses it for the download anyway. -->
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <!-- Not invariant any more: WPF looks up "en-us" by name while loading its
          first window and throws if cultures are switched off. -->
     <InvariantGlobalization>false</InvariantGlobalization>
