@@ -75,39 +75,25 @@
   };
 
   function planCardHtml(plan) {
+    const facts = [
+      `${percent(plan.platformFeeBps ?? plan.commissionBps)} PrintOk platform fee per order`,
+      `${plan.maxOrdersPerMonth.toLocaleString('en-IN')} orders a month`,
+      plan.maxPrinters === 1 ? '1 printer' : `${plan.maxPrinters} printers`,
+      (plan.maxStaff ?? 1) === 1 ? '1 staff sign-in' : `${plan.maxStaff} staff sign-ins`,
+      ...plan.features,
+    ];
     return `
-      <article class="price-card${plan.popular ? ' price-card--featured' : ''}">
-        ${plan.popular ? '<div class="price-badge">Most popular</div>' : ''}
-        <h3>${escapeHtml(plan.name)}</h3>
-        <p class="price-tagline">${escapeHtml(plan.tagline)}</p>
-
-        <div class="plan-price">
-          <span class="plan-figure">${escapeHtml(
-            plan.monthlyPriceCents === 0 ? 'Free' : rupees(plan.monthlyPriceCents)
-          )}</span>
-          ${plan.monthlyPriceCents === 0
-            ? '<span class="plan-cadence">forever</span>'
-            : '<span class="plan-cadence">per month</span>'}
-        </div>
-
-        <div class="price-commission">
-          ${escapeHtml(percent(plan.platformFeeBps ?? plan.commissionBps))} PrintOk platform fee per order
-        </div>
-
-        <dl class="plan-limits">
-          <div><dt>Orders</dt><dd>${plan.maxOrdersPerMonth.toLocaleString('en-IN')}/month</dd></div>
-          <div><dt>Printers</dt><dd>${plan.maxPrinters}</dd></div>
-          <div><dt>Staff</dt><dd>${plan.maxStaff ?? 1}</dd></div>
-        </dl>
-
-        <ul class="price-features">
-          ${plan.features.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}
-        </ul>
-
-        <a href="/register?plan=${encodeURIComponent(plan.tier)}"
-           class="btn ${plan.popular ? 'btn-primary' : 'btn-outline'} btn-block">
-          ${escapeHtml(plan.monthlyPriceCents === 0 ? 'Start free' : `Choose ${plan.name}`)}
-        </a>
+      <article class="plan c-3 sm-6${plan.popular ? ' plan--popular' : ''}">
+        <h3>${escapeHtml(plan.name)}${plan.popular ? ' <span class="muted">(most popular)</span>' : ''}</h3>
+        <p class="plan-tagline">${escapeHtml(plan.tagline)}</p>
+        <p class="plan-price">
+          <span class="plan-figure">${escapeHtml(plan.monthlyPriceCents === 0 ? 'Free' : rupees(plan.monthlyPriceCents))}</span>
+          <span class="plan-cadence">${plan.monthlyPriceCents === 0 ? 'forever' : 'per month'}</span>
+        </p>
+        <ul>${facts.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
+        <a href="/register?plan=${encodeURIComponent(plan.tier)}">${escapeHtml(
+          plan.monthlyPriceCents === 0 ? 'Start free' : `Choose ${plan.name}`
+        )}</a>
       </article>`;
   }
 
@@ -214,142 +200,6 @@
     });
   }
 
-  /**
-   * Rotating phrase in the headline.
-   *
-   * Skipped entirely when the visitor has asked for reduced motion, and the
-   * element keeps its initial text so the headline always reads as a sentence.
-   */
-  function wireHeroRotator() {
-    const el = document.getElementById('heroRotator');
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const phrases = [
-      'an instant print station',
-      'a self-service counter',
-      'a queue that runs itself',
-      'a shop that never explains twice',
-    ];
-
-    let index = 0;
-    setInterval(() => {
-      index = (index + 1) % phrases.length;
-      el.classList.add('is-swapping');
-      setTimeout(() => {
-        el.textContent = phrases[index];
-        el.classList.remove('is-swapping');
-      }, 260);
-    }, 3200);
-  }
-
-  /** Steps in the hero flow light up in sequence, suggesting the job moving. */
-  function wireHeroFlow() {
-    const flow = document.getElementById('heroFlow');
-    if (!flow || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const steps = [...flow.querySelectorAll('[data-flow-step]')];
-    if (!steps.length) return;
-
-    let active = 0;
-    setInterval(() => {
-      steps.forEach((s, i) => s.classList.toggle('is-active', i === active));
-      active = (active + 1) % steps.length;
-    }, 1400);
-  }
-
-  function animateCount(el, target) {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || target === 0) {
-      el.textContent = String(target);
-      return;
-    }
-
-    const duration = 900;
-    const start = performance.now();
-    const tick = (now) => {
-      const progress = Math.min((now - start) / duration, 1);
-      el.textContent = String(Math.round(target * progress));
-      if (progress < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
-
-  /** Counts the hero figures up once, the first time they are scrolled into view. */
-  function wireCounters() {
-    const counters = [...document.querySelectorAll('[data-count-to]')];
-    if (!counters.length) return;
-
-    const run = (el) => {
-      const target = Number(el.getAttribute('data-count-to')) || 0;
-      animateCount(el, target);
-    };
-
-    if (typeof IntersectionObserver !== 'function') {
-      counters.forEach(run);
-      return;
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        run(entry.target);
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.4 });
-
-    counters.forEach((el) => observer.observe(el));
-  }
-
-  /**
-   * Pulls real live platform statistics directly from the database:
-   * registered shop count and 30-day active shop count. Never uses assumed figures.
-   */
-  async function loadPublicStats() {
-    const regEl = document.getElementById('statRegisteredShops');
-    const activeEl = document.getElementById('statActiveMonthlyShops');
-    if (!regEl && !activeEl) return;
-
-    try {
-      const res = await fetch(`${API_BASE}/api/platform/stats`);
-      if (!res.ok) return;
-      const data = await res.json();
-
-      if (regEl && typeof data.registeredShops === 'number') {
-        regEl.setAttribute('data-count-to', String(data.registeredShops));
-        animateCount(regEl, data.registeredShops);
-      }
-      if (activeEl && typeof data.activeShopsMonthly === 'number') {
-        activeEl.setAttribute('data-count-to', String(data.activeShopsMonthly));
-        animateCount(activeEl, data.activeShopsMonthly);
-      }
-    } catch {
-      // Keeps default 0 if API is unreachable.
-    }
-  }
-
-  /** Reveals sections as they scroll into view. Purely decorative. */
-  function wireReveals() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (typeof IntersectionObserver !== 'function') return;
-
-    const targets = document.querySelectorAll(
-      '.feature-card, .benefit, .price-card, .arch-node, .faq-item, .contact-card'
-    );
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-revealed');
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.12 });
-
-    targets.forEach((el) => {
-      el.classList.add('reveal');
-      observer.observe(el);
-    });
-  }
-
   // Smooth in-page navigation, without breaking the back button.
   function wireAnchors() {
     document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
@@ -358,7 +208,8 @@
         const target = document.getElementById(id);
         if (!target) return;
         event.preventDefault();
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
         history.replaceState(null, '', `#${id}`);
       });
     });
@@ -366,12 +217,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     loadPricing();
-    loadPublicStats();
     wireAnchors();
-    wireHeroRotator();
-    wireHeroFlow();
-    wireCounters();
-    wireReveals();
     renderContactEmail();
     wireContactForm();
   });

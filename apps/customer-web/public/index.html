@@ -20,10 +20,12 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/landing.css">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="theme-color" content="#000000">
   <meta property="og:title" content="PrintOk: print from your phone at any counter">
   <meta property="og:image" content="https://printok.store/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -31,581 +33,273 @@
   <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
-  <div class="landing">
+  <!-- A shop street, from night to opening time. Scrolling moves --day. -->
+  <div class="scene" aria-hidden="true">
+    <svg class="scene-stars" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" fill="#fff"><circle cx="926" cy="476" r="0.8" opacity="0.55"/><circle cx="1202" cy="194" r="0.6" opacity="0.55"/><circle cx="974" cy="190" r="0.6" opacity="0.4"/><circle cx="621" cy="145" r="0.6" opacity="0.55"/><circle cx="1420" cy="42" r="1" opacity="0.4"/><circle cx="927" cy="161" r="1" opacity="0.25"/><circle cx="1082" cy="64" r="0.6" opacity="0.25"/><circle cx="389" cy="247" r="1" opacity="0.25"/><circle cx="950" cy="334" r="0.8" opacity="0.55"/><circle cx="400" cy="531" r="0.6" opacity="0.55"/><circle cx="602" cy="511" r="0.6" opacity="0.55"/><circle cx="174" cy="468" r="1" opacity="0.4"/><circle cx="833" cy="85" r="1" opacity="0.4"/><circle cx="645" cy="235" r="1" opacity="0.4"/><circle cx="60" cy="71" r="1" opacity="0.25"/><circle cx="820" cy="110" r="0.8" opacity="0.4"/><circle cx="136" cy="17" r="1" opacity="0.25"/><circle cx="437" cy="214" r="0.6" opacity="0.4"/><circle cx="768" cy="406" r="0.8" opacity="0.25"/><circle cx="1159" cy="203" r="1" opacity="0.4"/><circle cx="689" cy="89" r="0.8" opacity="0.4"/><circle cx="31" cy="419" r="0.6" opacity="0.25"/><circle cx="504" cy="103" r="0.6" opacity="0.25"/><circle cx="952" cy="498" r="0.6" opacity="0.55"/><circle cx="1145" cy="192" r="0.8" opacity="0.55"/><circle cx="390" cy="134" r="0.8" opacity="0.55"/><circle cx="785" cy="119" r="0.8" opacity="0.4"/><circle cx="435" cy="0" r="0.8" opacity="0.55"/><circle cx="622" cy="20" r="0.6" opacity="0.25"/><circle cx="807" cy="102" r="0.6" opacity="0.25"/><circle cx="436" cy="452" r="0.8" opacity="0.25"/><circle cx="1249" cy="336" r="0.8" opacity="0.4"/><circle cx="150" cy="76" r="0.6" opacity="0.25"/><circle cx="1193" cy="248" r="0.6" opacity="0.55"/><circle cx="755" cy="380" r="1" opacity="0.4"/><circle cx="260" cy="495" r="1" opacity="0.25"/><circle cx="790" cy="187" r="1" opacity="0.25"/><circle cx="636" cy="233" r="1" opacity="0.25"/><circle cx="388" cy="162" r="1" opacity="0.55"/><circle cx="1134" cy="201" r="1" opacity="0.4"/><circle cx="988" cy="80" r="0.8" opacity="0.25"/><circle cx="212" cy="111" r="0.6" opacity="0.55"/><circle cx="522" cy="244" r="1" opacity="0.55"/><circle cx="802" cy="263" r="0.8" opacity="0.55"/><circle cx="1005" cy="300" r="1" opacity="0.25"/><circle cx="140" cy="129" r="0.6" opacity="0.4"/></svg>
+    <div class="scene-day"></div>
+    <div class="scene-sun"></div>
+    <svg class="scene-street" viewBox="0 0 1440 560" preserveAspectRatio="xMidYMax slice">
+          <g class="st-far"><path d="M-20 105h94V560H-20z"/><path d="M2 71h34v24H2zM5 93h4v14h-4zM29 93h4v14h-4z"/><path d="M73 116h96V560H73z"/><path d="M95 82h34v24H95zM98 104h4v14h-4zM122 104h4v14h-4z"/><path d="M168 74h124V560H168z"/><path d="M190 40h34v24H190zM193 62h4v14h-4zM217 62h4v14h-4z"/><path d="M291 149h86V560H291z"/><path d="M376 102h99V560H376z"/><path d="M474 131h96V560H474z"/><path d="M496 97h34v24H496zM499 119h4v14h-4zM523 119h4v14h-4z"/><path d="M569 108h132V560H569z"/><path d="M591 74h34v24H591zM594 96h4v14h-4zM618 96h4v14h-4z"/><path d="M700 97h110V560H700z"/><path d="M722 63h34v24H722zM725 85h4v14h-4zM749 85h4v14h-4z"/><path d="M809 122h112V560H809z"/><path d="M831 88h34v24H831zM834 110h4v14h-4zM858 110h4v14h-4z"/><path d="M920 143h120V560H920z"/><path d="M942 109h34v24H942zM945 131h4v14h-4zM969 131h4v14h-4z"/><path d="M1039 150h91V560H1039z"/><path d="M1061 116h34v24H1061zM1064 138h4v14h-4zM1088 138h4v14h-4z"/><path d="M1129 102h145V560H1129z"/><path d="M1151 68h34v24H1151zM1154 90h4v14h-4zM1178 90h4v14h-4z"/><path d="M1273 86h134V560H1273z"/><path d="M1376 40h3v48h-3zM1364 46h27v3h-27zM1368 56h19v3h-19z"/><path d="M1406 81h134V560H1406z"/></g>
+          <path class="st-lit" d="M716 169h9v12h-9zM1055 170h9v12h-9zM1107 170h9v12h-9zM1145 122h9v12h-9zM1249 148h9v12h-9zM1289 158h9v12h-9zM1341 158h9v12h-9zM1367 158h9v12h-9zM1448 153h9v12h-9zM1474 179h9v12h-9zM1500 127h9v12h-9z"/>
+          <path class="st-mid" d="M-150 190h250V480H-150z"/><path class="st-near" d="M-136 212h222v42H-136z"/><path class="st-near" d="M-128 300h206v180H-128z"/><path class="st-line" d="M-128 326h206M-128 340h206M-128 354h206M-128 368h206M-128 382h206M-128 396h206M-128 410h206M-128 424h206M-128 438h206M-128 452h206M-128 466h206"/><path class="st-far" d="M-142 282h234l12 26q-16.125 12 -32.25 0q-16.125 12 -32.25 0q-16.125 12 -32.25 0q-16.125 12 -32.25 0q-16.125 12 -32.25 0q-16.125 12 -32.25 0q-16.125 12 -32.25 0q-16.125 12 -32.25 0z"/><path class="st-mid" d="M100 214h220V480H100z"/><path class="st-near" d="M114 236h192v42H114z"/><path class="st-near" d="M122 300h176v180H122z"/><path class="st-line" d="M122 326h176M122 340h176M122 354h176M122 368h176M122 382h176M122 396h176M122 410h176M122 424h176M122 438h176M122 452h176M122 466h176"/><path class="st-far" d="M108 282h204l12 26q-14.25 12 -28.5 0q-14.25 12 -28.5 0q-14.25 12 -28.5 0q-14.25 12 -28.5 0q-14.25 12 -28.5 0q-14.25 12 -28.5 0q-14.25 12 -28.5 0q-14.25 12 -28.5 0z"/><path class="st-mid" d="M320 176h235V480H320z"/><path class="st-near" d="M334 198h207v42H334z"/><path class="st-near" d="M342 300h191v180H342z"/><path class="st-line" d="M342 326h191M342 340h191M342 354h191M342 368h191M342 382h191M342 396h191M342 410h191M342 424h191M342 438h191M342 452h191M342 466h191"/><path class="st-far" d="M328 282h219l12 26q-15.1875 12 -30.375 0q-15.1875 12 -30.375 0q-15.1875 12 -30.375 0q-15.1875 12 -30.375 0q-15.1875 12 -30.375 0q-15.1875 12 -30.375 0q-15.1875 12 -30.375 0q-15.1875 12 -30.375 0z"/><path class="st-mid" d="M885 206h225V480H885z"/><path class="st-near" d="M899 228h197v42H899z"/><path class="st-near" d="M907 300h181v180H907z"/><path class="st-line" d="M907 326h181M907 340h181M907 354h181M907 368h181M907 382h181M907 396h181M907 410h181M907 424h181M907 438h181M907 452h181M907 466h181"/><path class="st-far" d="M893 282h209l12 26q-14.5625 12 -29.125 0q-14.5625 12 -29.125 0q-14.5625 12 -29.125 0q-14.5625 12 -29.125 0q-14.5625 12 -29.125 0q-14.5625 12 -29.125 0q-14.5625 12 -29.125 0q-14.5625 12 -29.125 0z"/><path class="st-mid" d="M1110 184h245V480H1110z"/><path class="st-near" d="M1124 206h217v42H1124z"/><path class="st-near" d="M1132 300h201v180H1132z"/><path class="st-line" d="M1132 326h201M1132 340h201M1132 354h201M1132 368h201M1132 382h201M1132 396h201M1132 410h201M1132 424h201M1132 438h201M1132 452h201M1132 466h201"/><path class="st-far" d="M1118 282h229l12 26q-15.8125 12 -31.625 0q-15.8125 12 -31.625 0q-15.8125 12 -31.625 0q-15.8125 12 -31.625 0q-15.8125 12 -31.625 0q-15.8125 12 -31.625 0q-15.8125 12 -31.625 0q-15.8125 12 -31.625 0z"/><path class="st-mid" d="M1355 210h240V480H1355z"/><path class="st-near" d="M1369 232h212v42H1369z"/><path class="st-near" d="M1377 300h196v180H1377z"/><path class="st-line" d="M1377 326h196M1377 340h196M1377 354h196M1377 368h196M1377 382h196M1377 396h196M1377 410h196M1377 424h196M1377 438h196M1377 452h196M1377 466h196"/><path class="st-far" d="M1363 282h224l12 26q-15.5 12 -31 0q-15.5 12 -31 0q-15.5 12 -31 0q-15.5 12 -31 0q-15.5 12 -31 0q-15.5 12 -31 0q-15.5 12 -31 0q-15.5 12 -31 0z"/>
+          <path class="st-mid" d="M555 168h330v312H555z"/>
+          <path class="st-near" d="M573 190h294v54H573z"/>
+          <clipPath id="door"><path d="M587 284h266v196H587z"/></clipPath>
+          <g clip-path="url(#door)">
+            <path fill="#fff" d="M587 284h266v196H587z"/><path fill="#cfcfcf" d="M587 420h266v60H587z"/>
+            <path fill="#1c1c1c" d="M705 366h92a8 8 0 0 1 8 8v46h-108v-46a8 8 0 0 1 8-8z"/>
+            <path fill="#fff" stroke="#1c1c1c" stroke-width="4" d="M719 336h64v32h-64zM719 396h64v34h-64z"/>
+            <path fill="#1c1c1c" d="M621 362h46v58h-46z"/><path fill="#fff" d="M629 370h12v12h-12zM647 370h12v12h-12zM629 388h12v12h-12zM649 390h8v8h-8z"/>
+            <g class="st-shutter"><path class="st-near" d="M587 284h266v196H587z"/><path class="st-line" d="M587 312h266M587 326h266M587 340h266M587 354h266M587 368h266M587 382h266M587 396h266M587 410h266M587 424h266M587 438h266M587 452h266M587 466h266"/></g>
+          </g>
+          <path class="st-far" d="M565 262h310l14 32q-21.1 14 -42.2 0q-21.1 14 -42.2 0q-21.1 14 -42.2 0q-21.1 14 -42.2 0q-21.1 14 -42.2 0q-21.1 14 -42.2 0q-21.1 14 -42.2 0q-21.1 14 -42.2 0z"/>
+          <rect class="st-road" x="-10" y="480" width="1460" height="90"/>
+    </svg>
+  </div>
 
-    <!-- NAV -->
-    <header class="landing-nav">
-      <a class="landing-logo" href="/"><img src="/favicon.svg" alt="" width="28" height="28"> PrintOk</a>
-      <nav class="landing-nav-links" aria-label="Main">
+  <header class="top">
+    <div class="grid">
+      <a class="brand" href="/"><img src="/images/mark-white.svg" alt="" width="36" height="36">PrintOk</a>
+      <nav aria-label="Main">
         <a href="#how">How it works</a>
-        <a href="#compare">Why PrintOk</a>
-        <a href="#shops">For shops</a>
         <a href="#pricing">Pricing</a>
         <a href="#contact">Contact</a>
-      </nav>
-      <div class="landing-nav-actions">
-        <a href="/dashboard" class="btn btn-outline btn-sm">Shop Login</a>
-        <a href="/register" class="btn btn-primary btn-sm">List Your Shop</a>
-      </div>
-    </header>
-
-    <!-- HERO -->
-    <section class="landing-hero">
-      <div class="landing-hero-copy">
-        <span class="eyebrow">For stationery &amp; xerox shops</span>
-        <h1>
-          Turn the printer you already own into
-          <!-- The rotating word is the one dynamic element; everything around it
-               stays still so the headline remains readable. -->
-          <span class="rotator" aria-live="off">
-            <span class="rotator-track" id="heroRotator">an instant print station</span>
-          </span>
-        </h1>
-        <p class="lede">
-          Put a QR code on your counter. Customers scan it, upload their file, pay on their
-          own phone, and collect the printout. No new hardware. No one queuing to explain
-          what they need.
-        </p>
-        <div class="landing-cta-row">
-          <a href="/register" class="btn btn-primary btn-lg">List Your Shop — Free</a>
-          <a href="#how" class="btn btn-outline btn-lg">See how it works</a>
-        </div>
-
-        <!-- Counters animate on first view, then hold. Live numbers from DB. -->
-        <dl class="hero-stats">
-          <div><dt>Registered shops</dt><dd><span id="statRegisteredShops" data-count-to="0">0</span></dd></div>
-          <div><dt>Active monthly</dt><dd><span id="statActiveMonthlyShops" data-count-to="0">0</span></dd></div>
-          <div><dt>Setup time</dt><dd><span data-count-to="5">0</span> min</dd></div>
-          <div><dt>New hardware</dt><dd>₹<span data-count-to="0">0</span></dd></div>
-          <div><dt>Files handled</dt><dd><span data-count-to="7">0</span> types</dd></div>
-        </dl>
-      </div>
-
-      <!-- Illustrative flow, not a screenshot. Steps light up in sequence. -->
-      <div class="landing-hero-visual" aria-hidden="true">
-        <div class="flow-card" id="heroFlow">
-          <div class="flow-phone-notch"></div>
-          <div class="flow-step" data-flow-step="0"><span class="flow-num">1</span> Customer scans your QR</div>
-          <div class="flow-step" data-flow-step="1"><span class="flow-num">2</span> Uploads a PDF or photo</div>
-          <div class="flow-step" data-flow-step="2"><span class="flow-num">3</span> Pays on their phone</div>
-          <div class="flow-step flow-step--done" data-flow-step="3"><span class="flow-num">✓</span> Your printer prints it</div>
-          <div class="flow-token">Token&nbsp;#014</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- HOW IT WORKS -->
-    <section class="landing-section" id="how">
-      <div class="walkthrough-pin-container">
-        <div class="walkthrough-header">
-          <div>
-            <h2>How it works</h2>
-            <p class="section-lede">
-              Every screen your customer sees, from scanning the QR on your counter to collecting
-              the printout. No app to install and no account to make.
-            </p>
-          </div>
-          <div class="walkthrough-nav-status" aria-hidden="true">
-            <span class="walkthrough-step-counter" id="walkthroughStepCounter">Step 1 of 6</span>
-            <div class="walkthrough-progress-track">
-              <div class="walkthrough-progress-bar" id="walkthroughProgressBar"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Real screens from the running app, scrolling horizontally across steps.
-             Degrades gracefully to a native touch snap-scroll track if GSAP is unavailable. -->
-        <div class="walkthrough-slider-wrap">
-          <ol class="walkthrough">
-        <li class="walk-step">
-          <figure class="walk-shot">
-            <img src="/images/how-it-works/01-upload.webp?v=2" width="400" height="711"
-                 loading="lazy" decoding="async"
-                 alt="The PrintOk upload screen on mobile: shop header with online status, shop identity card, and document upload drop area."></figure>
-          <div class="walk-copy">
-            <span class="walk-num">1</span>
-            <h3>Scan and upload</h3>
-            <p>Your QR opens your shop's page in their browser, with your shop's name at the
-               top. A PDF or a photo, up to 25MB.</p>
-          </div>
-        </li>
-
-        <li class="walk-step">
-          <figure class="walk-shot">
-            <img src="/images/how-it-works/02-preview.webp?v=2" width="400" height="711"
-                 loading="lazy" decoding="async"
-                 alt="The document preview screen showing the uploaded PDF with file size, page count, and a rendered visual document preview."></figure>
-          <div class="walk-copy">
-            <span class="walk-num">2</span>
-            <h3>Check the document</h3>
-            <p>They see the pages rendered, not just a filename — so the wrong file gets
-               caught before anyone pays for it or you print it.</p>
-          </div>
-        </li>
-
-        <li class="walk-step">
-          <figure class="walk-shot">
-            <img src="/images/how-it-works/03-configure.webp?v=2" width="400" height="711"
-                 loading="lazy" decoding="async"
-                 alt="Print configuration options on a phone: page selection, color mode, duplex printing, copies, and live pricing calculation."></figure>
-          <div class="walk-copy">
-            <span class="walk-num">3</span>
-            <h3>Choose, and see the price</h3>
-            <p>Copies, colour, single or double sided, a page range. The total comes from
-               your rate card and updates as they choose.</p>
-          </div>
-        </li>
-
-        <li class="walk-step">
-          <figure class="walk-shot">
-            <img src="/images/how-it-works/04-checkout.webp?v=2" width="400" height="711"
-                 loading="lazy" decoding="async"
-                 alt="Order review and checkout on handset: shop details, itemized printing charges, customer contact details, and instant pay options."></figure>
-          <div class="walk-copy">
-            <span class="walk-num">4</span>
-            <h3>Pay on their own phone</h3>
-            <p>Checkout runs on their handset, so nobody queues at your counter to pay.
-               Cash at the counter stays an option if you want it.</p>
-          </div>
-        </li>
-
-        <li class="walk-step">
-          <figure class="walk-shot">
-            <img src="/images/how-it-works/05-pay.webp?v=2" width="400" height="711"
-                 loading="lazy" decoding="async"
-                 alt="Instant UPI payment sheet: dynamic UPI QR code, one-tap UPI app shortcuts for GPay, PhonePe, Paytm, BHIM, cards and netbanking."></figure>
-          <div class="walk-copy">
-            <span class="walk-num">5</span>
-            <h3>Any UPI app, or a card</h3>
-            <p>UPI, cards, netbanking and wallets. Before paying, the customer sees your shop
-               named as the one printing their order, and that PrintOk adds no fee to their bill.
-               Online payments are received by PrintOk and paid out to you — see the
-               <a href="/terms">Terms</a>.</p>
-          </div>
-        </li>
-
-        <li class="walk-step">
-          <figure class="walk-shot">
-            <img src="/images/how-it-works/06-token.webp?v=2" width="400" height="711"
-                 loading="lazy" decoding="async"
-                 alt="Order confirmation screen displaying large print token number #042, four-step live printing status, and complete order details."></figure>
-          <div class="walk-copy">
-            <span class="walk-num">6</span>
-            <h3>They collect by token</h3>
-            <p>The job reaches your printer and the status moves as it prints. They ask for
-               a number at the counter, not for help with a file.</p>
-          </div>
-        </li>
-      </ol>
-        </div>
-      </div>
-
-      <!-- The owner-side setup, which the customer screens above never show. -->
-      <div class="setup-strip">
-        <h3 class="setup-strip-title">What you do, once</h3>
-        <ol class="setup-steps">
-          <li>
-            <strong>List your shop.</strong> A couple of minutes. You get a QR poster for
-            your counter and a dashboard to watch the queue.
-          </li>
-          <li>
-            <strong>Connect your PC.</strong> Download the print agent and enter a pairing
-            code from your dashboard. It reconnects on its own after a restart.
-          </li>
-          <li>
-            <strong>Then nothing.</strong> Paid jobs print automatically. You step in only
-            when something needs you — paper out, or a job that needs a decision.
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- WHAT THE SOFTWARE ACTUALLY DOES -->
-    <!--
-      The journey a customer's file takes, told once and continuously rather
-      than as three disconnected boxes. The illustration sticks while the three
-      explanations scroll past it, and a sheet of paper advances between the
-      phone, the cloud and the printer.
-
-      Readable with no JavaScript: all three steps are visible, the sheet sits
-      at the printer, and nothing is hidden behind a scroll position.
-    -->
-    <section class="landing-section journey" id="software">
-      <h2>Where your customer&rsquo;s file goes</h2>
-      <p class="section-lede">
-        Three pieces, and only one of them sits in your shop.
-      </p>
-
-      <div class="journey-grid">
-        <div class="journey-stage" aria-hidden="true">
-          <div class="journey-stage-inner">
-            <svg class="journey-svg" viewBox="0 0 360 524" xmlns="http://www.w3.org/2000/svg">
-              <path class="jr-rail" d="M180 132 L180 250 M180 330 L180 424"/>
-
-              <g class="jr-station" data-station="0">
-                <rect class="jr-body" x="138" y="18" width="84" height="122" rx="12"/>
-                <rect class="jr-screen" x="148" y="34" width="64" height="90" rx="4"/>
-                <rect class="jr-notch" x="168" y="24" width="24" height="5" rx="2.5"/>
-                <rect class="jr-accent" x="157" y="46" width="46" height="6" rx="3"/>
-                <rect class="jr-line" x="157" y="60" width="34" height="5" rx="2.5"/>
-                <rect class="jr-line" x="157" y="71" width="40" height="5" rx="2.5"/>
-                <rect class="jr-chip" x="157" y="96" width="46" height="16" rx="4"/>
-              </g>
-
-              <g class="jr-station" data-station="1">
-                <path class="jr-body" d="M126 300c-13 0-23-10-23-22s10-22 23-22c3-19 19-33 38-33 17 0 32 11 37 27 4-2 8-3 13-3 15 0 27 12 27 27s-12 26-27 26z"/>
-                <rect class="jr-accent" x="150" y="268" width="30" height="6" rx="3"/>
-                <rect class="jr-line" x="188" y="268" width="18" height="6" rx="3"/>
-                <rect class="jr-line" x="150" y="281" width="48" height="5" rx="2.5"/>
-              </g>
-
-              <g class="jr-station" data-station="2">
-                <rect class="jr-body" x="104" y="424" width="152" height="82" rx="10"/>
-                <rect class="jr-screen" x="118" y="440" width="124" height="26" rx="4"/>
-                <rect class="jr-accent" x="128" y="449" width="38" height="8" rx="4"/>
-                <circle class="jr-dot" cx="230" cy="453" r="5"/>
-                <rect class="jr-tray" x="128" y="486" width="104" height="10" rx="3"/>
-              </g>
-
-              <g class="jr-paper" data-paper>
-                <rect class="jr-paper-body" x="-19" y="-25" width="38" height="50" rx="3"/>
-                <rect class="jr-paper-line" x="-11" y="-15" width="22" height="4" rx="2"/>
-                <rect class="jr-paper-line" x="-11" y="-6" width="16" height="4" rx="2"/>
-                <rect class="jr-paper-line" x="-11" y="3" width="20" height="4" rx="2"/>
-              </g>
-            </svg>
-          </div>
-        </div>
-
-        <ol class="journey-steps">
-          <li class="journey-step" data-step="0">
-            <span class="journey-num">1</span>
-            <h3>Customer&rsquo;s phone</h3>
-            <p>
-              They scan the QR on your counter, pick copies, colour and pages, and see the
-              price before paying a rupee.
-            </p>
-            <ul class="journey-points">
-              <li>No app to install</li>
-              <li>Pays by UPI or card</li>
-              <li>Gets a token number</li>
-            </ul>
-          </li>
-
-          <li class="journey-step" data-step="1">
-            <span class="journey-num">2</span>
-            <h3>PrintOk cloud</h3>
-            <p>
-              Counts the pages from the file itself, prices the job from your rates, collects
-              the customer's payment on your behalf and holds the queue.
-            </p>
-            <ul class="journey-points">
-              <li>Verifies pages server-side</li>
-              <li>Keeps payment and printing separate</li>
-              <li>Deletes the file when done</li>
-            </ul>
-          </li>
-
-          <li class="journey-step" data-step="2">
-            <span class="journey-num">3</span>
-            <h3>Your shop PC</h3>
-            <p>
-              A small program collects paid jobs and sends them to the printer you already
-              own. Nothing else changes.
-            </p>
-            <ul class="journey-points">
-              <li>Pairs once with a code</li>
-              <li>Reconnects after a restart</li>
-              <li>Removes files after printing</li>
-            </ul>
-          </li>
-        </ol>
-      </div>
-
-      <p class="meta-text journey-footnote">
-        You never install a server, open a port, or buy a device. The only thing in your shop
-        is the agent, and it talks outward only.
-      </p>
-    </section>
-
-    <!-- COMPARISON -->
-    <section class="landing-section landing-section--alt" id="compare">
-      <h2>Why not just carry on as before?</h2>
-      <p class="section-lede">
-        How a print job goes today, versus with PrintOk on the counter.
-      </p>
-
-      <div class="table-scroll">
-        <table class="compare-table">
-          <caption class="sr-only">Comparison of printing without and with PrintOk</caption>
-          <thead>
-            <tr>
-              <th scope="col">At the counter</th>
-              <th scope="col">Today</th>
-              <th scope="col" class="compare-ours">With PrintOk</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">Getting the file</th>
-              <td>WhatsApp, email or a pen drive, then find it on your PC</td>
-              <td class="compare-ours">Arrives in your queue, already priced</td>
-            </tr>
-            <tr>
-              <th scope="row">Explaining the job</th>
-              <td>Customer describes copies, colour and pages out loud</td>
-              <td class="compare-ours">They choose it themselves before paying</td>
-            </tr>
-            <tr>
-              <th scope="row">Counting pages</th>
-              <td>You open the file and count</td>
-              <td class="compare-ours">Counted automatically, and verified</td>
-            </tr>
-            <tr>
-              <th scope="row">Taking money</th>
-              <td>Cash or a UPI screenshot you have to trust</td>
-              <td class="compare-ours">Paid before printing, or approved by you</td>
-            </tr>
-            <tr>
-              <th scope="row">Busy periods</th>
-              <td>A queue of people waiting to be served one by one</td>
-              <td class="compare-ours">Jobs stack up in order; you just collect them</td>
-            </tr>
-            <tr>
-              <th scope="row">Customer files</th>
-              <td>Sit in Downloads until someone clears them</td>
-              <td class="compare-ours">Deleted automatically once the job is done</td>
-            </tr>
-            <tr>
-              <th scope="row">Something goes wrong</th>
-              <td>You find out when the customer complains</td>
-              <td class="compare-ours">Flagged on your dashboard with what to do</td>
-            </tr>
-            <tr>
-              <th scope="row">Upfront cost</th>
-              <td>New kiosk hardware, if you go that route</td>
-              <td class="compare-ours">Nothing — your printer, your PC</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- FOR SHOPS -->
-    <section class="landing-section landing-section--alt" id="shops">
-      <h2>Built around how a shop actually runs</h2>
-
-      <div class="grid-2">
-        <article class="benefit">
-          <h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#banknote"/></svg> You set your own rates</h3>
-          <p>Per page, black &amp; white or colour, single or double sided, A4 or A3. Change
-             them whenever you like — jobs already quoted keep their original price.</p>
-        </article>
-        <article class="benefit">
-          <h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#zap"/></svg> No counter explaining</h3>
-          <p>The customer picks copies, colour and page range themselves. You see a token
-             number and a finished printout.</p>
-        </article>
-        <article class="benefit">
-          <h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#lock"/></svg> Documents don't linger</h3>
-          <p>Files are deleted once the job is done. Nothing sits on your PC, and there's a
-             record of every deletion.</p>
-        </article>
-        <article class="benefit">
-          <h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#receipt"/></svg> Money you can reconcile</h3>
-          <p>Payment and printing are tracked separately, so a payment that didn't print is
-             visible rather than silently lost.</p>
-        </article>
-        <article class="benefit">
-          <h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#life-buoy"/></svg> Failures surface</h3>
-          <p>If a PC dies mid-job, the job comes back to the queue — unless it might already
-             have printed, in which case you're asked instead of paper being wasted.</p>
-        </article>
-        <article class="benefit">
-          <h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#key-round"/></svg> Every PC is revocable</h3>
-          <p>Each connected PC gets its own key. Remove one without disturbing the others.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- PRICING -->
-    <section class="landing-section" id="pricing">
-      <h2>Pricing</h2>
-      <p class="section-lede" id="pricingLede">Start free. Pay only when you're earning.</p>
-
-      <div class="grid-3" id="pricingGrid">
-        <!-- Rendered from the PRICING config in landing.js -->
-      </div>
-
-      <p class="meta-text pricing-footnote" id="pricingFootnote"></p>
-    </section>
-
-    <!-- FAQ -->
-    <section class="landing-section landing-section--alt" id="faq">
-      <h2>Questions</h2>
-
-      <div class="faq-list">
-        <details class="faq-item">
-          <summary>Do I need to buy a new printer?</summary>
-          <p>No. PrintOk works with the printer you already have, through a small program on
-             any Windows PC connected to it.</p>
-        </details>
-        <details class="faq-item">
-          <summary>What happens if my PC or internet goes down?</summary>
-          <p>Jobs wait in the queue. When the PC comes back it reconnects and picks them up.
-             A job that was mid-print when the PC died is held for you to confirm rather than
-             reprinted automatically.</p>
-        </details>
-        <details class="faq-item">
-          <summary>What file types can customers send?</summary>
-          <p>PDFs and images (JPG, PNG, WebP). Page count is verified on our side, so the price
-             reflects what actually prints. Word, Excel and PowerPoint files are not accepted,
-             because their page count cannot be measured before printing — customers export
-             them as PDF first. Customers can also scan a paper document with their phone's
-             camera on the order page.</p>
-        </details>
-        <details class="faq-item">
-          <summary>How do customers pay?</summary>
-          <p>On their own phone, before printing. You can also approve a job manually if
-             someone pays cash at the counter.</p>
-        </details>
-        <details class="faq-item">
-          <summary>What happens to customer documents?</summary>
-          <p>They're removed once the job reaches a final state, both from our storage and
-             from your PC.</p>
-        </details>
-        <details class="faq-item">
-          <summary>Can I use more than one printer?</summary>
-          <p>Yes. Each printer gets its own QR code and its own queue.</p>
-        </details>
-      </div>
-    </section>
-
-    <!-- CONTACT -->
-    <section class="landing-section" id="contact">
-      <h2>Talk to us</h2>
-      <p class="section-lede">
-        Questions about connecting your printer, pricing, or whether your model is supported.
-      </p>
-
-      <div class="contact-layout">
-        <form class="contact-form card card--elevated" id="contactForm" novalidate>
-          <div class="grid-2">
-            <div class="form-group">
-              <label class="form-label" for="contactName">Your name</label>
-              <input type="text" id="contactName" class="form-input" required autocomplete="name">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="contactShop">Shop name</label>
-              <input type="text" id="contactShop" class="form-input" autocomplete="organization">
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="form-group">
-              <label class="form-label" for="contactEmail">Email</label>
-              <input type="email" id="contactEmail" class="form-input" required autocomplete="email">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="contactPhone">Phone</label>
-              <input type="tel" id="contactPhone" class="form-input" autocomplete="tel">
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="contactMessage">What do you need?</label>
-            <textarea id="contactMessage" class="form-input" rows="4" required
-                      placeholder="e.g. I have a Canon printer and want to connect it."></textarea>
-          </div>
-
-          <!-- Honeypot: hidden from people, tempting to bots. Not aria-hidden,
-               because a screen reader user must be told to leave it alone. -->
-          <div class="honeypot">
-            <label for="contactWebsite">Leave this field empty</label>
-            <input type="text" id="contactWebsite" name="website" tabindex="-1" autocomplete="off">
-          </div>
-
-          <div id="contactStatus" class="alert" hidden role="status"></div>
-
-          <button type="submit" class="btn btn-primary btn-block" id="btnContactSubmit">
-            Send Message
-          </button>
-        </form>
-
-        <aside class="contact-aside">
-          <div class="contact-card">
-            <h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#mail"/></svg> Email</h3>
-            <p><a data-contact-email href="/contact">Contact page</a></p>
-            <p class="meta-text">We reply within one working day.</p>
-          </div>
-          <div class="contact-card">
-            <h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#store"/></svg> Already listed?</h3>
-            <p>Your dashboard has live job status, your rate card and agent setup.</p>
-            <p><a href="/dashboard" class="btn btn-outline btn-sm">Open dashboard</a></p>
-          </div>
-          <div class="contact-card">
-            <h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#printer"/></svg> Printer support</h3>
-            <p class="meta-text">
-              PrintOk works with any printer your Windows PC can already print to. If you can
-              right-click a file and print it, it will work.
-            </p>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- CLOSING CTA -->
-    <section class="landing-closing">
-      <h2>Put your printer to work</h2>
-      <p>Listing your shop is free and takes a couple of minutes.</p>
-      <a href="/register" class="btn btn-primary btn-lg">List Your Shop</a>
-    </section>
-
-    <footer class="landing-footer">
-      <div>
-        <strong><img src="/favicon.svg" alt="" width="16" height="16" class="icon"> PrintOk</strong>
-        <p class="meta-text">Ordering and payments for independent print shops. Operated by Mohd Ayan Nasruddin Ansari, trading as BitWise.</p>
-      </div>
-      <nav class="landing-footer-links" aria-label="Footer">
-        <a href="/register">List your shop</a>
         <a href="/dashboard">Shop login</a>
-        <a href="#how">How it works</a>
-        <a href="#pricing">Pricing</a>
-        <a href="/privacy">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="grid">
+        <div class="hero-copy">
+          <h1 id="headline">Turn your printer into a self-service counter</h1>
+          <!--
+            Splits the headline into letters for the reveal in landing.css. Inline
+            and right here so it happens before first paint: later, and the whole
+            headline would show, vanish and come back. Screen readers get the
+            sentence, not forty letters.
+          -->
+          <script>
+            (function () {
+              var h = document.getElementById('headline'), text = h.textContent, i = 0;
+              var total = text.replace(/\s/g, '').length - 1;
+              var said = document.createElement('span'), seen = document.createElement('span');
+              said.className = 'sr-only'; said.textContent = text;
+              seen.setAttribute('aria-hidden', 'true');
+              text.split(' ').forEach(function (word, n) {
+                if (n) seen.appendChild(document.createTextNode(' '));
+                var w = document.createElement('span'); w.className = 'word';
+                word.split('').forEach(function (letter) {
+                  var c = document.createElement('span'); c.className = 'char';
+                  c.style.setProperty('--i', (i++ / total).toFixed(3)); c.textContent = letter;
+                  w.appendChild(c);
+                });
+                seen.appendChild(w);
+              });
+              h.textContent = ''; h.appendChild(said); h.appendChild(seen);
+            })();
+          </script>
+          <div class="hero-text">
+            <p>Put a QR code on your counter. Customers scan it, upload their file, pay on their own phone and collect the printout.</p>
+            <a href="/register" class="cta">
+              <svg viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
+                <g class="sheet"><path d="M11 2h18v20H11z" fill="#fff"/><path d="M16 9h8M16 14h8" stroke-linecap="round"/></g>
+                <path d="M4 20h32a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V22a2 2 0 0 1 2-2z" fill="#d99a1e"/><path d="M10 30h12" stroke-linecap="round"/>
+              </svg>
+              List your shop for free
+            </a>
+          </div>
+        </div>
+        <canvas class="hero-cards" id="heroCards" aria-hidden="true"></canvas>
+      </div>
+    </section>
+
+    <div class="daybreak" aria-hidden="true"></div>
+
+    <div class="day-side">
+      <section class="section" id="how">
+        <div class="grid">
+          <div class="section-head c-8">
+            <h2>What your customer sees</h2>
+            <p>Every screen, from scanning the QR to collecting the printout. No app to install and no account to make.</p>
+          </div>
+        </div>
+        <ol class="grid screens" style="margin-top: clamp(32px, 4vw, 56px)">
+          <li class="screen c-4 sm-6">
+            <figure><img src="/images/how-it-works/01-upload.webp?v=2" width="400" height="711" loading="lazy" decoding="async"
+                 alt="The PrintOk upload screen on mobile: shop header with online status, shop identity card, and document upload drop area."></figure>
+            <h3>1. Scan and upload</h3>
+            <p>Your QR opens your shop's page in their browser, with your name at the top. A PDF or a photo, up to 25MB.</p>
+          </li>
+          <li class="screen c-4 sm-6">
+            <figure><img src="/images/how-it-works/02-preview.webp?v=2" width="400" height="711" loading="lazy" decoding="async"
+                 alt="The document preview screen showing the uploaded PDF with file size, page count, and a rendered visual document preview."></figure>
+            <h3>2. Check the document</h3>
+            <p>They see the pages, not just a filename, so the wrong file is caught before anyone pays for it.</p>
+          </li>
+          <li class="screen c-4 sm-6">
+            <figure><img src="/images/how-it-works/03-configure.webp?v=2" width="400" height="711" loading="lazy" decoding="async"
+                 alt="Print configuration options on a phone: page selection, color mode, duplex printing, copies, and live pricing calculation."></figure>
+            <h3>3. Choose, and see the price</h3>
+            <p>Copies, colour, one or both sides, a page range. The total comes from your rate card and updates as they choose.</p>
+          </li>
+          <li class="screen c-4 sm-6">
+            <figure><img src="/images/how-it-works/04-checkout.webp?v=2" width="400" height="711" loading="lazy" decoding="async"
+                 alt="Order review and checkout on handset: shop details, itemized printing charges, customer contact details, and instant pay options."></figure>
+            <h3>4. Pay on their own phone</h3>
+            <p>Nobody queues at your counter to pay. Cash stays an option if you want it.</p>
+          </li>
+          <li class="screen c-4 sm-6">
+            <figure><img src="/images/how-it-works/05-pay.webp?v=2" width="400" height="711" loading="lazy" decoding="async"
+                 alt="Instant UPI payment sheet: dynamic UPI QR code, one-tap UPI app shortcuts for GPay, PhonePe, Paytm, BHIM, cards and netbanking."></figure>
+            <h3>5. Any UPI app, or a card</h3>
+            <p>Online payments are received by PrintOk and paid out to you. The <a href="/terms">Terms</a> explain how.</p>
+          </li>
+          <li class="screen c-4 sm-6">
+            <figure><img src="/images/how-it-works/06-token.webp?v=2" width="400" height="711" loading="lazy" decoding="async"
+                 alt="Order confirmation screen displaying large print token number #042, four-step live printing status, and complete order details."></figure>
+            <h3>6. Collect by token</h3>
+            <p>The job reaches your printer and the status moves as it prints. They ask for a number, not for help with a file.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="section">
+        <div class="grid">
+          <h2>What you do, once</h2>
+          <div class="ruled c-4"><h3>1. List your shop</h3><p>A couple of minutes. You get a QR poster for your counter and a dashboard to watch the queue.</p></div>
+          <div class="ruled c-4"><h3>2. Connect your PC</h3><p>Download the print agent and enter a pairing code. It works with any printer your Windows PC can already print to.</p></div>
+          <div class="ruled c-4"><h3>3. Then nothing</h3><p>Paid jobs go straight to your printer. You step in only when something needs you, like paper running out.</p></div>
+        </div>
+      </section>
+
+      <section class="section" id="compare">
+        <div class="grid">
+          <h2>Why not just carry on as before?</h2>
+          <div class="table-wrap">
+            <table>
+              <caption class="sr-only">Comparison of printing without and with PrintOk</caption>
+              <thead><tr><th scope="col">At the counter</th><th scope="col">Today</th><th scope="col" class="ours">With PrintOk</th></tr></thead>
+              <tbody>
+              <tr><th scope="row">Getting the file</th><td>WhatsApp, email or a pen drive, then find it on your PC</td><td class="ours">Arrives in your queue, already priced</td></tr>
+              <tr><th scope="row">Explaining the job</th><td>Customer describes copies, colour and pages out loud</td><td class="ours">They choose it themselves before paying</td></tr>
+              <tr><th scope="row">Counting pages</th><td>You open the file and count</td><td class="ours">Counted automatically, and verified</td></tr>
+              <tr><th scope="row">Taking money</th><td>Cash or a UPI screenshot you have to trust</td><td class="ours">Paid before printing, or approved by you</td></tr>
+              <tr><th scope="row">Busy periods</th><td>A queue of people waiting to be served one by one</td><td class="ours">Jobs stack up in order, and you just collect them</td></tr>
+              <tr><th scope="row">Customer files</th><td>Sit in Downloads until someone clears them</td><td class="ours">Deleted automatically once the job is done</td></tr>
+              <tr><th scope="row">Something goes wrong</th><td>You find out when the customer complains</td><td class="ours">Flagged on your dashboard with what to do</td></tr>
+              <tr><th scope="row">Upfront cost</th><td>New kiosk hardware, if you go that route</td><td class="ours">Nothing. Your printer, your PC</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="shops">
+        <div class="grid">
+          <h2>Built around how a shop actually runs</h2>
+          <article class="ruled ruled--quiet c-4 sm-6"><h3>You set your own rates</h3><p>Per page, black and white or colour, one or both sides, A4 or A3. Jobs already quoted keep their price.</p></article>
+          <article class="ruled ruled--quiet c-4 sm-6"><h3>Pages are counted for you</h3><p>The count comes from the file itself, on our side, so the price reflects what actually prints.</p></article>
+          <article class="ruled ruled--quiet c-4 sm-6"><h3>Documents don't linger</h3><p>Files are deleted once the job is done, and every deletion is recorded.</p></article>
+          <article class="ruled ruled--quiet c-4 sm-6"><h3>Money you can reconcile</h3><p>Payment and printing are tracked separately, so a payment that didn't print is visible.</p></article>
+          <article class="ruled ruled--quiet c-4 sm-6"><h3>Failures surface</h3><p>If a PC dies mid-job, the job returns to the queue. If it may already have printed, you're asked first.</p></article>
+          <article class="ruled ruled--quiet c-4 sm-6"><h3>Every PC has its own key</h3><p>Remove one without disturbing the others.</p></article>
+        </div>
+      </section>
+
+      <section class="section" id="pricing">
+        <div class="grid">
+          <div class="section-head c-8">
+            <h2>Pricing</h2>
+            <p>Start free. Pay only when you're earning.</p>
+          </div>
+        </div>
+        <!-- Rendered from the plan catalogue by landing.js -->
+        <div class="grid" id="pricingGrid" style="margin-top: clamp(32px, 4vw, 56px); row-gap: 48px"></div>
+        <div class="grid" style="margin-top: 40px"><p class="muted c-8" id="pricingFootnote"></p></div>
+      </section>
+
+      <section class="section" id="faq">
+        <div class="grid">
+          <h2 class="c-4">Questions</h2>
+          <div class="faq c-8">
+            <details><summary>Do I need to buy a new printer?</summary><p>No. PrintOk works with the printer you already have, through a small program on any Windows PC connected to it.</p></details>
+            <details><summary>What happens if my PC or internet goes down?</summary><p>Jobs wait in the queue. When the PC comes back it reconnects and picks them up. A job that was mid-print when the PC died is held for you to confirm rather than reprinted automatically.</p></details>
+            <details><summary>Do I have to open my network or install a server?</summary><p>No. The only thing in your shop is a small program on your PC, and it only ever connects outward. It pairs once with a code and reconnects by itself after a restart.</p></details>
+            <details><summary>What file types can customers send?</summary><p>PDFs and images (JPG, PNG, WebP). Page count is verified on our side, so the price reflects what actually prints. Word, Excel and PowerPoint files are not accepted, because their page count cannot be measured before printing — customers export them as PDF first. Customers can also scan a paper document with their phone's camera on the order page.</p></details>
+            <details><summary>How do customers pay?</summary><p>On their own phone, before printing. You can also approve a job manually if someone pays cash at the counter.</p></details>
+            <details><summary>What happens to customer documents?</summary><p>They're removed once the job reaches a final state, both from our storage and from your PC.</p></details>
+            <details><summary>Can I use more than one printer?</summary><p>Yes. Each printer gets its own QR code and its own queue.</p></details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="contact">
+        <div class="grid">
+          <div class="aside c-4">
+            <div>
+              <h2>Talk to us</h2>
+              <p style="margin-top: 14px">Ask about connecting your printer, pricing, or whether your model is supported.</p>
+            </div>
+            <div>
+              <h3><a data-contact-email href="/contact">Contact page</a></h3>
+              <p>We reply within one working day.</p>
+            </div>
+          </div>
+          <form class="contact-form c-8" id="contactForm" novalidate>
+            <div class="half"><label for="contactName">Your name</label><input type="text" id="contactName" required autocomplete="name"></div>
+            <div class="half"><label for="contactShop">Shop name</label><input type="text" id="contactShop" autocomplete="organization"></div>
+            <div class="half"><label for="contactEmail">Email</label><input type="email" id="contactEmail" required autocomplete="email"></div>
+            <div class="half"><label for="contactPhone">Phone</label><input type="tel" id="contactPhone" autocomplete="tel"></div>
+            <div><label for="contactMessage">What do you need?</label><textarea id="contactMessage" rows="4" required placeholder="I have a Canon printer and want to connect it."></textarea></div>
+            <!-- Honeypot: hidden from people, tempting to bots. Not aria-hidden,
+                 because a screen reader user must be told to leave it alone. -->
+            <div class="honeypot"><label for="contactWebsite">Leave this field empty</label><input type="text" id="contactWebsite" name="website" tabindex="-1" autocomplete="off"></div>
+            <div id="contactStatus" class="alert" hidden role="status"></div>
+            <button type="submit" class="quiet-button" id="btnContactSubmit">Send message</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="closing">
+        <div class="grid">
+          <div class="c-8">
+            <h2>Put your printer to work</h2>
+            <a href="/register" class="cta">
+              <svg viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
+                <g class="sheet"><path d="M11 2h18v20H11z" fill="#fff"/><path d="M16 9h8M16 14h8" stroke-linecap="round"/></g>
+                <path d="M4 20h32a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V22a2 2 0 0 1 2-2z" fill="#d99a1e"/><path d="M10 30h12" stroke-linecap="round"/>
+              </svg>
+              List your shop for free
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="grid">
+      <div class="c-7">
+        <a class="brand" href="/"><img src="/images/mark-white.svg" alt="" width="36" height="36">PrintOk</a>
+        <p>Ordering and payments for independent print shops. Operated by Mohd Ayan Nasruddin Ansari, trading as BitWise.</p>
+      </div>
+      <nav class="c-5" aria-label="Footer">
+        <a href="/dashboard">Shop login</a>
         <a href="/terms">Terms</a>
+        <a href="#how">How it works</a>
+        <a href="/privacy">Privacy</a>
+        <a href="#pricing">Pricing</a>
         <a href="/refund">Refunds</a>
         <a href="/contact">Contact</a>
       </nav>
-    </footer>
-
-  </div>
+    </div>
+  </footer>
 
   <script src="/site-config.js"></script>
   <script src="/landing.js"></script>
-
-  <!--
-    Motion is an enhancement, so it loads like one. Both scripts are deferred,
-    so neither blocks the first render, and the page is complete without them:
-    if the CDN is unreachable the layout is unchanged and landing-motion.js
-    returns immediately.
-
-    GSAP core + ScrollTrigger is ~35KB gzipped. Three.js was considered and
-    rejected — a minimal build is ~155KB, five times this whole page, for an
-    audience largely on mid-range Android.
-  -->
-  <!--
-    Pinned by content hash. Without integrity a compromised or cache-poisoned
-    CDN response executes with full origin privileges, and the browser has no
-    way to tell it apart from the real thing. Hashes computed from the exact
-    pinned versions; changing a version means recomputing them, and a mismatch
-    fails closed by refusing to run the script.
-  -->
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"
-          integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt"
-          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"
-          integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d"
-          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script defer src="/landing-motion.js"></script>
+  <script defer src="/landing-glass.js"></script>
 </body>
 </html>

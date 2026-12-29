@@ -218,15 +218,13 @@ test('customer web routing', async (t) => {
     const path = require('path');
     const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8');
 
-    // Every cdnjs script in markup is pinned by hash.
-    for (const file of ['index.html']) {
-      const html = read(file);
-      const cdnScripts = html.match(/<script[^>]*cdnjs\.cloudflare\.com[^>]*>/g) || [];
-      assert.ok(cdnScripts.length > 0, `${file} should load at least one CDN script`);
-      for (const tag of cdnScripts) {
-        assert.match(tag, /integrity="sha384-/, `${file} must pin: ${tag.slice(0, 80)}`);
-        assert.match(tag, /crossorigin=/, `${file} needs crossorigin for SRI to apply`);
-      }
+    // The landing page needs no third party to render: its fonts, 3D and motion
+    // are its own files, so there is no CDN to be slow, blocked or compromised.
+    const landingHtml = read('index.html');
+    assert.ok(!/<(script|link)[^>]*(src|href)="https?:\/\//.test(landingHtml),
+      'the landing page must not load code, styles or fonts from another origin');
+    for (const [, asset] of landingHtml.matchAll(/(?:src|href)="(\/[\w./-]+\.(?:js|css|woff2|svg|webp))/g)) {
+      assert.strictEqual((await get(asset)).status, 200, `${asset} must exist`);
     }
 
     // The payment page loads neither pdf.js nor Razorpay in its head any more:
@@ -477,6 +475,21 @@ test('customer web routing', async (t) => {
       assert.doesNotMatch(readPublic(file), /your-support-address@example\.com|not monitored/i, `${file} must not show a placeholder`);
     }
     assert.match(readPublic('landing.js'), /PRINTOK_SUPPORT/, 'the landing page reads the shared config');
+  });
+
+  await t.test('the landing page keeps to three type sizes and one accent', async () => {
+    const css = readPublic('landing.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    const sizes = new Set([
+      ...[...css.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1]),
+      ...[...css.matchAll(/font:[^;]*?\s(var\([^)]+\)|[\d.]+(?:px|rem|em))\s*\//g)].map((m) => m[1]),
+    ]);
+    assert.deepStrictEqual([...sizes].sort(), ['var(--t-body)', 'var(--t-heading)', 'var(--t-sub)']);
+
+    // Every hex colour is a grey, except the accent and the button's own shaded edge.
+    const coloured = new Set([...css.matchAll(/#([0-9a-f]{3,6})\b/gi)].map((m) => m[1].toLowerCase())
+      .map((c) => (c.length === 3 ? [...c].map((x) => x + x).join('') : c))
+      .filter((c) => c.slice(0, 2) !== c.slice(2, 4) || c.slice(2, 4) !== c.slice(4, 6)));
+    assert.deepStrictEqual([...coloured].sort(), ['8a6110', 'd99a1e']);
   });
 
   await t.test('the design mock-up is not on the public site', async () => {
