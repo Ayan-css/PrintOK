@@ -4,20 +4,15 @@ Deploys run in Cloudflare's own pipeline (Workers Builds on the `printok` Worker
 which is connected to this repository. Its build command is `npm run build` and
 its deploy command is `npm run deploy:ci`.
 
-1. **Copy.** `npm run deploy:realtime`, apply the D1 migrations, then
-   `npm run deploy:copier`. The copier has no public address: a cron trigger starts
-   it, it runs once, and it compares every value of every row it copied. Read the result:
-
-   ```bash
-   npx wrangler d1 execute DB --remote --command 'SELECT report FROM _copy_report'
-   ```
-
-   Anything other than `"ok":true` means stop: the live API is still on Supabase.
+1. **Copy.** In the pipeline, which already holds both credentials, set the deploy
+   command to `npm run deploy:realtime && npx wrangler d1 migrations apply DB --remote
+   && npm run copy:supabase` and start a build. The script compares every value of
+   every row it copied. Its log must end in `COPY VERIFIED`. Anything else means
+   stop: the live API is still on Supabase.
 2. **Switch.** `npx wrangler deploy`. `/health` must say `"storage":"d1"`.
    Anything written to Supabase after step 1 is not on D1. With live traffic, first
    deploy with `--var MAINTENANCE_MODE:true` so nothing is written in between.
-3. **Clean up.** Delete the `printok-migrate` Worker, which can read the old
-   database, and drop `_copy_report`.
+3. Set the deploy command to `npm run deploy:ci`, so later pushes also migrate D1.
 
 ## Going back
 

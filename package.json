@@ -16,8 +16,8 @@
     "lint": "echo \"Running linter...\"",
     "graphify": "graphify .",
     "deploy:realtime": "env -u WRANGLER_CI_OVERRIDE_NAME -u WRANGLER_CI_MATCH_TAG wrangler deploy -c services/realtime/wrangler.jsonc",
-    "deploy:copier": "env -u WRANGLER_CI_OVERRIDE_NAME -u WRANGLER_CI_MATCH_TAG wrangler deploy -c services/migrate-to-d1/wrangler.jsonc",
-    "deploy:ci": "npm run deploy:realtime && wrangler d1 migrations apply DB --remote && wrangler deploy"
+    "deploy:ci": "npm run deploy:realtime && wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "copy:supabase": "D1_DATABASE_ID=8ac98fed-c2bf-45ca-9ce9-5b5d5c20481f node services/migrate-to-d1/copy.mjs"
   },
   "keywords": [
     "printok",

@@ -1,14 +1,18 @@
 import pg from 'pg';
 
 /**
- * Copies Supabase Postgres into D1, then reads both back and compares every row.
+ * Copies Supabase Postgres into D1, then reads both back and compares every value.
  *
- * Has no public address. A cron trigger starts it, it runs exactly once, and it
- * leaves its result in the D1 table _copy_report. Drop that table to run again.
+ * Run by the build pipeline, which already holds both credentials:
+ *   DIRECT_URL                                    Postgres, session mode
+ *   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID   set by Workers Builds
+ *   D1_DATABASE_ID                                from wrangler.jsonc
  *
- * Postgres is only ever read, inside one read-only snapshot. Anything written to
- * it after that is not copied.
- * See docs/cloudflare-migration.md.
+ * It is a script and not a Worker because a Worker has to go through Hyperdrive,
+ * and Hyperdrive on top of Supabase's transaction pooler breaks transactions.
+ *
+ * Postgres is only ever read, inside one read-only snapshot. Refuses to copy into
+ * a database that already has rows. Prints counts and keys, never values.
  */
 
 /** Parents before children: D1 enforces foreign keys. */
@@ -20,8 +24,8 @@ const TABLES = [
 ];
 
 const PAGE = 500;
-/** D1 accepts 2MB per bound value; half leaves room for multi-byte text. */
-const MAX_CHUNK = 1_000_000;
+/** Kept well under D1's limit on one request. */
+const MAX_CHUNK = 200_000;
 
 const quote = (name) => `"${name.replaceAll('"', '""')}"`;
 
@@ -98,12 +102,12 @@ async function copyTable(client, db, info) {
 /** Compares every value of every row, and names the first few that differ. */
 async function verifyTable(client, db, info) {
   const order = info.key.map(quote).join(', ');
-  const select = `SELECT ${info.names.map(quote).join(', ')} FROM ${quote(info.table)} ORDER BY ${order} LIMIT ? OFFSET ?`;
+  const select = `SELECT ${info.names.map(quote).join(', ')} FROM ${quote(info.table)} ORDER BY ${order}`;
   const differences = [];
   let rowsInSource = 0;
 
   for await (const { rows, offset } of sourcePages(client, info)) {
-    const copied = (await db.prepare(select).bind(PAGE, offset).all()).results;
+    const copied = (await db.prepare(`${select} LIMIT ${PAGE} OFFSET ${offset}`).all()).results;
     rows.forEach((row, i) => {
       const bad = info.names.filter((n) => (row[n] ?? null) !== (copied[i]?.[n] ?? null));
       // Keys and column names only; the values are customers' data.
@@ -117,41 +121,73 @@ async function verifyTable(client, db, info) {
   return { table: info.table, rowsInSource, rowsInD1, matches: rowsInSource === rowsInD1 && !differences.length, differences };
 }
 
-async function copyEverything(env) {
-  const client = new pg.Client({ connectionString: env.HYPERDRIVE.connectionString });
+/** The part of the D1 binding used above, over D1's HTTP API. */
+function remoteD1({ accountId, databaseId, token }) {
+  const run = async (sql, params) => {
+    const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/d1/database/${databaseId}/query`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sql, params }),
+    });
+    const body = await res.json();
+    if (!body.success) throw new Error(`D1: ${body.errors?.map((e) => e.message).join('; ') || res.status}`);
+    return body.result[0];
+  };
+  const statement = (sql, params = []) => ({
+    bind: (...values) => statement(sql, values),
+    all: () => run(sql, params),
+    run: () => run(sql, params),
+    first: async () => (await run(sql, params)).results[0] ?? null,
+  });
+  return { prepare: (sql) => statement(sql) };
+}
+
+export async function copyEverything(connectionString, db) {
+  const url = new URL(connectionString);
+  const local = ['127.0.0.1', 'localhost'].includes(url.hostname);
+  url.search = '';
+  const client = new pg.Client({
+    connectionString: url.toString(),
+    // Encrypted, but Supabase signs with its own CA, which Node does not know.
+    ssl: local ? false : { rejectUnauthorized: false },
+    connectionTimeoutMillis: 20_000,
+    query_timeout: 60_000,
+  });
+  await client.connect();
   try {
-    await client.connect();
-    // One snapshot, and inside a transaction Hyperdrive does not serve cached rows.
     await client.query('BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
 
     const infos = [];
-    for (const table of TABLES) infos.push(await describe(client, env.DB, table));
+    for (const table of TABLES) infos.push(await describe(client, db, table));
     for (const { table } of infos) {
-      if (await env.DB.prepare(`SELECT 1 FROM ${quote(table)} LIMIT 1`).first()) {
+      if (await db.prepare(`SELECT 1 FROM ${quote(table)} LIMIT 1`).first()) {
         throw new Error(`${table}: D1 already has rows. Refusing to copy over them.`);
       }
     }
-    for (const info of infos) await copyTable(client, env.DB, info);
+    for (const info of infos) await copyTable(client, db, info);
 
     const tables = [];
-    for (const info of infos) tables.push(await verifyTable(client, env.DB, info));
+    for (const info of infos) tables.push(await verifyTable(client, db, info));
     return { ok: tables.every((t) => t.matches), tables };
-  } catch (err) {
-    return { ok: false, error: err.message };
   } finally {
     await client.query('ROLLBACK').catch(() => undefined);
     await client.end().catch(() => undefined);
   }
 }
 
-export default {
-  async scheduled(_event, env) {
-    await env.DB.prepare('CREATE TABLE IF NOT EXISTS _copy_report (id INTEGER PRIMARY KEY, report TEXT NOT NULL)').run();
-    // The claim is the insert: a second run, even an overlapping one, stops here.
-    const claim = await env.DB.prepare(`INSERT OR IGNORE INTO _copy_report VALUES (1, '{"running":true}')`).run();
-    if (!claim.meta.changes) return;
+if (import.meta.main ?? process.argv[1]?.endsWith('copy.mjs')) {
+  const need = ['DIRECT_URL', 'CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', 'D1_DATABASE_ID'];
+  const missing = need.filter((name) => !process.env[name]);
+  if (missing.length) throw new Error(`Missing: ${missing.join(', ')}`);
 
-    const report = await copyEverything(env);
-    await env.DB.prepare('UPDATE _copy_report SET report = ? WHERE id = 1').bind(JSON.stringify(report)).run();
-  },
-};
+  const report = await copyEverything(process.env.DIRECT_URL, remoteD1({
+    accountId: process.env.CLOUDFLARE_ACCOUNT_ID,
+    databaseId: process.env.D1_DATABASE_ID,
+    token: process.env.CLOUDFLARE_API_TOKEN,
+  }));
+  for (const t of report.tables) {
+    console.log(`${t.matches ? 'ok  ' : 'DIFF'} ${t.table}: ${t.rowsInSource} -> ${t.rowsInD1}`, t.differences.length ? JSON.stringify(t.differences) : '');
+  }
+  console.log(report.ok ? 'COPY VERIFIED' : 'COPY DOES NOT MATCH');
+  if (!report.ok) process.exit(1);
+}

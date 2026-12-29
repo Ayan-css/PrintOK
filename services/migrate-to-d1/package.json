@@ -4,7 +4,7 @@
   "private": true,
   "description": "One-off copy of the Supabase Postgres database into Cloudflare D1. Delete once the cutover is done.",
   "scripts": {
-    "deploy": "wrangler deploy"
+    "copy": "node copy.mjs"
   },
   "dependencies": {
     "pg": "^8.23.1"
