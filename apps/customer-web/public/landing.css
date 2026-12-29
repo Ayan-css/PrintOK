@@ -165,13 +165,13 @@ h3 { font: 600 var(--t-body)/1.4 'Inter', system-ui, sans-serif; }
 }
 .hero p { max-width: 34em; margin-top: 28px; color: #c9c9c9; }
 .hero .cta { margin-top: 40px; }
-.hero-cards { position: relative; width: 100%; height: min(78vw, 380px); margin-top: 12px; }
+.hero-printer { position: relative; width: 100%; height: min(78vw, 380px); margin-top: 12px; }
 
 @media (min-width: 960px) {
-  /* One row: the headline takes the width, the cards tuck in under its end. */
+  /* One row: the headline takes the width, the printer tucks in under its end. */
   .hero-copy { grid-column: 1 / span 9 !important; grid-row: 1; }
   .hero-text { max-width: 60%; }
-  .hero-cards {
+  .hero-printer {
     grid-column: 8 / span 5 !important; grid-row: 1;
     height: min(58vh, 560px); margin: 0 0 -4vh; align-self: end; /* below the headline's long line */
   }

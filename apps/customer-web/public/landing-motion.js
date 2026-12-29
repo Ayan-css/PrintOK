@@ -2,7 +2,7 @@
  * Landing page motion: night to day with the scroll, and the main button.
  *
  * No library, and nothing here is needed to read or use the page. The headline
- * animation is CSS (landing.css), the glass cards are landing-glass.js.
+ * animation is CSS (landing.css), the glass printer is landing-glass.js.
  */
 (function () {
   'use strict';
