@@ -83,13 +83,17 @@ jobs:
           Say ("Starts with Windows: " + ($LASTEXITCODE -eq 0))
 
           # The same again while it runs, as an update does.
-          Say ("Before: " + $first.Id + ", " + $first.StartTime)
-          $quiet += "/LOG=$PWD\shots\setup-log.txt"
-          Quietly $setup
-          Start-Sleep 12
-          $second = Agent
-          Say ("After: " + $second.Id + ", " + $second.StartTime)
-          Say ("Replaced and restarted while running: " + ([bool]$second -and $second.Id -ne $first.Id))
+          # Five times: an update that leaves a shop shut one time in five is not an update.
+          for ($i = 1; $i -le 5; $i++) {
+            $was = Agent
+            $p = Start-Process $setup ($quiet + "/LOG=$PWD\shots\update-$i.txt") -PassThru
+            if (-not $p.WaitForExit(120000)) { Say "Update $i did not finish" }
+            $secs = 0
+            while ($secs -lt 40 -and -not ((Agent) -and (Agent).Id -ne $was.Id)) { Start-Sleep 1; $secs++ }
+            Start-Sleep 4
+            Say ("Update $i, exit " + $p.ExitCode + ", process " + $was.Id + " replaced by " + (Agent).Id + " after $secs s")
+            if ((Agent) -and (Agent).Id -ne $was.Id) { Remove-Item "shots/update-$i.txt" }
+          }
           Stop-Process -Name PrintOkAgent -Force -ErrorAction SilentlyContinue
 
           # Against a stand-in server, to see the whole app working together.
