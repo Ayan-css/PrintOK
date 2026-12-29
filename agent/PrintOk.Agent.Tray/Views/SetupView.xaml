@@ -13,6 +13,7 @@
           <v:Mark Width="32" Height="32" />
           <TextBlock Text="PrintOk" Style="{StaticResource Sub}" Foreground="White" Margin="12,0,0,0" VerticalAlignment="Center" />
         </StackPanel>
+        <Path Fill="White" Opacity="0.8" Data="M60 150h2v2h-2z M150 118h2v2h-2z M250 170h3v3h-3z M330 96h2v2h-2z M410 150h2v2h-2z M100 230h3v3h-3z M205 250h2v2h-2z M300 236h2v2h-2z M390 262h3v3h-3z M180 60h2v2h-2z M440 60h2v2h-2z M40 290h2v2h-2z" />
         <Border Height="64" VerticalAlignment="Bottom" Background="#3D3D3D" />
         <v:Shopfront x:Name="Front" Margin="28,96,28,46" VerticalAlignment="Bottom" ShopName="{Binding ShopName}" />
       </Grid>

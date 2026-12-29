@@ -31,21 +31,19 @@ ever stops.
 > Windows may warn that the publisher is unknown. That is because the installer
 > is not yet code-signed; see *Signing* at the bottom of this file.
 
-## 2. Pair this PC
+## 2. Connect this PC
 
-The window opens by itself the first time, because a new install has no
-credential yet.
+PrintOk opens by itself the first time and walks through three steps:
 
-1. Open your PrintOk dashboard and go to the **QR Poster & Agent** tab.
-2. Click **Pair New Agent** to get a code like `K7MP-3QRT`. It is single use and
-   expires in 15 minutes.
-3. In the agent window, open **This PC** and click **Pair this PC…**, then type
-   the code.
+1. **The code.** In your dashboard, open **QR Poster & Agent** and press **Pair
+   New PC**. Type the code, like `K7MP-3QRT`, into the window. It works once and
+   lasts 15 minutes.
+2. **The printer.** Choose which one orders should print on.
+3. **A test page.** Print one before the first customer does.
 
-The dialog shows the server it is about to contact. If pairing fails it tells
-you which of two things happened — the server rejected the code, or it could not
-be reached at all. Those need opposite fixes, so it never tells you to fetch a
-fresh code when the code was never sent.
+If the code is not accepted, the window says which of two things happened: the
+server refused it, or it could not be reached at all. Those need opposite fixes,
+so it never asks for a fresh code when the first one was never sent.
 
 Pairing gives this machine its own credential, so you can revoke one PC from the
 dashboard without disturbing any others. The token is encrypted with Windows
@@ -58,33 +56,31 @@ for support.
 
 ## 3. Day to day
 
-Once paired, **you never need to open it**. It starts with Windows, sits in the
-tray, and prints.
+Once connected, **you never need to open it**. It starts with Windows, sits by
+the clock and prints.
 
-The tray icon carries a coloured dot:
+A plain icon means all is well. A magenta dot on it means something needs you:
+hold the pointer over it to see what, or click it to open the window. Windows
+also shows a message when PrintOk goes offline, when it comes back, and when an
+order does not print.
 
-| Dot | Meaning |
-|---|---|
-| Green | Connected and printing |
-| Amber | Connected, but live updates are down — jobs still arrive, slightly slower |
-| Amber, "Not paired" | No credential; open the window and pair |
-| Red | Cannot reach PrintOk. **Nothing will print.** |
+- **Home**: what it is doing now, today's totals, and cash orders waiting for you
+- **Jobs**: everything this PC printed in the last 7 days, with search
+- **Printer**: its state, a test page, and which printer orders use
+- **Activity**: the log, with a button to save it for support
+- **Settings**: start with Windows, sounds, light or dark, updates, disconnect
+- **Help**: *Check everything* finds out why something is not printing
 
-Windows shows a notification when it goes offline and again when it recovers, so
-a shop finds out from the machine rather than from a customer.
+**Pause printing** on Home, or in the icon's menu, holds new orders without
+closing the shop: customers can still order, and everything prints when you
+resume. A restart always resumes.
 
-**Double-click the icon** to open the window:
+**Closing the window does not stop it.** To actually stop it, choose **Quit** in
+the icon's menu. It asks first, because quitting takes the shop offline.
 
-- **Status** — connection, last contact, and jobs printed this session
-- **Printers** — every printer Windows can see, which is the default, and
-  whether each supports colour and double-sided
-- **This PC** — device, printer, shop and credential expiry; pair or re-pair
-- **Settings** — start-with-Windows, which printer to print to, server address
-- **Logs** — the recent log, with a button to copy it for a support request
-
-**Closing the window does not stop the agent.** It returns to the tray and keeps
-printing. To actually stop it, use **Quit** on the tray menu — it asks first,
-because quitting takes the shop offline.
+The server address is not in the window on purpose, because customers' documents
+come through it. For development, set it in `appsettings.json` or with
+`PRINTOK_PrintOkApiUrl`; see *Configuration* below.
 
 ---
 

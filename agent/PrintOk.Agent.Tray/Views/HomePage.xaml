@@ -10,7 +10,7 @@
         <Grid Height="276">
           <Border Height="20" VerticalAlignment="Bottom" Background="#3D3D3D" CornerRadius="0,0,15,15" />
           <Path Fill="White" Opacity="0.8" HorizontalAlignment="Left" VerticalAlignment="Top"
-                Data="M420 40h2v2h-2z M505 88h2v2h-2z M388 130h3v3h-3z M470 26h2v2h-2z M352 62h2v2h-2z M530 150h2v2h-2z M300 28h3v3h-3z M448 176h2v2h-2z M200 22h2v2h-2z M120 30h2v2h-2z" />
+                Data="M420 40h2v2h-2z M505 88h2v2h-2z M388 130h3v3h-3z M470 26h2v2h-2z M530 150h2v2h-2z M300 28h3v3h-3z M448 176h2v2h-2z M200 22h2v2h-2z M120 30h2v2h-2z" />
           <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
             <StackPanel Margin="32,0,24,20" VerticalAlignment="Center">
@@ -29,7 +29,7 @@
               </StackPanel>
             </StackPanel>
             <v:Shopfront Grid.Column="1" x:Name="Front" Width="250" Margin="0,16,32,8" VerticalAlignment="Bottom"
-                         ShopName="{Binding ShopName}" IsOpen="{Binding IsOpen}" IsPrinting="{Binding IsPrinting}" SlateText="{Binding PrintedToday}" />
+                         ShopName="{Binding ShopName}" IsOpen="{Binding IsOpen}" IsPrinting="{Binding IsPrinting}" SlateText="{Binding PrintedToday, StringFormat={}{0} today}" />
           </Grid>
         </Grid>
       </Border>

@@ -34,10 +34,10 @@ public sealed class JobRow
         Details = string.Join(", ", new[]
         {
             Say.Count(Math.Max(1, job.Pages), "page"),
-            Say.Count(Math.Max(1, job.Copies), "copy", "copies"),
+            job.Copies > 1 ? Say.Count(job.Copies, "copy", "copies") : null,
+            job.PaperSize,
             job.IsColor ? "colour" : "black & white",
             job.IsDuplex ? "both sides" : null,
-            job.PaperSize,
         }.Where(s => !string.IsNullOrWhiteSpace(s)));
         Price = job.PriceInCents is { } p ? Say.Rupees(p) : "";
         Time = Say.Clock(job.StartedAt);
@@ -121,7 +121,9 @@ public sealed class LogRow
         int open = line.IndexOf('['), close = line.IndexOf(']');
         if (open == 27 && close > open && line.IndexOf(": ", close, StringComparison.Ordinal) is > 0 and var colon)
         {
-            Time = line[5..19];
+            Time = DateTime.TryParse(line[..19], CultureInfo.InvariantCulture, DateTimeStyles.None, out var at)
+                ? at.ToString(at.Date == DateTime.Today ? "h:mm:ss tt" : "d MMM, h:mm tt", CultureInfo.InvariantCulture).ToLowerInvariant()
+                : line[5..19];
             Level = line[(open + 1)..close];
             Text = line[(colon + 2)..];
         }

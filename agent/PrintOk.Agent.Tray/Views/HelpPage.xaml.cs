@@ -55,10 +55,10 @@ public partial class HelpPage : UserControl
         }
 
         int wrong = rows.Count(r => !r.IsGood);
-        Verdict.Text = wrong == 0 ? "Everything is working" : wrong == 1 ? "One thing needs you" : $"{wrong} things need you";
+        Verdict.Text = wrong == 0 ? "Everything is working" : wrong == 1 ? "One thing to look at" : $"{wrong} things to look at";
         VerdictNote.Text = wrong == 0
             ? "If an order still does not print, print a test page from the Printer page."
-            : "What to do is written beside each one.";
+            : "What it means, and what to do, is written below.";
         Run.Content = "Check again";
         Run.IsEnabled = true;
         _checking = false;

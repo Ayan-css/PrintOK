@@ -58,7 +58,12 @@ gate 1 carries that weight alone. Worth buying before the fleet is large.
 **`notify`** — agents report the update and install nothing. This is the
 default, because the install path has never run against a real Windows machine.
 
-**`auto`** — agents download, verify and install it themselves.
+Since 2.0.0 the desktop app checks when it opens and every 12 hours, and shows
+**Update now** on Home and in Settings. Pressing it downloads the installer, puts
+it through the gates above, waits for the job being printed, and installs.
+
+**`auto`** — reserved. The desktop app treats it like `notify`: nothing is
+installed until somebody at the shop presses the button.
 
 **Test `auto` on one machine you can physically reach before using it on a
 fleet.** The refusal paths are covered by tests; the part that is not is

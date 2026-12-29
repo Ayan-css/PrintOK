@@ -205,7 +205,7 @@ jobs:
             - `PrintOkAgentSetup.exe` — recommended, and what the dashboard's
               download button gives you. Installs the desktop agent,
               starts it with Windows, and keeps it in the system tray. Open it from
-              the tray to check the connection, see printers, pair, or read logs.
+              the tray to see orders, change printer, pause, or check a problem.
             - `PrintOkAgent.exe` — the desktop agent on its own, no installer.
             - `PrintAgent-win-x64.zip` — the headless console agent, for unattended
               or scripted installs. Executable, `appsettings.json` template and setup

@@ -34,7 +34,9 @@ public partial class SetupView : UserControl
         StepText.Text = step > 3 ? "Done" : $"Step {step} of 3";
         Fill(Bar2, step >= 2);
         Fill(Bar3, step >= 3);
-        Front.IsOpen = step == 4;
+        // Up for the test, so the page can be seen coming out of the drawn printer too.
+        Front.IsOpen = step >= 3;
+        Front.SlateText = step == 4 ? "Open" : "Testing";
 
         if (step == 1) Dispatcher.BeginInvoke(() => Code.Focus(), DispatcherPriority.Input);
         if (step == 2) _model.ReadPrinters();
