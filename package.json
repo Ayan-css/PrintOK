@@ -11,10 +11,13 @@
   "scripts": {
     "dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev -c wrangler.jsonc -c services/realtime/wrangler.jsonc",
     "build": "npm run build --workspace=@printok/shared-types && npm run build --workspace=@printok/api",
-    "deploy": "npm run build && wrangler deploy -c services/realtime/wrangler.jsonc && wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "deploy": "npm run build && npm run deploy:ci",
     "test": "npm run test:all --workspace=@printok/api",
     "lint": "echo \"Running linter...\"",
-    "graphify": "graphify ."
+    "graphify": "graphify .",
+    "deploy:realtime": "env -u WRANGLER_CI_OVERRIDE_NAME -u WRANGLER_CI_MATCH_TAG wrangler deploy -c services/realtime/wrangler.jsonc",
+    "deploy:copier": "env -u WRANGLER_CI_OVERRIDE_NAME -u WRANGLER_CI_MATCH_TAG wrangler deploy -c services/migrate-to-d1/wrangler.jsonc",
+    "deploy:ci": "npm run deploy:realtime && wrangler d1 migrations apply DB --remote && wrangler deploy"
   },
   "keywords": [
     "printok",
@@ -24,13 +27,11 @@
   "author": "PrintOk Team",
   "license": "MIT",
   "dependencies": {
+    "wrangler": "^4.177.0",
     "iconv-lite": "^0.6.3",
     "typescript": "^5.0.0"
   },
   "overrides": {
     "iconv-lite": "^0.6.3"
-  },
-  "devDependencies": {
-    "wrangler": "^4.177.0"
   }
 }

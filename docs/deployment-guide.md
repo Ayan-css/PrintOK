@@ -13,21 +13,23 @@ password check takes about 30 ms.
 
 ## 2. API
 
+Pushing to `main` builds and deploys the API: Workers Builds runs `npm run build`,
+then `npm run deploy:ci`, which deploys the Durable Objects, migrates D1 and
+deploys the Worker. `npm run deploy` does the same from a computer.
+
+Secrets go on the **Worker** (Settings, Variables and Secrets), not in the build
+configuration. Build variables exist only while building; the API never sees them.
+They are listed in `wrangler.jsonc`, and `scripts/push-cf-secrets.sh` sets them all
+from a local `.env.production`.
+
 ```bash
-npx wrangler login
-npx wrangler d1 create printok --location apac                 # put the id it prints in wrangler.jsonc as database_id
-npx wrangler r2 bucket create printok-documents
-npx wrangler secret put JWT_SECRET             # and the others listed in wrangler.jsonc
-npm run deploy                                 # builds, migrates D1, deploys
 curl https://api.printok.store/health          # "status":"ok", "storage":"d1"
 ```
-
-`scripts/push-cf-secrets.sh` sets every secret from a local `.env.production`.
 
 ## 3. Schema changes
 
 Edit `services/api/prisma/schema.prisma` and add the matching SQL as the next
-numbered file in `services/api/prisma/migrations`. `npm run deploy` applies it.
+numbered file in `services/api/prisma/migrations`. Every deploy applies it.
 Migrate first, deploy second, so a new column must be nullable or have a default.
 
 D1 has no interactive transactions, and Prisma ignores `$transaction` on it.

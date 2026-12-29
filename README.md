@@ -345,10 +345,10 @@ Shop-side setup: [`agent/windows-print-agent/INSTALL.md`](agent/windows-print-ag
 
 | Component | Host | Trigger |
 |---|---|---|
-| API | Cloudflare Worker `printok` | `npm run deploy` |
-| Push and rate limits | Cloudflare Worker `printok-realtime` (Durable Objects) | `npm run deploy` |
+| API | Cloudflare Worker `printok` | Auto-deploy on push to `main` |
+| Push and rate limits | Cloudflare Worker `printok-realtime` (Durable Objects) | With the API |
 | Frontend | Cloudflare Pages `printok` | Auto-deploy on push to `main` |
-| Database | Cloudflare D1 `printok` | Migrated by `npm run deploy` |
+| Database | Cloudflare D1 `printok` | Migrated with the API |
 | Documents | Cloudflare R2 `printok-documents` | — |
 | Agent binary | GitHub Releases | GitHub Actions on `agent/**` changes |
 

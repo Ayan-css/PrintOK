@@ -3,18 +3,17 @@
   "name": "printok-migrate",
   "main": "src/index.js",
   "compatibility_date": "2026-10-01",
-  "workers_dev": true,
-  "limits": { "cpu_ms": 300000 },
-  // Needs the secret MIGRATION_TOKEN. Without it every request is refused.
-  // Fill both ids in at cutover: `wrangler hyperdrive list`, `wrangler d1 list`.
+  // No public address: it can read the whole database. Cron starts it, once.
+  "workers_dev": false,
+  "triggers": { "crons": ["* * * * *"] },
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "REPLACE_WITH_HYPERDRIVE_ID",
+      "id": "0884bd32c0284adca9bd58cc3752ab55",
       "localConnectionString": "postgresql://postgres:postgres@127.0.0.1:5439/printok"
     }
   ],
   "d1_databases": [
-    { "binding": "DB", "database_name": "printok", "database_id": "REPLACE_WITH_D1_ID", "migrations_dir": "../api/prisma/migrations" }
+    { "binding": "DB", "database_name": "printok", "database_id": "8ac98fed-c2bf-45ca-9ce9-5b5d5c20481f", "migrations_dir": "../api/prisma/migrations" }
   ]
 }

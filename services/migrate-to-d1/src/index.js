@@ -3,11 +3,11 @@ import pg from 'pg';
 /**
  * Copies Supabase Postgres into D1, then reads both back and compares every row.
  *
- *   POST /copy    copy into an empty D1, then verify
- *   POST /verify  compare only; changes nothing
+ * Has no public address. A cron trigger starts it, it runs exactly once, and it
+ * leaves its result in the D1 table _copy_report. Drop that table to run again.
  *
- * Postgres is only ever read, inside one read-only snapshot. Run it while the
- * API is in MAINTENANCE_MODE, so nothing is written after the snapshot is taken.
+ * Postgres is only ever read, inside one read-only snapshot. Anything written to
+ * it after that is not copied.
  * See docs/cloudflare-migration.md.
  */
 
@@ -117,51 +117,41 @@ async function verifyTable(client, db, info) {
   return { table: info.table, rowsInSource, rowsInD1, matches: rowsInSource === rowsInD1 && !differences.length, differences };
 }
 
-async function sameToken(given, expected) {
-  const digest = async (s) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
-  const [a, b] = await Promise.all([digest(given), digest(expected)]);
-  return a.reduce((diff, byte, i) => diff | (byte ^ b[i]), 0) === 0;
+async function copyEverything(env) {
+  const client = new pg.Client({ connectionString: env.HYPERDRIVE.connectionString });
+  try {
+    await client.connect();
+    // One snapshot, and inside a transaction Hyperdrive does not serve cached rows.
+    await client.query('BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
+
+    const infos = [];
+    for (const table of TABLES) infos.push(await describe(client, env.DB, table));
+    for (const { table } of infos) {
+      if (await env.DB.prepare(`SELECT 1 FROM ${quote(table)} LIMIT 1`).first()) {
+        throw new Error(`${table}: D1 already has rows. Refusing to copy over them.`);
+      }
+    }
+    for (const info of infos) await copyTable(client, env.DB, info);
+
+    const tables = [];
+    for (const info of infos) tables.push(await verifyTable(client, env.DB, info));
+    return { ok: tables.every((t) => t.matches), tables };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  } finally {
+    await client.query('ROLLBACK').catch(() => undefined);
+    await client.end().catch(() => undefined);
+  }
 }
 
 export default {
-  async fetch(request, env) {
-    const given = (request.headers.get('authorization') ?? '').replace(/^Bearer /, '');
-    if (!env.MIGRATION_TOKEN || env.MIGRATION_TOKEN.length < 32 || !(await sameToken(given, env.MIGRATION_TOKEN))) {
-      return Response.json({ error: 'Not authorised.' }, { status: 401 });
-    }
-    const { pathname } = new URL(request.url);
-    if (request.method !== 'POST' || !['/copy', '/verify'].includes(pathname)) {
-      return Response.json({ error: 'POST /copy or /verify.' }, { status: 404 });
-    }
+  async scheduled(_event, env) {
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS _copy_report (id INTEGER PRIMARY KEY, report TEXT NOT NULL)').run();
+    // The claim is the insert: a second run, even an overlapping one, stops here.
+    const claim = await env.DB.prepare(`INSERT OR IGNORE INTO _copy_report VALUES (1, '{"running":true}')`).run();
+    if (!claim.meta.changes) return;
 
-    const client = new pg.Client({ connectionString: env.HYPERDRIVE.connectionString });
-    try {
-      await client.connect();
-      // One snapshot, and inside a transaction Hyperdrive does not serve cached rows.
-      await client.query('BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
-
-      const infos = [];
-      for (const table of TABLES) infos.push(await describe(client, env.DB, table));
-
-      if (pathname === '/copy') {
-        for (const { table } of infos) {
-          if (await env.DB.prepare(`SELECT 1 FROM ${quote(table)} LIMIT 1`).first()) {
-            throw new Error(`${table}: D1 already has rows. Refusing to copy over them.`);
-          }
-        }
-        for (const info of infos) await copyTable(client, env.DB, info);
-      }
-
-      const tables = [];
-      for (const info of infos) tables.push(await verifyTable(client, env.DB, info));
-      const ok = tables.every((t) => t.matches);
-      return Response.json({ ok, tables }, { status: ok ? 200 : 409 });
-    } catch (err) {
-      console.error(err);
-      return Response.json({ ok: false, error: err.message }, { status: 500 });
-    } finally {
-      await client.query('ROLLBACK').catch(() => undefined);
-      await client.end().catch(() => undefined);
-    }
+    const report = await copyEverything(env);
+    await env.DB.prepare('UPDATE _copy_report SET report = ? WHERE id = 1').bind(JSON.stringify(report)).run();
   },
 };

@@ -11,16 +11,18 @@
   "vars": {
     "NODE_ENV": "production",
     "API_BASE_URL": "https://api.printok.store",
-    "PUBLIC_WEB_URL": "https://printok.store"
+    "PUBLIC_WEB_URL": "https://printok.store",
+    "EMAIL_PROVIDER": "brevo",
+    "EMAIL_FROM": "PrintOk <hello@printok.store>"
   },
 
   // Secrets, set with `npx wrangler secret put <NAME>`:
   //   JWT_SECRET, AGENT_PAIRING_SECRET, RAZORPAY_KEY_SECRET,
-  //   RAZORPAY_WEBHOOK_SECRET, EMAIL_API_KEY
-  // and the plain variables EMAIL_PROVIDER and EMAIL_FROM.
+  //   RAZORPAY_WEBHOOK_SECRET, EMAIL_API_KEY.
+  // A variable in the build settings is not one of these: the Worker never sees it.
 
   "d1_databases": [
-    { "binding": "DB", "database_name": "printok", "migrations_dir": "services/api/prisma/migrations" }
+    { "binding": "DB", "database_name": "printok", "database_id": "8ac98fed-c2bf-45ca-9ce9-5b5d5c20481f", "migrations_dir": "services/api/prisma/migrations" }
   ],
   "r2_buckets": [{ "binding": "DOCUMENTS", "bucket_name": "printok-documents" }],
 
