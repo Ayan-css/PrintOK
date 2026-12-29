@@ -1,0 +1,34 @@
+<UserControl x:Class="PrintOk.Agent.Tray.Views.JobsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:t="clr-namespace:PrintOk.Agent.Tray.Theme"
+             xmlns:v="clr-namespace:PrintOk.Agent.Tray.Views">
+  <Grid Margin="32,44,20,0" MaxWidth="1120">
+    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+    <StackPanel>
+      <TextBlock Text="Jobs" Style="{StaticResource Heading}" />
+      <TextBlock Text="Everything this PC has printed in the last 7 days. File names stay on this PC and are removed after that."
+                 Style="{StaticResource Quiet}" Margin="0,4,0,0" />
+    </StackPanel>
+    <DockPanel Grid.Row="1" Margin="0,20,12,4">
+      <Button DockPanel.Dock="Right" Click="Clear" Style="{StaticResource BtnQuiet}" Content="Clear history" Visibility="{Binding HasJobs, Converter={StaticResource Shown}}" />
+      <TextBox DockPanel.Dock="Left" Style="{StaticResource Field}" Width="260" Tag="Search file or token" AutomationProperties.Name="Search jobs"
+               Text="{Binding JobSearch, UpdateSourceTrigger=PropertyChanged, Delay=120}" Margin="0,0,16,0" />
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <RadioButton x:Name="FilterAll" Style="{StaticResource Chip}" GroupName="Jobs" Tag="all" Checked="Filter" Content="All" />
+        <RadioButton x:Name="FilterPrinted" Style="{StaticResource Chip}" GroupName="Jobs" Tag="printed" Checked="Filter" Content="Printed" />
+        <RadioButton x:Name="FilterProblems" Style="{StaticResource Chip}" GroupName="Jobs" Tag="problems" Checked="Filter" Content="Problems" />
+      </StackPanel>
+    </DockPanel>
+    <StackPanel Grid.Row="2" HorizontalAlignment="Center" Margin="0,96,0,0" Visibility="{Binding NoJobs, Converter={StaticResource ShownWhenText}}">
+      <t:Icon Data="{StaticResource Icon.FileText}" Size="40" Foreground="{DynamicResource Field}" HorizontalAlignment="Center" />
+      <TextBlock Text="{Binding NoJobs}" Style="{StaticResource Quiet}" Margin="0,16,0,0" TextAlignment="Center" MaxWidth="320" />
+    </StackPanel>
+    <ItemsControl Grid.Row="2" ItemsSource="{Binding Jobs}" ItemTemplate="{StaticResource JobRow}" Focusable="False" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel Margin="0,0,12,32" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.Template>
+        <ControlTemplate TargetType="ItemsControl"><ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto" Focusable="False"><ItemsPresenter /></ScrollViewer></ControlTemplate>
+      </ItemsControl.Template>
+    </ItemsControl>
+  </Grid>
+</UserControl>

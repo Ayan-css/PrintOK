@@ -1,0 +1,81 @@
+<!-- The shop from the website's sign-up, standing on this PC. Drawn in the same
+     480 by 480 space, so a change there can be copied across. -->
+<UserControl x:Class="PrintOk.Agent.Tray.Views.Shopfront"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             IsHitTestVisible="False" Focusable="False">
+  <Viewbox Stretch="Uniform" VerticalAlignment="Bottom">
+    <Canvas Width="432" Height="420" ClipToBounds="True">
+      <Canvas Canvas.Left="-24" Canvas.Top="-32">
+        <Path Data="M36 46h408v434H36z" Fill="#262626" />
+        <Path Data="M24 34h432v14H24z" Fill="#3D3D3D" />
+
+        <Canvas x:Name="Sign">
+          <Rectangle x:Name="Board" Canvas.Left="60" Canvas.Top="92" Width="360" Height="62" RadiusX="6" RadiusY="6" Fill="White" />
+          <Viewbox Canvas.Left="72" Canvas.Top="98" Width="336" Height="50" StretchDirection="DownOnly">
+            <TextBlock x:Name="SignText" Text="Your shop" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="32" Foreground="Black" />
+          </Viewbox>
+        </Canvas>
+
+        <Canvas Clip="M76 206h328v236H76z">
+          <Path x:Name="Room" Data="M76 206h328v236H76z" Fill="#F4F4F4" />
+          <Path Data="M238 226h156" Stroke="#8C8C8C" StrokeThickness="1.5" Canvas.Top="30" />
+          <Canvas Canvas.Left="6" Canvas.Top="30">
+            <Path Data="M238 230h30v40h-30z" Fill="White" Stroke="#BDBDBD" StrokeThickness="1.5" />
+            <Path Data="M243 238h20M243 245h20M243 252h14" Stroke="#1C1C1C" StrokeThickness="2.5" />
+            <Path Data="M276 230h30v40h-30z" Fill="White" Stroke="#BDBDBD" StrokeThickness="1.5" />
+            <Path Data="M280 235h22v16h-22z" Fill="{StaticResource Accent}" />
+            <Path Data="M281 258h20M281 264h12" Stroke="#1C1C1C" StrokeThickness="2.5" />
+            <Path Data="M314 230h52v40h-52z" Fill="White" Stroke="#BDBDBD" StrokeThickness="1.5" />
+            <Path Data="M320 238h40M320 245h40M320 252h40M320 259h26" Stroke="#1C1C1C" StrokeThickness="2.5" />
+          </Canvas>
+          <Rectangle Canvas.Left="92" Canvas.Top="252" Width="124" Height="60" RadiusX="4" RadiusY="4" Fill="Black" />
+          <Viewbox Canvas.Left="98" Canvas.Top="256" Width="112" Height="52" StretchDirection="DownOnly">
+            <TextBlock x:Name="Slate" Text="Open" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="30" Foreground="White" />
+          </Viewbox>
+          <Path Data="M76 384h328v58H76z" Fill="#5A5A5A" />
+          <Path Data="M76 378h328v8H76z" Fill="Black" />
+          <Canvas Canvas.Left="120">
+            <Path Data="M128 336a8 8 0 0 1 8-8h104a8 8 0 0 1 8 8v42H128z" Fill="#1C1C1C" />
+            <Path Data="M150 312h76v18h-76z" Fill="White" Stroke="#8C8C8C" StrokeThickness="1.5" />
+            <Path Data="M146 352h84v5h-84z" Fill="Black" />
+            <Canvas Clip="M150 354h76v28h-76z">
+              <Canvas x:Name="Paper" Opacity="0">
+                <Canvas.RenderTransform><TranslateTransform x:Name="Feed" Y="-26" /></Canvas.RenderTransform>
+                <Path Data="M154 354h68v26h-68z" Fill="White" Stroke="#8C8C8C" StrokeThickness="1.5" />
+                <Path Data="M162 361h52M162 367h52M162 373h34" Stroke="#1C1C1C" StrokeThickness="2" />
+              </Canvas>
+            </Canvas>
+            <Rectangle Canvas.Left="138" Canvas.Top="338" Width="12" Height="5" RadiusX="2" RadiusY="2" Fill="{StaticResource Accent}" />
+          </Canvas>
+          <Canvas Canvas.Left="-180">
+            <Path Data="M300 326h58v52h-58z" Fill="White" Stroke="#1C1C1C" StrokeThickness="2.5" />
+            <Path Fill="#1C1C1C" Data="F0 M308 334h16v16h-16zM311 337v10h10v-10zM314 340h4v4h-4zM334 334h16v16h-16zM337 337v10h10v-10zM340 340h4v4h-4zM308 358h16v12h-16zM311 361v6h10v-6zM330 356h6v6h-6zM340 354h5v5h-5zM346 362h5v8h-5zM332 366h8v4h-8z" />
+          </Canvas>
+          <Canvas x:Name="Shutter">
+            <Canvas.RenderTransform><TranslateTransform x:Name="ShutterUp" /></Canvas.RenderTransform>
+            <Path Data="M76 206h328v236H76z" Fill="#3A3A3A" />
+            <Path Data="M76 214h328M76 227h328M76 240h328M76 253h328M76 266h328M76 279h328M76 292h328M76 305h328M76 318h328M76 331h328M76 344h328M76 357h328M76 370h328M76 383h328M76 396h328M76 409h328M76 422h328M76 435h328" Stroke="#1C1C1C" StrokeThickness="2.5" />
+            <Path Data="M224 426h32v6h-32z" Fill="#8C8C8C" />
+          </Canvas>
+        </Canvas>
+
+        <Path Data="M56 166h368v26q-23 17 -46 0q-23 17 -46 0q-23 17 -46 0q-23 17 -46 0q-23 17 -46 0q-23 17 -46 0q-23 17 -46 0q-23 17 -46 0z" Fill="{StaticResource Accent}" />
+        <Path Data="M44 58Q142 88 240 62Q338 88 436 58" Stroke="#8C8C8C" StrokeThickness="1.5" />
+        <Canvas x:Name="Lights">
+          <Ellipse Width="10" Height="10" Canvas.Left="65" Canvas.Top="65" Fill="White" />
+          <Ellipse Width="10" Height="10" Canvas.Left="101" Canvas.Top="72" Fill="White" />
+          <Ellipse Width="10" Height="10" Canvas.Left="137" Canvas.Top="74" Fill="White" />
+          <Ellipse Width="10" Height="10" Canvas.Left="173" Canvas.Top="71" Fill="White" />
+          <Ellipse Width="10" Height="10" Canvas.Left="207" Canvas.Top="66" Fill="White" />
+          <Ellipse Width="10" Height="10" Canvas.Left="263" Canvas.Top="66" Fill="White" />
+          <Ellipse Width="10" Height="10" Canvas.Left="297" Canvas.Top="71" Fill="White" />
+          <Ellipse Width="10" Height="10" Canvas.Left="333" Canvas.Top="74" Fill="White" />
+          <Ellipse Width="10" Height="10" Canvas.Left="369" Canvas.Top="72" Fill="White" />
+          <Ellipse Width="10" Height="10" Canvas.Left="405" Canvas.Top="65" Fill="White" />
+        </Canvas>
+        <Path Data="M0 442h480v60H0z" Fill="#3D3D3D" />
+      </Canvas>
+    </Canvas>
+  </Viewbox>
+</UserControl>

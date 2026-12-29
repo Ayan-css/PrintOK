@@ -13,7 +13,7 @@
     <UserSecretsId>dotnet-WindowsPrintAgent-12345</UserSecretsId>
     <Product>PrintOk Windows Print Agent</Product>
     <Company>PrintOk</Company>
-    <Version>1.3.0</Version>
+    <Version>2.0.0</Version>
   </PropertyGroup>
 
   <!-- Published as a self-contained single file so a shop PC can run the agent

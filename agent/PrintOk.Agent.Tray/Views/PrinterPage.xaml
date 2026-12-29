@@ -1,0 +1,41 @@
+<UserControl x:Class="PrintOk.Agent.Tray.Views.PrinterPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:t="clr-namespace:PrintOk.Agent.Tray.Theme"
+             xmlns:v="clr-namespace:PrintOk.Agent.Tray.Views">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel Margin="32,44,32,32" MaxWidth="1120">
+      <TextBlock Text="Printer" Style="{StaticResource Heading}" />
+
+      <Border Style="{StaticResource Card}" Margin="0,20,0,0">
+        <DockPanel>
+          <Button x:Name="TestButton" DockPanel.Dock="Right" Click="PrintTest" Style="{StaticResource BtnMain}" VerticalAlignment="Center" Margin="24,0,0,0" IsEnabled="{Binding HasPrinter}">
+            <t:IconLabel x:Name="TestLabel" Data="{StaticResource Icon.Play}" Text="Print a test page" />
+          </Button>
+          <t:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.Printer}" Size="44" Foreground="{DynamicResource Ink}" Margin="0,0,24,0" VerticalAlignment="Center" />
+          <StackPanel>
+            <TextBlock Text="{Binding PrinterName}" Style="{StaticResource Sub}" />
+            <TextBlock Text="{Binding PrinterCan}" Style="{StaticResource Quiet}" />
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+              <Ellipse Width="10" Height="10" Margin="0,0,10,0" VerticalAlignment="Center">
+                <Ellipse.Style><Style TargetType="Ellipse">
+                  <Setter Property="Fill" Value="{StaticResource Accent}" />
+                  <Style.Triggers><DataTrigger Binding="{Binding PrinterFix}" Value="{x:Null}"><Setter Property="Fill" Value="{DynamicResource Ink}" /></DataTrigger></Style.Triggers>
+                </Style></Ellipse.Style>
+              </Ellipse>
+              <TextBlock Text="{Binding PrinterState}" Style="{StaticResource Strong}" />
+            </StackPanel>
+            <TextBlock Text="{Binding PrinterFix}" Style="{StaticResource Body}" Margin="20,2,0,0" Visibility="{Binding PrinterFix, Converter={StaticResource ShownWhenText}}" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <TextBlock Text="Print orders on" Style="{StaticResource Sub}" Margin="0,36,0,4" />
+      <TextBlock Text="A change applies to the next order. There is nothing to save or restart." Style="{StaticResource Quiet}" Margin="0,0,0,16" />
+      <v:PrinterList x:Name="List" />
+
+      <TextBlock Text="Paper, colour, both sides and copies come from each order, so the defaults set in Windows do not change what a customer paid for. Some printers do not tell Windows when they are out of paper, and this page can only show what Windows is told."
+                 Style="{StaticResource Quiet}" Margin="0,28,0,0" MaxWidth="640" HorizontalAlignment="Left" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

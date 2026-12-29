@@ -13,7 +13,6 @@ public class PrintAgentWorker : BackgroundService
     private readonly HttpClient _httpClient;
     private readonly IPrinterSpooler _spooler;
     private readonly AgentSettings _settings;
-    private readonly string _apiKey;
     private readonly int _pollIntervalMs;
     private readonly int _idlePollIntervalMs;
 
@@ -50,11 +49,14 @@ public class PrintAgentWorker : BackgroundService
         _httpClient = httpClientFactory.CreateClient("PrintOkApi");
         _spooler = spooler;
         _settings = settings;
-        _apiKey = settings.ApiKey;
         _pollIntervalMs = settings.PollIntervalMs;
         _idlePollIntervalMs = settings.IdlePollIntervalMs;
         _status = status;
-        if (_status != null) _status.DecideCashJob = DecideCashJobAsync;
+        if (_status != null)
+        {
+            _status.DecideCashJob = DecideCashJobAsync;
+            _status.Resumed = WakePolling;
+        }
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -81,6 +83,10 @@ public class PrintAgentWorker : BackgroundService
 
         while (!stoppingToken.IsCancellationRequested)
         {
+            // Disconnected from its window while running: wait for a new code
+            // instead of polling with nothing to show the server.
+            if (!await WaitForCredentialAsync(stoppingToken)) return;
+
             try
             {
                 await PollAndProcessJobsAsync(stoppingToken);
@@ -130,10 +136,17 @@ public class PrintAgentWorker : BackgroundService
 
         if (was && !connected)
         {
-            // Release is capped at one; a second drop before the loop wakes is
-            // already covered by the first.
-            try { _pollWake.Release(); } catch (SemaphoreFullException) { }
+            WakePolling();
         }
+    }
+
+    /// <summary>
+    /// Cuts the wait between polls short. Release is capped at one; a second call
+    /// before the loop wakes is already covered by the first.
+    /// </summary>
+    private void WakePolling()
+    {
+        try { _pollWake.Release(); } catch (SemaphoreFullException) { }
     }
 
     /// <summary>
@@ -172,11 +185,17 @@ public class PrintAgentWorker : BackgroundService
     {
         while (!cancellationToken.IsCancellationRequested)
         {
+            if (!_settings.IsConfigured)
+            {
+                await Task.Delay(1000, cancellationToken);
+                continue;
+            }
+
             try
             {
                 using var request = new HttpRequestMessage(HttpMethod.Post, "/api/agent/heartbeat")
                 {
-                    Content = JsonContent.Create(new { paperStatus = "OK" })
+                    Content = JsonContent.Create(new { paperStatus = _status?.PaperStatus ?? "OK" })
                 };
                 ApplyAuthHeaders(request);
 
@@ -230,6 +249,16 @@ public class PrintAgentWorker : BackgroundService
 
         while (!cancellationToken.IsCancellationRequested)
         {
+            if (!_settings.IsConfigured)
+            {
+                await Task.Delay(1000, cancellationToken);
+                continue;
+            }
+
+            // Ends with the agent, or with the pairing this connection was made on.
+            using var link = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            void Drop() { try { link.Cancel(); } catch (ObjectDisposedException) { } }
+            _settings.DeviceForgotten += Drop;
             try
             {
                 using var ws = new System.Net.WebSockets.ClientWebSocket();
@@ -242,7 +271,7 @@ public class PrintAgentWorker : BackgroundService
                 }
 
                 _logger.LogInformation("Connecting WebSocket push channel to {Uri}...", wsUri);
-                await ws.ConnectAsync(wsUri, cancellationToken);
+                await ws.ConnectAsync(wsUri, link.Token);
                 _logger.LogInformation("WebSocket push channel connected.");
                 _status?.RecordPush(true);
                 // Push now delivers jobs the moment they are queued, so the
@@ -253,7 +282,7 @@ public class PrintAgentWorker : BackgroundService
                 var buffer = new byte[4096];
                 while (ws.State == System.Net.WebSockets.WebSocketState.Open && !cancellationToken.IsCancellationRequested)
                 {
-                    var result = await ws.ReceiveAsync(new ArraySegment<byte>(buffer), cancellationToken);
+                    var result = await ws.ReceiveAsync(new ArraySegment<byte>(buffer), link.Token);
                     if (result.MessageType == System.Net.WebSockets.WebSocketMessageType.Close)
                     {
                         await ws.CloseAsync(System.Net.WebSockets.WebSocketCloseStatus.NormalClosure, "Closing", cancellationToken);
@@ -289,10 +318,38 @@ public class PrintAgentWorker : BackgroundService
                 await Task.Delay(backoffMs, cancellationToken);
                 backoffMs = Math.Min(backoffMs * 2, 30000); // Max backoff 30 seconds
             }
+            finally
+            {
+                _settings.DeviceForgotten -= Drop;
+            }
         }
     }
 
+    /// <summary>
+    /// One batch at a time. A push notification and the polling loop can land
+    /// together, and two batches at once would shuffle two customers' pages in
+    /// the same tray.
+    /// </summary>
+    private readonly SemaphoreSlim _printing = new(1, 1);
+
     public async Task PollAndProcessJobsAsync(CancellationToken cancellationToken)
+    {
+        // Left on the server, not collected and held: a job this PC has claimed
+        // is one no other PC in the shop can print.
+        if (_status?.Paused == true) return;
+
+        await _printing.WaitAsync(cancellationToken);
+        try
+        {
+            await PollAndPrintAsync(cancellationToken);
+        }
+        finally
+        {
+            _printing.Release();
+        }
+    }
+
+    private async Task PollAndPrintAsync(CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, "/api/agent/jobs/pending");
         ApplyAuthHeaders(request);
@@ -374,6 +431,12 @@ public class PrintAgentWorker : BackgroundService
 
         // 1. Report Status: Downloading -> Printing
         await UpdateJobStatusAsync(job.Id, "Printing", cancellationToken: cancellationToken);
+        _status?.StartJob(new JobRecord(
+            job.Id, job.TokenNumber, job.FileName, PagesPrinted(job), job.Copies, job.IsColor, job.IsDuplex,
+            job.PaperSize, job.TotalPriceInCents, JobOutcome.Printing, DateTimeOffset.Now));
+        // Anything that leaves this method without printing is a problem, and
+        // says so here once rather than at each way out.
+        string? problem = "PrintOk closed before this finished.";
 
         string safeFileName = string.Concat(job.FileName.Split(Path.GetInvalidFileNameChars()));
         string tempFilePath = Path.Combine(Path.GetTempPath(), $"printok_{job.Id}_{safeFileName}");
@@ -387,6 +450,7 @@ public class PrintAgentWorker : BackgroundService
             if (!string.Equals(computedChecksum, job.FileChecksum, StringComparison.OrdinalIgnoreCase))
             {
                 _logger.LogError("Checksum mismatch for job '{JobId}'. Expected: {Expected}, Computed: {Computed}", job.Id, job.FileChecksum, computedChecksum);
+                problem = "The file arrived damaged, so it was not printed. Ask the customer to send it again.";
                 await UpdateJobStatusAsync(job.Id, "Failed", "File checksum verification failed.", cancellationToken);
                 return;
             }
@@ -410,22 +474,26 @@ public class PrintAgentWorker : BackgroundService
             if (printSuccess)
             {
                 _logger.LogInformation("Job '{JobId}' printed successfully.", job.Id);
-                _status?.RecordJob(printed: true);
+                problem = null;
                 await UpdateJobStatusAsync(job.Id, "Completed", cancellationToken: cancellationToken);
             }
             else
             {
-                _status?.RecordJob(printed: false);
+                problem = "The printer did not accept it. Check that it is switched on and has paper, then print again from the dashboard.";
                 await UpdateJobStatusAsync(job.Id, "Failed", "Spooler failed to print document.", cancellationToken);
             }
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to process job '{JobId}'.", job.Id);
+            // Printed, and only the report of it failed: the paper is in the tray.
+            if (problem is not null) problem = ex.Message;
             await UpdateJobStatusAsync(job.Id, "Failed", ex.Message, cancellationToken);
         }
         finally
         {
+            _status?.FinishJob(problem);
+
             // 6. Mandatory Privacy Cleanup: Immediately delete temporary document file
             if (File.Exists(tempFilePath))
             {
@@ -441,6 +509,12 @@ public class PrintAgentWorker : BackgroundService
             }
         }
     }
+
+    /// <summary>Pages the customer chose, not pages in the file.</summary>
+    private static int PagesPrinted(PrintJob job) =>
+        PrintOptions.ParsePageRange(job.PageRange)?.Count(p => p <= Math.Max(1, job.PageCount)) is > 0 and var chosen
+            ? chosen
+            : Math.Max(1, job.PageCount);
 
     /// <summary>
     /// Job payloads arrive either inline as a base64 data URI (local storage mode) or as
@@ -468,6 +542,13 @@ public class PrintAgentWorker : BackgroundService
     {
         while (!cancellationToken.IsCancellationRequested)
         {
+            if (!_settings.IsConfigured)
+            {
+                _status?.SetCashJobs(Array.Empty<CashJob>());
+                await Task.Delay(1000, cancellationToken);
+                continue;
+            }
+
             try
             {
                 using var request = new HttpRequestMessage(HttpMethod.Get, "/api/agent/cash-jobs");
@@ -498,7 +579,7 @@ public class PrintAgentWorker : BackgroundService
         {
             using var response = await _httpClient.SendAsync(request);
             // Approved means queued: fetch it now rather than at the next idle poll.
-            if (response.IsSuccessStatusCode && approve) { try { _pollWake.Release(); } catch (SemaphoreFullException) { } }
+            if (response.IsSuccessStatusCode && approve) WakePolling();
             return response.IsSuccessStatusCode;
         }
         catch (Exception ex)
@@ -528,28 +609,7 @@ public class PrintAgentWorker : BackgroundService
         }
     }
 
-    /// <summary>
-    /// Presents the device-scoped token when this machine is paired, falling back
-    /// to the printer's shared key for installs that predate pairing (PRD 7.2).
-    /// </summary>
-    private void ApplyAuthHeaders(HttpRequestMessage request)
-    {
-        if (_settings.HasDeviceToken)
-        {
-            request.Headers.Add("x-agent-device-token", _settings.DeviceToken);
-        }
-        else
-        {
-            request.Headers.Add("x-agent-api-key", _apiKey);
-        }
-
-        request.Headers.Add("x-agent-version", AgentVersion.Current);
-
-        if (!string.IsNullOrWhiteSpace(_settings.DeviceId))
-        {
-            request.Headers.Add("x-agent-device-id", _settings.DeviceId);
-        }
-    }
+    private void ApplyAuthHeaders(HttpRequestMessage request) => _settings.Authorise(request);
 
     private static string ComputeSha256(byte[] data)
     {

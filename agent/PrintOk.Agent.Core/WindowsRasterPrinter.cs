@@ -40,7 +40,7 @@ internal static class WindowsRasterPrinter
         if (!settings.IsValid)
         {
             logger.LogError(
-                "Windows has no printer called '{Printer}'. Choose one in the agent's Settings tab.",
+                "Windows has no printer called '{Printer}'. Choose one on the Printer page.",
                 printerName);
             return false;
         }

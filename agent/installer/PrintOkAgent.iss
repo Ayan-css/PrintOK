@@ -17,10 +17,10 @@
 
 #define AppName        "PrintOk Print Agent"
 #define AppShortName   "PrintOk"
-#define AppVersion     "1.3.0"
+#define AppVersion     "2.0.0"
 #define AppPublisher   "PrintOk"
 #define AppExe         "PrintOkAgent.exe"
-#define AppUrl         "https://print-ok-customer-web.vercel.app"
+#define AppUrl         "https://printok.store"
 
 [Setup]
 AppId={{8F3C5A21-6B4D-4E7A-9C12-PRINTOK00001}
@@ -81,6 +81,11 @@ Filename: "{app}\{#AppExe}"; Parameters: "--install-autostart"; \
 
 Filename: "{app}\{#AppExe}"; Description: "Open {#AppShortName}"; \
   Flags: nowait postinstall skipifsilent; Tasks: launch
+
+; An update runs silently, started by the agent it is about to replace. Without
+; this the shop would stay shut until somebody next signed in to the PC.
+Filename: "{app}\{#AppExe}"; Parameters: "--background"; \
+  Flags: nowait; Check: WizardSilent
 
 [UninstallRun]
 ; Remove the scheduled task before the executable goes, or Windows is left with

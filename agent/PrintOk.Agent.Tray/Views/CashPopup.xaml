@@ -1,0 +1,35 @@
+<!-- A cash order, over whatever else the counter PC is showing. -->
+<Window x:Class="PrintOk.Agent.Tray.Views.CashPopup"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:t="clr-namespace:PrintOk.Agent.Tray.Theme"
+        Title="PrintOk cash order" Width="420" SizeToContent="Height" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True" ShowActivated="False" FontFamily="{StaticResource Text}" FontSize="14">
+  <Border Margin="12" CornerRadius="14" Background="{DynamicResource Surface}" BorderBrush="{StaticResource Accent}" BorderThickness="2" Padding="24">
+    <StackPanel>
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Right" Text="{Binding Token}" Style="{StaticResource Sub}" />
+        <TextBlock Text="Cash order" Style="{StaticResource Sub}" />
+      </DockPanel>
+      <TextBlock Style="{StaticResource Heading}" Margin="0,14,0,0"><Run Text="Collect " /><Run Text="{Binding Amount, Mode=OneWay}" /></TextBlock>
+      <TextBlock Text="{Binding Customer}" Style="{StaticResource Strong}" Margin="0,8,0,0" Visibility="{Binding Customer, Converter={StaticResource ShownWhenText}}" />
+      <TextBlock Text="{Binding Details}" Style="{StaticResource Body}" Foreground="{DynamicResource Ink2}" />
+      <TextBlock x:Name="Problem" Style="{StaticResource Body}" Foreground="{DynamicResource AccentText}" Margin="0,12,0,0" Visibility="Collapsed"
+                 Text="That did not go through. Try again, or use the dashboard." />
+      <StackPanel x:Name="Choices">
+        <Button Click="Approve" Style="{StaticResource BtnMain}" Content="Cash received, print it" Margin="0,20,0,12" />
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Click="Reject" Style="{StaticResource BtnQuiet}" Content="Reject order" />
+          <Button Click="Later" Style="{StaticResource BtnQuiet}" Content="Decide later" HorizontalAlignment="Left" Margin="-12,0,0,0" />
+        </DockPanel>
+      </StackPanel>
+      <StackPanel x:Name="Sure" Visibility="Collapsed" Margin="0,20,0,0">
+        <TextBlock Text="Reject this order? It will not print, and this cannot be undone." Style="{StaticResource Strong}" Margin="0,0,0,14" />
+        <StackPanel Orientation="Horizontal">
+          <Button Click="RejectForSure" Style="{StaticResource BtnInk}" Content="Reject order" Margin="0,0,12,0" />
+          <Button Click="BackOut" Style="{StaticResource Btn}" Content="Go back" />
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

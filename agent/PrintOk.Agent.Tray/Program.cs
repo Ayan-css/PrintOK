@@ -1,9 +1,12 @@
-using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Threading;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using PrintOk.Agent.Tray.Ui;
+using PrintOk.Agent.Core;
+using PrintOk.Agent.Tray.App;
+using PrintOk.Agent.Tray.Theme;
 using PrintOk.WindowsPrintAgent.Models;
 using PrintOk.WindowsPrintAgent.Services;
 
@@ -16,75 +19,57 @@ namespace PrintOk.Agent.Tray;
 /// window can read the worker's state directly and there is no local port or
 /// pipe for anything else on the machine to connect to.
 ///
-/// It starts hidden. The shop owner never has to open it, and the only sign it
-/// is running is the tray icon — which is the point: the agent's job is to be
-/// invisible until something is wrong.
+/// Started by Windows it stays out of sight; started by a person it opens,
+/// because they clicked it expecting something to happen.
 /// </summary>
 internal static class Program
 {
+    private const string ShowSignal = "Local\\PrintOkShowWindow";
+
+    private static readonly string DataFolder = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "PrintOk");
+
     [STAThread]
     private static int Main(string[] args)
     {
+        bool Has(string flag) => args.Any(a => a.Equals(flag, StringComparison.OrdinalIgnoreCase));
+
         // Setup and uninstall call these and exit. They run before the mutex so
         // an installer repairing a running agent is not refused as a duplicate.
-        if (args.Any(a => a.Equals("--install-autostart", StringComparison.OrdinalIgnoreCase)))
-        {
-            return Startup.AutoStart.Enable() == Startup.AutoStart.Method.None ? 1 : 0;
-        }
+        if (Has("--install-autostart")) return Startup.AutoStart.Enable() == Startup.AutoStart.Method.None ? 1 : 0;
+        if (Has("--remove-autostart")) { Startup.AutoStart.Disable(); return 0; }
 
-        if (args.Any(a => a.Equals("--remove-autostart", StringComparison.OrdinalIgnoreCase)))
-        {
-            Startup.AutoStart.Disable();
-            return 0;
-        }
+#if DEBUG
+        if (Has("--screens")) return Screens.Run(args[^1]);
+#endif
 
         // One agent per PC. A second copy would poll the same queue and print
         // every job twice, which costs the shop paper and the customer trust.
         using var single = new Mutex(initiallyOwned: true, "Global\\PrintOkPrintAgent", out bool isFirst);
         if (!isFirst)
         {
-            MessageBox.Show(
-                "PrintOk is already running. Look for its icon in the system tray, "
-                + "near the clock.",
-                "PrintOk", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            // Clicking the icon again means "show me the window".
+            if (EventWaitHandle.TryOpenExisting(ShowSignal, out var show)) { show.Set(); show.Dispose(); }
+            else MessageBox.Show("PrintOk is already running on this PC. Look for its icon near the clock.", "PrintOk", MessageBoxButton.OK, MessageBoxImage.Information);
             return 0;
         }
 
-        ApplicationConfiguration.Initialize();
-        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
-
-        string logPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create),
-            "PrintOk", "agent.log");
-
-        var loggerFactory = LoggerFactory.Create(b => b.AddProvider(new FileLoggerProvider(logPath)));
-        var log = loggerFactory.CreateLogger("PrintOk.Tray");
-
-        // A crash in the UI thread must not take the window down silently; the
-        // log is the only evidence a support request ever has.
-        Application.ThreadException += (_, e) =>
-        {
-            log.LogError(e.Exception, "Unhandled UI exception.");
-            MessageBox.Show(
-                $"PrintOk hit an unexpected error.\n\n{e.Exception.Message}\n\nDetails are in:\n{logPath}",
-                "PrintOk", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        };
-
+        string logPath = Path.Combine(DataFolder, "agent.log");
+        var loggers = LoggerFactory.Create(b => b.AddProvider(new FileLoggerProvider(logPath)));
+        var log = loggers.CreateLogger("PrintOk.Window");
         try
         {
-            return Run(args, logPath, loggerFactory, log);
+            return Run(args, Has("--background"), logPath, loggers, log);
         }
         catch (Exception ex)
         {
-            log.LogError(ex, "The agent could not start.");
-            MessageBox.Show(
-                $"PrintOk could not start.\n\n{ex.Message}\n\nDetails are in:\n{logPath}",
-                "PrintOk", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            log.LogError(ex, "PrintOk could not start.");
+            MessageBox.Show($"PrintOk could not start.\n\n{ex.Message}\n\nDetails are in:\n{logPath}", "PrintOk", MessageBoxButton.OK, MessageBoxImage.Error);
             return 1;
         }
     }
 
-    private static int Run(string[] args, string logPath, ILoggerFactory loggerFactory, ILogger log)
+    private static int Run(string[] args, bool background, string logPath, ILoggerFactory loggers, ILogger log)
     {
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
         {
@@ -97,20 +82,17 @@ internal static class Program
         builder.Configuration.AddEnvironmentVariables("PRINTOK_");
 
         var settings = AgentSettings.FromConfiguration(builder.Configuration);
-        var status = new AgentStatus { ApiBaseUrl = settings.ApiBaseUrl };
-
-        var credentials = new CredentialStore(loggerFactory.CreateLogger<CredentialStore>());
+        var status = new AgentStatus
+        {
+            ApiBaseUrl = settings.ApiBaseUrl,
+            History = new JobHistory(Path.Combine(DataFolder, "history.json")),
+        };
+        var credentials = new CredentialStore(loggers.CreateLogger<CredentialStore>());
         var existing = credentials.LoadAsync().GetAwaiter().GetResult();
-
         if (existing is not null)
         {
             settings.DeviceToken = existing.DeviceToken;
             settings.DeviceId = existing.DeviceId;
-            status.DeviceId = existing.DeviceId;
-            status.PrinterId = existing.PrinterId;
-            status.ShopId = existing.ShopId;
-            status.TokenExpiresAt = existing.TokenExpiresAt;
-            status.AuthMethod = "Device credential";
         }
         else if (settings.IsConfigured)
         {
@@ -118,12 +100,10 @@ internal static class Program
             status.PrinterId = settings.PrinterId;
             status.ShopId = settings.ShopId;
         }
-
-        if (!settings.IsConfigured)
+        else
         {
-            // Not an error: a freshly installed agent has no credential, and the
-            // window exists precisely so the owner can pair without a terminal.
-            status.SetState(ConnectionState.NotPaired, "This PC has not been paired yet.");
+            // Not an error: a new install has nothing yet, and the window exists to fix that.
+            status.SetState(ConnectionState.NotPaired);
         }
 
         builder.Services.AddSingleton(settings);
@@ -132,105 +112,55 @@ internal static class Program
         builder.Services.AddHttpClient("PrintOkApi", client =>
         {
             client.BaseAddress = new Uri(settings.ApiBaseUrl);
-            // 90s, not 30. A cloud host that scales to zero takes over half a
-            // minute to answer the first request after an idle spell — measured
-            // at 33s against ours — so a 30s timeout guarantees that every first
-            // contact of the morning fails, which is the first contact of the
-            // shop's day.
             client.Timeout = TimeSpan.FromSeconds(90);
         });
         builder.Logging.ClearProviders();
         builder.Logging.AddProvider(new FileLoggerProvider(logPath));
 
-        // Always registered. It was conditional on being paired already, which
-        // is wrong for an agent whose whole point is that you pair it from its
-        // own window: an unpaired install started with no worker, pairing from
-        // the window then succeeded, and there was no loop for the credential to
-        // reach. The window said it would start printing and the log went silent
-        // from that moment. The worker now waits for the credential itself, so
-        // it neither spins on 401s nor needs a restart.
+        // Always registered, connected or not: the worker waits for a credential
+        // itself, so connecting from the window needs no restart.
         builder.Services.AddHostedService<PrintAgentWorker>();
 
-        var host = builder.Build();
+        using var host = builder.Build();
+
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        var preferences = Preferences.Load(Path.Combine(DataFolder, "window.json"));
+        Look.LoadControls(app);
+        Look.Apply(preferences.Theme);
+
+        var api = host.Services.GetRequiredService<IHttpClientFactory>().CreateClient("PrintOkApi");
+        var agent = new AgentServices(status, settings, preferences, credentials,
+            host.Services.GetRequiredService<IPrinterSpooler>(), api, loggers, logPath, app.Shutdown);
+        if (existing is not null) agent.Identify(existing);
+        else _ = agent.LearnShopNameAsync();
+
         host.Start();
+        log.LogInformation("PrintOk {Version} started. Server: {Url} | Printer: {Printer}",
+            AgentVersion.Current, settings.ApiBaseUrl, status.PrinterId ?? "(not connected)");
 
-        log.LogInformation(
-            "Desktop agent started. Server: {Url} | Printer: {Printer} | Auth: {Auth}",
-            settings.ApiBaseUrl,
-            status.PrinterId ?? "(unpaired)",
-            status.AuthMethod ?? "none");
+        var model = new AgentModel(agent);
+        using var tray = new TrayIcon(model, app.Shutdown);
 
-        // Pairing from the window needs to reach the same API and, on success,
-        // persist the credential — handed in as a function so the form knows
-        // nothing about HTTP.
-        async Task<bool> PairAsync(string code, CancellationToken ct)
+        // A mistake in a screen must not stop the shop printing. Written down, and carried on.
+        app.DispatcherUnhandledException += (_, e) =>
         {
-            using var http = new HttpClient { BaseAddress = new Uri(settings.ApiBaseUrl) };
-            var client = new PairingClient(loggerFactory.CreateLogger<PairingClient>(), http);
-
-            var result = await client.PairAsync(code, settings.ApiBaseUrl, ct);
-            if (result.Credentials is null)
-            {
-                status.SetState(
-                    result.Failure == PairFailure.Unreachable ? ConnectionState.Offline : ConnectionState.NotPaired,
-                    result.Failure == PairFailure.Unreachable
-                        ? $"Could not reach {settings.ApiBaseUrl}. The code was not used and is still valid."
-                        : "The server rejected that code. Generate a new one from your dashboard.");
-                return false;
-            }
-
-            await credentials.SaveAsync(result.Credentials);
-
-            // Handed to the running worker, not just to disk. This is what it
-            // is waiting on; without it the credential would sit in a file that
-            // nothing reads again until the next launch.
-            settings.DeviceToken = result.Credentials.DeviceToken;
-            settings.DeviceId = result.Credentials.DeviceId;
-
-            status.DeviceId = result.Credentials.DeviceId;
-            status.PrinterId = result.Credentials.PrinterId;
-            status.ShopId = result.Credentials.ShopId;
-            status.TokenExpiresAt = result.Credentials.TokenExpiresAt;
-            status.AuthMethod = "Device credential";
-            status.SetState(ConnectionState.Starting);
-
-            log.LogInformation("Paired from the desktop agent. The print loop starts on the next poll.");
-            return true;
-        }
-
-        MainForm MakeWindow() => new(status, settings, credentials, logPath, PairAsync);
-
-        using var tray = new TrayContext(status, MakeWindow, () =>
-        {
-            try { host.StopAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult(); }
-            catch { /* shutting down anyway */ }
-        });
-
-        // --background is what the scheduled task and Run key pass. Without it —
-        // a shop owner double-clicking the icon — show the window, because they
-        // opened it expecting something to happen.
-        bool background = args.Any(a => a.Equals("--background", StringComparison.OrdinalIgnoreCase));
-        if (!background || !settings.IsConfigured)
-        {
-            MakeWindowVisible(tray);
-        }
-
-        Application.Run(tray);
-        host.Dispose();
-        return 0;
-    }
-
-    private static void MakeWindowVisible(TrayContext tray)
-    {
-        // Deferred to the message loop: showing a form before Application.Run
-        // leaves it without a message pump and it paints as a white rectangle.
-        var starter = new System.Windows.Forms.Timer { Interval = 1 };
-        starter.Tick += (s, _) =>
-        {
-            starter.Stop();
-            starter.Dispose();
-            tray.OpenWindow();
+            log.LogError(e.Exception, "Something in the window went wrong. Printing is not affected.");
+            e.Handled = true;
         };
-        starter.Start();
+
+        using var show = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSignal);
+        var waiting = ThreadPool.RegisterWaitForSingleObject(show, (_, _) => app.Dispatcher.BeginInvoke(() => tray.Open()), null, -1, executeOnlyOnce: false);
+
+        app.Startup += (_, _) =>
+        {
+            model.Start();
+            if (!background || !settings.IsConfigured) app.Dispatcher.BeginInvoke(() => tray.Open(), DispatcherPriority.Loaded);
+        };
+        app.Run();
+
+        waiting.Unregister(null);
+        try { host.StopAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult(); }
+        catch { /* on the way out regardless */ }
+        return 0;
     }
 }

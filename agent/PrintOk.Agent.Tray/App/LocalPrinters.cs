@@ -1,11 +1,11 @@
 using System.Drawing.Printing;
 
-namespace PrintOk.Agent.Tray.Ui;
+namespace PrintOk.Agent.Tray.App;
 
 /// <summary>
 /// The printers Windows knows about on this PC.
 ///
-/// The shop owner picks one of these in settings, and the printers tab shows
+/// The shop owner picks one of these in settings, and the printer screen shows
 /// them so "the agent cannot see my printer" becomes a question they can answer
 /// themselves instead of a support call.
 /// </summary>

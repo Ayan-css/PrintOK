@@ -1,0 +1,65 @@
+<UserControl x:Class="PrintOk.Agent.Tray.Views.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:t="clr-namespace:PrintOk.Agent.Tray.Theme"
+             xmlns:v="clr-namespace:PrintOk.Agent.Tray.Views">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel Margin="32,44,32,32" MaxWidth="1120">
+      <TextBlock Text="Settings" Style="{StaticResource Heading}" Margin="0,0,0,20" />
+
+      <Border Style="{StaticResource Card}" Padding="24,20,24,8">
+        <StackPanel>
+          <TextBlock Text="This PC" Style="{StaticResource Sub}" Margin="0,0,0,14" />
+          <t:Setting Label="Start with Windows" Note="Opens quietly after you sign in and restarts itself if it ever stops.">
+            <CheckBox x:Name="Autostart" Style="{StaticResource Switch}" Click="ToggleAutostart" AutomationProperties.Name="Start with Windows" />
+          </t:Setting>
+          <t:Setting Label="Ask about cash orders on screen" Note="A small window appears over your other work when a customer wants to pay cash.">
+            <CheckBox x:Name="Popups" Style="{StaticResource Switch}" Click="KeepPreferences" AutomationProperties.Name="Ask about cash orders on screen" />
+          </t:Setting>
+          <t:Setting Label="Sounds" Note="A short sound for a cash order or a printing problem.">
+            <CheckBox x:Name="Sounds" Style="{StaticResource Switch}" Click="KeepPreferences" AutomationProperties.Name="Sounds" />
+          </t:Setting>
+          <t:Setting Label="Appearance">
+            <StackPanel Orientation="Horizontal" Margin="0,0,-8,0">
+              <RadioButton x:Name="LookSystem" Style="{StaticResource Chip}" GroupName="Look" Tag="system" Click="ChangeLook" Content="Same as Windows" />
+              <RadioButton x:Name="LookLight" Style="{StaticResource Chip}" GroupName="Look" Tag="light" Click="ChangeLook" Content="Light" />
+              <RadioButton x:Name="LookDark" Style="{StaticResource Chip}" GroupName="Look" Tag="dark" Click="ChangeLook" Content="Dark" />
+            </StackPanel>
+          </t:Setting>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}" Padding="24,20,24,8" Margin="0,20,0,0">
+        <StackPanel>
+          <TextBlock Text="Updates" Style="{StaticResource Sub}" Margin="0,0,0,14" />
+          <Border BorderBrush="{DynamicResource Hair}" BorderThickness="0,1,0,0" Padding="0,16">
+            <DockPanel>
+              <Grid DockPanel.Dock="Right" VerticalAlignment="Center" Margin="32,0,0,0">
+                <Button Click="UpdateNow" Style="{StaticResource BtnMain}" Content="Update now" Visibility="{Binding HasUpdate, Converter={StaticResource Shown}}" IsEnabled="{Binding IsUpdating, Converter={StaticResource Not}}" />
+                <Button x:Name="CheckButton" Click="CheckNow" Style="{StaticResource Btn}" Content="Check now" Visibility="{Binding HasUpdate, Converter={StaticResource Hidden}}" />
+              </Grid>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource Strong}"><Run Text="Version " /><Run Text="{Binding Version, Mode=OneWay}" /></TextBlock>
+                <TextBlock Text="{Binding UpdateText}" Style="{StaticResource Quiet}" />
+                <TextBlock Text="Every update is checked against its published fingerprint before it can run, and it never interrupts a job." Style="{StaticResource Quiet}" />
+              </StackPanel>
+            </DockPanel>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}" Padding="24,20,24,8" Margin="0,20,0,0">
+        <StackPanel>
+          <TextBlock Text="Your shop" Style="{StaticResource Sub}" Margin="0,0,0,14" />
+          <t:Setting Label="Shop"><TextBlock Text="{Binding ShopName}" Style="{StaticResource Body}" /></t:Setting>
+          <t:Setting Label="This PC"><TextBlock Text="{Binding PcName}" Style="{StaticResource Body}" /></t:Setting>
+          <t:Setting Label="Connected until" Note="PrintOk asks for a new code after that."><TextBlock Text="{Binding ConnectedUntil}" Style="{StaticResource Body}" /></t:Setting>
+          <t:Setting Label="Server" Note="Customers’ documents come only from this address."><TextBlock Text="{Binding ServerAddress}" Style="{StaticResource Body}" /></t:Setting>
+          <t:Setting Label="Disconnect this PC" Note="Stops it printing for your shop. You will need a new code to connect it again.">
+            <Button Click="Disconnect" Style="{StaticResource Btn}" Foreground="{DynamicResource AccentText}" Content="Disconnect" />
+          </t:Setting>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

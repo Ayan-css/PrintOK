@@ -36,6 +36,8 @@ public sealed class AgentStatus
     private int _jobsPrinted;
     private int _jobsFailed;
     private bool _pushConnected;
+    private bool _paused;
+    private JobRecord? _current;
 
     /// <summary>Raised whenever anything below changes, so the UI can repaint.</summary>
     public event Action? Changed;
@@ -47,6 +49,43 @@ public sealed class AgentStatus
     public int JobsPrinted { get { lock (_gate) return _jobsPrinted; } }
     public int JobsFailed { get { lock (_gate) return _jobsFailed; } }
     public bool PushConnected { get { lock (_gate) return _pushConnected; } }
+
+    /// <summary>What this PC has printed. In memory unless the host gives it a file.</summary>
+    public JobHistory History { get; init; } = new();
+
+    /// <summary>The job on its way to the printer right now, if there is one.</summary>
+    public JobRecord? CurrentJob { get { lock (_gate) return _current; } }
+
+    /// <summary>
+    /// Held by the shop: orders stay queued on the server and nothing is
+    /// collected. Never survives a restart, because a shop that opens in the
+    /// morning to a silent printer has no reason to suspect a button pressed
+    /// yesterday.
+    /// </summary>
+    public bool Paused { get { lock (_gate) return _paused; } }
+
+    /// <summary>Set by the worker, to collect waiting jobs the moment a pause ends.</summary>
+    public Action? Resumed { get; set; }
+
+    public void SetPaused(bool paused)
+    {
+        lock (_gate)
+        {
+            if (_paused == paused) return;
+            _paused = paused;
+        }
+        Changed?.Invoke();
+        if (!paused) Resumed?.Invoke();
+    }
+
+    /// <summary>
+    /// What the printer itself reports, sent with every heartbeat. "OK" until a
+    /// host that can ask Windows says otherwise; it used to be a constant.
+    /// </summary>
+    public string PaperStatus { get; set; } = "OK";
+
+    /// <summary>The shop's name, once the server has told us.</summary>
+    public string? ShopName { get; set; }
 
     /// <summary>Identity, filled in once at startup.</summary>
     public string? PrinterId { get; set; }
@@ -81,12 +120,30 @@ public sealed class AgentStatus
         Changed?.Invoke();
     }
 
-    public void RecordJob(bool printed)
+    public void StartJob(JobRecord job)
+    {
+        lock (_gate) _current = job;
+        History.Put(job);
+        Changed?.Invoke();
+    }
+
+    /// <summary>Closes the current job. A null problem means it printed.</summary>
+    public void FinishJob(string? problem = null)
     {
         lock (_gate)
         {
-            if (printed) _jobsPrinted++; else _jobsFailed++;
+            if (problem is null) _jobsPrinted++; else _jobsFailed++;
             _lastJobAt = DateTimeOffset.Now;
+            if (_current is not null)
+            {
+                History.Put(_current with
+                {
+                    Outcome = problem is null ? JobOutcome.Printed : JobOutcome.Failed,
+                    FinishedAt = DateTimeOffset.Now,
+                    Problem = problem,
+                });
+                _current = null;
+            }
         }
         Changed?.Invoke();
     }

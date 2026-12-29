@@ -19,8 +19,13 @@ public sealed class AgentSettings
     public string? ShopId { get; init; }
     public string? PrinterId { get; init; }
 
-    /// <summary>Windows printer to spool to. Empty means the machine default printer.</summary>
-    public string? PrinterName { get; init; }
+    /// <summary>
+    /// Windows printer to spool to. Empty means the machine default printer.
+    /// Settable while running: the spooler reads it for every job, so choosing a
+    /// different printer takes effect with the next order rather than the next
+    /// restart.
+    /// </summary>
+    public string? PrinterName { get; set; }
 
     public int PollIntervalMs { get; init; }
 
@@ -48,6 +53,32 @@ public sealed class AgentSettings
     /// <summary>Device-scoped token loaded from the credential store after pairing.</summary>
     public string? DeviceToken { get; set; }
     public string? DeviceId { get; set; }
+
+    /// <summary>
+    /// Raised when this PC is disconnected from its shop, so an open live-updates
+    /// channel is dropped at once instead of outliving the credential it used.
+    /// </summary>
+    public event Action? DeviceForgotten;
+
+    public void ForgetDevice()
+    {
+        DeviceToken = null;
+        DeviceId = null;
+        DeviceForgotten?.Invoke();
+    }
+
+    /// <summary>
+    /// Presents the device-scoped token when this machine is paired, falling back
+    /// to the printer's shared key for installs that predate pairing (PRD 7.2).
+    /// </summary>
+    public void Authorise(HttpRequestMessage request)
+    {
+        if (HasDeviceToken) request.Headers.Add("x-agent-device-token", DeviceToken);
+        else request.Headers.Add("x-agent-api-key", ApiKey);
+
+        request.Headers.Add("x-agent-version", Services.AgentVersion.Current);
+        if (!string.IsNullOrWhiteSpace(DeviceId)) request.Headers.Add("x-agent-device-id", DeviceId);
+    }
 
     /// <summary>
     /// A device token is preferred; the shared printer key remains supported for

@@ -28,7 +28,10 @@ public record PrintJob(
     /// The customer's page selection, e.g. "1-3, 5". Null means the whole
     /// document. The server has already billed for exactly these pages.
     /// </summary>
-    [property: JsonPropertyName("pageRange")] string? PageRange = null
+    [property: JsonPropertyName("pageRange")] string? PageRange = null,
+    /// <summary>For the window only. An older server that omits these changes nothing.</summary>
+    [property: JsonPropertyName("tokenNumber")] string? TokenNumber = null,
+    [property: JsonPropertyName("totalPriceInCents")] int? TotalPriceInCents = null
 );
 
 public record AgentPollResponse(

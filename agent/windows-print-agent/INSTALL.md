@@ -137,7 +137,7 @@ Double-click `WindowsPrintAgent.exe`. A console window opens and should log:
 
 ```
   ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-  ┃ PrintOk · print agent                                1.3.0 ┃
+  ┃ PrintOk · print agent                                2.0.0 ┃
   ┃ Windows · X64                                              ┃
   ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 

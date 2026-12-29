@@ -65,7 +65,7 @@ public sealed class UpdateChecker
     {
         if (manifest is null || manifest.UpToDate)
         {
-            return UpdateDecision.None("This agent is up to date.");
+            return UpdateDecision.None("You have the newest version.");
         }
 
         if (string.IsNullOrWhiteSpace(manifest.Version))
@@ -76,7 +76,7 @@ public sealed class UpdateChecker
         if (CompareVersions(manifest.Version, _currentVersion) <= 0)
         {
             // Not an error: a manifest can race a just-completed update.
-            return UpdateDecision.None($"Already on {_currentVersion}.");
+            return UpdateDecision.None("You have the newest version.");
         }
 
         if (string.IsNullOrWhiteSpace(manifest.Sha256) || !IsSha256(manifest.Sha256))

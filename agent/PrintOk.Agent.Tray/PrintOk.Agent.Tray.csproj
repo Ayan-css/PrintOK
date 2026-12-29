@@ -1,34 +1,38 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The Windows desktop agent: a tray icon that keeps the print worker
-       running in the background, and a window the shop owner opens only when
-       they want to check something.
+  <!-- The Windows app: a tray icon that keeps the print worker running in the
+       background, and the window a shop works from.
 
        WinExe, not Exe, so starting it at logon does not flash a console window
        on the shop's screen every morning.
 
-       net8.0-windows is required by WinForms and is exactly why the worker
-       lives in PrintOk.Agent.Core on plain net8.0: this project can never be
-       built for Linux, and the core must stay able to. -->
+       WPF for the window, Windows Forms only for the tray icon, which WPF does
+       not have. Both come with .NET itself, so neither adds a dependency.
+
+       net8.0-windows is exactly why the worker lives in PrintOk.Agent.Core on
+       plain net8.0: this project can never be built for Linux, and the core must
+       stay able to. -->
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
-    <!-- Lets this be built and published from a Linux or macOS machine.
-         Without it the Windows Desktop reference pack is not restored and the
-         build fails anywhere but Windows. -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>PrintOk.Agent.Tray</RootNamespace>
+    <StartupObject>PrintOk.Agent.Tray.Program</StartupObject>
     <!-- From brand/: python3 brand/build.py writes it here. -->
     <ApplicationIcon>printok.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>PrintOkAgent</AssemblyName>
-    <Product>PrintOk Print Agent</Product>
+    <AssemblyTitle>PrintOk</AssemblyTitle>
+    <Product>PrintOk</Product>
     <Company>PrintOk</Company>
-    <Version>1.3.0</Version>
-    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <Version>2.0.0</Version>
+    <!-- DPI awareness is in app.manifest, where WPF reads it. -->
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(RuntimeIdentifier)' == ''">
@@ -40,19 +44,31 @@
     <SelfContained>true</SelfContained>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
-    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Not invariant any more: WPF looks up "en-us" by name while loading its
+         first window and throws if cultures are switched off. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <DebugType>none</DebugType>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Windows Forms and System.Drawing share half their names with WPF
+         (Button, Color, Application). They are written out in full where the
+         tray icon needs them. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+    <Resource Include="Assets\*" />
+    <Resource Include="printok.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="../PrintOk.Agent.Core/PrintOk.Agent.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- System.Drawing.Printing, for enumerating the installed printers the
-         settings and printers tabs show. -->
-    <!-- Kept in step with PrintOk.Agent.Core, which now needs it for printing.
+    <!-- Kept in step with PrintOk.Agent.Core, which needs it for printing.
          A lower version here is a NuGet downgrade error, not a silent pick. -->
     <PackageReference Include="System.Drawing.Common" Version="8.0.10" />
   </ItemGroup>

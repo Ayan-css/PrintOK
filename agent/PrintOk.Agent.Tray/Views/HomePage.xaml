@@ -1,0 +1,136 @@
+<UserControl x:Class="PrintOk.Agent.Tray.Views.HomePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:t="clr-namespace:PrintOk.Agent.Tray.Theme"
+             xmlns:v="clr-namespace:PrintOk.Agent.Tray.Views">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel Margin="32,44,32,32" MaxWidth="1120">
+
+      <Border Background="{StaticResource Night}" CornerRadius="16" BorderBrush="{DynamicResource Line}" BorderThickness="1" ClipToBounds="True">
+        <Grid Height="276">
+          <Border Height="20" VerticalAlignment="Bottom" Background="#3D3D3D" CornerRadius="0,0,15,15" />
+          <Path Fill="White" Opacity="0.8" HorizontalAlignment="Left" VerticalAlignment="Top"
+                Data="M420 40h2v2h-2z M505 88h2v2h-2z M388 130h3v3h-3z M470 26h2v2h-2z M352 62h2v2h-2z M530 150h2v2h-2z M300 28h3v3h-3z M448 176h2v2h-2z M200 22h2v2h-2z M120 30h2v2h-2z" />
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <StackPanel Margin="32,0,24,20" VerticalAlignment="Center">
+              <TextBlock Text="{Binding Headline}" Style="{StaticResource Heading}" Foreground="White" AutomationProperties.LiveSetting="Polite" />
+              <TextBlock Text="{Binding Detail}" Style="{StaticResource Body}" Foreground="#D6D6D6" Margin="0,10,0,0" MaxWidth="380" HorizontalAlignment="Left" />
+              <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
+                <Button Click="FindProblem" Style="{StaticResource BtnMain}" Content="Find the problem" Visibility="{Binding NeedsCheck, Converter={StaticResource Shown}}" />
+                <Grid Visibility="{Binding NeedsCheck, Converter={StaticResource Hidden}}">
+                  <Button Click="Pause" Style="{StaticResource BtnMain}" Visibility="{Binding IsPaused, Converter={StaticResource Shown}}">
+                    <t:IconLabel Data="{StaticResource Icon.Play}" Text="Resume printing" />
+                  </Button>
+                  <Button Click="Pause" Style="{StaticResource BtnNight}" Visibility="{Binding IsPaused, Converter={StaticResource Hidden}}">
+                    <t:IconLabel Data="{StaticResource Icon.Pause}" Text="Pause printing" />
+                  </Button>
+                </Grid>
+              </StackPanel>
+            </StackPanel>
+            <v:Shopfront Grid.Column="1" x:Name="Front" Width="250" Margin="0,16,32,8" VerticalAlignment="Bottom"
+                         ShopName="{Binding ShopName}" IsOpen="{Binding IsOpen}" IsPrinting="{Binding IsPrinting}" SlateText="{Binding PrintedToday}" />
+          </Grid>
+        </Grid>
+      </Border>
+
+      <!-- Only when there is something to do -->
+      <Border Background="{DynamicResource Wash}" CornerRadius="10" Padding="20,14" Margin="0,16,0,0"
+              Visibility="{Binding PrinterFix, Converter={StaticResource ShownWhenText}}">
+        <DockPanel>
+          <t:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.TriangleAlert}" Foreground="{DynamicResource AccentText}" Margin="0,0,14,0" />
+          <TextBlock Style="{StaticResource Body}"><Run Text="{Binding PrinterState, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=". " /><Run Text="{Binding PrinterFix, Mode=OneWay}" /></TextBlock>
+        </DockPanel>
+      </Border>
+      <Border Style="{StaticResource Card}" CornerRadius="10" Padding="20,10" Margin="0,16,0,0" Visibility="{Binding HasUpdate, Converter={StaticResource Shown}}">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Click="UpdateNow" Style="{StaticResource BtnInk}" Content="Update now" IsEnabled="{Binding IsUpdating, Converter={StaticResource Not}}" />
+          <t:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.Download}" Margin="0,0,14,0" VerticalAlignment="Center" Foreground="{DynamicResource Ink}" />
+          <TextBlock Text="{Binding UpdateText}" Style="{StaticResource Body}" VerticalAlignment="Center" />
+        </DockPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}" BorderBrush="{StaticResource Accent}" BorderThickness="2" Margin="0,16,0,0" Visibility="{Binding HasCash, Converter={StaticResource Shown}}">
+        <StackPanel>
+          <TextBlock Text="{Binding CashHeading}" Style="{StaticResource Sub}" />
+          <TextBlock Text="Take the money first. The order prints as soon as you confirm." Style="{StaticResource Quiet}" Margin="0,2,0,8" />
+          <ItemsControl ItemsSource="{Binding Cash}" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="{DynamicResource Hair}" BorderThickness="0,1,0,0" Padding="0,14">
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="104" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel>
+                      <TextBlock Text="{Binding Amount}" Style="{StaticResource Sub}" />
+                      <TextBlock Text="{Binding Token}" Style="{StaticResource Quiet}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                      <TextBlock Text="{Binding Customer}" Style="{StaticResource Strong}" Visibility="{Binding Customer, Converter={StaticResource ShownWhenText}}" />
+                      <TextBlock Text="{Binding Details}" Style="{StaticResource Body}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                      <Button Click="Reject" Style="{StaticResource BtnQuiet}" Content="Reject" Margin="0,0,8,0" />
+                      <Button Click="Approve" Style="{StaticResource BtnInk}" Content="Cash received, print" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <Grid Margin="0,28,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <StackPanel>
+          <TextBlock Text="{Binding PrintedToday}" Style="{StaticResource Heading}" />
+          <TextBlock Text="Printed today" Style="{StaticResource Quiet}" />
+        </StackPanel>
+        <Border Grid.Column="1" BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0" Padding="24,0,0,0"><StackPanel>
+          <TextBlock Text="{Binding PagesToday}" Style="{StaticResource Heading}" />
+          <TextBlock Text="Pages" Style="{StaticResource Quiet}" />
+        </StackPanel></Border>
+        <Border Grid.Column="2" BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0" Padding="24,0,0,0"><StackPanel>
+          <TextBlock Text="{Binding TakenToday}" Style="{StaticResource Heading}" />
+          <TextBlock Text="Value of orders" Style="{StaticResource Quiet}" />
+        </StackPanel></Border>
+        <Border Grid.Column="3" BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0" Padding="24,0,0,0"><StackPanel>
+          <TextBlock Text="{Binding ProblemsToday}">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock" BasedOn="{StaticResource Heading}">
+                <Style.Triggers><DataTrigger Binding="{Binding HasProblemsToday}" Value="True"><Setter Property="Foreground" Value="{DynamicResource AccentText}" /></DataTrigger></Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+          <TextBlock Text="Did not print" Style="{StaticResource Quiet}" />
+        </StackPanel></Border>
+      </Grid>
+
+      <Grid Margin="0,28,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="280" /></Grid.ColumnDefinitions>
+        <Border Style="{StaticResource Card}" Margin="0,0,20,0">
+          <StackPanel>
+            <DockPanel Margin="0,0,0,4">
+              <Button DockPanel.Dock="Right" Click="AllJobs" Style="{StaticResource BtnQuiet}" Content="See all" Visibility="{Binding HasJobs, Converter={StaticResource Shown}}" Margin="0,-6,-12,-6" />
+              <TextBlock Text="Latest jobs" Style="{StaticResource Sub}" />
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding Recent}" ItemTemplate="{StaticResource JobRow}" Focusable="False" Visibility="{Binding HasJobs, Converter={StaticResource Shown}}" />
+            <TextBlock Text="Nothing printed yet. Scan your own poster, send one page, and it will appear here." Style="{StaticResource Quiet}" Margin="0,8,0,0"
+                       Visibility="{Binding HasJobs, Converter={StaticResource Hidden}}" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Style="{StaticResource Card}" VerticalAlignment="Top">
+          <StackPanel>
+            <TextBlock Text="Printer" Style="{StaticResource Sub}" />
+            <TextBlock Text="{Binding PrinterName}" Style="{StaticResource Strong}" Margin="0,12,0,0" />
+            <TextBlock Text="{Binding PrinterCan}" Style="{StaticResource Quiet}" />
+            <TextBlock Text="{Binding PrinterState}" Style="{StaticResource Body}" Margin="0,8,0,0" />
+            <Button Click="OpenPrinter" Style="{StaticResource Btn}" Content="Change or test" Margin="0,20,0,0" />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
