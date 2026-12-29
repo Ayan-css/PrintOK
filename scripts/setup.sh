@@ -5,12 +5,10 @@ echo "============================================="
 echo "   PrintOk — Developer Workspace Setup Script"
 echo "============================================="
 
-# 1. Environment file setup
-if [ ! -f .env ]; then
-  echo "--> Copying .env.example to .env..."
-  cp .env.example .env
-else
-  echo "--> .env already exists, skipping copy."
+# 1. Local secrets for `wrangler dev`
+if [ ! -f .dev.vars ]; then
+  echo "--> Creating .dev.vars..."
+  printf 'JWT_SECRET=%s\nAPI_BASE_URL=http://localhost:8787\n' "$(openssl rand -hex 32)" > .dev.vars
 fi
 
 # 2. Install root and workspace dependencies
@@ -36,7 +34,7 @@ npm run build --workspace=@printok/customer-web
 
 echo "============================================="
 echo "   ✅ Setup Complete!"
-echo "   Start API:       cd services/api && npm run dev"
+echo "   Start API:       npm run dev"
 echo "   Start Web:       cd apps/customer-web && npm start"
 echo "   Run Integration: cd services/api && npm test"
 echo "   Run .NET Agent:  dotnet run --project agent/windows-print-agent"

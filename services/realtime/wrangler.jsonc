@@ -1,0 +1,13 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // Holds the API's Durable Objects and nothing else. They live apart because
+  // Cloudflare will not roll a Worker back past the deploy that created its
+  // Durable Objects; this way the API itself can always be rolled back.
+  "name": "printok-realtime",
+  "main": "../api/src/durableObjects.ts",
+  "compatibility_date": "2026-10-01",
+  // No public address. Only the API Worker reaches it, through its bindings.
+  "workers_dev": false,
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PrinterHub", "RateLimitWindow"] }],
+  "observability": { "enabled": true }
+}

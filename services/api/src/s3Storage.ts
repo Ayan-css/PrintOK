@@ -1,7 +1,13 @@
-import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import fs from 'fs';
 import path from 'path';
+import { createDocumentLink } from './documentLinks';
+
+/** The R2 binding, set by the Worker. Unset in Node, where files go to local disk. */
+let documentBucket: any = null;
+
+export function setDocumentBucket(bucket: unknown): void {
+  documentBucket = bucket;
+}
 
 export interface StorageObjectResult {
   s3Key: string;
@@ -37,53 +43,18 @@ const CONTENT_TYPES: Record<string, string> = {
 };
 
 export class S3StorageService {
-  private s3Client: S3Client | null = null;
-  private bucketName: string;
   private localStorageDir: string;
 
   constructor() {
-    this.bucketName = process.env.S3_BUCKET_NAME || 'printok-temp-documents';
     this.localStorageDir = path.resolve(process.cwd(), 'tmp_storage');
+    if (documentBucket) return;
 
-    const endpoint = process.env.S3_ENDPOINT;
-    const accessKeyId = process.env.S3_ACCESS_KEY_ID;
-    const secretAccessKey = process.env.S3_SECRET_ACCESS_KEY;
-    const configured = Boolean(endpoint && accessKeyId && secretAccessKey);
-
-    // Production refuses the local-disk fallback rather than taking it quietly.
-    //
-    // All three variables are operator-set, so an incompletely configured
-    // deploy used to land on local disk silently — writing customers' documents
-    // to an ephemeral container filesystem, and inlining every one of them into
-    // its database row as a base64 data URI. Failing the boot names the missing
-    // configuration instead of discovering it months later.
-    if (!configured && process.env.NODE_ENV === 'production') {
-      const missing = [
-        !endpoint && 'S3_ENDPOINT',
-        !accessKeyId && 'S3_ACCESS_KEY_ID',
-        !secretAccessKey && 'S3_SECRET_ACCESS_KEY',
-      ].filter(Boolean);
-
-      throw new Error(
-        'Refusing to start: object storage is not configured, and the local-disk ' +
-        `fallback is not safe for production. Missing: ${missing.join(', ')}.`
-      );
+    // Production never falls back to local disk: it would write customers'
+    // documents to a filesystem that vanishes on restart.
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('Refusing to start: no document bucket is bound.');
     }
-
-    if (configured) {
-      this.s3Client = new S3Client({
-        region: process.env.S3_REGION || 'us-east-1',
-        endpoint,
-        credentials: { accessKeyId: accessKeyId!, secretAccessKey: secretAccessKey! },
-        forcePathStyle: true, // Needed for MinIO / local S3 emulators
-      });
-      console.log(`[S3 Storage] Configured S3 Object Storage (${endpoint}, Bucket: ${this.bucketName})`);
-    } else {
-      if (!fs.existsSync(this.localStorageDir)) {
-        fs.mkdirSync(this.localStorageDir, { recursive: true });
-      }
-      console.log(`[S3 Storage] S3 credentials not set; using local file storage fallback at ${this.localStorageDir}`);
-    }
+    fs.mkdirSync(this.localStorageDir, { recursive: true });
   }
 
   /**
@@ -138,14 +109,11 @@ export class S3StorageService {
     const s3Key = S3StorageService.storageKeyFor(jobId, fileName);
     const fileBuffer = Buffer.from(fileBase64, 'base64');
 
-    if (this.s3Client) {
-      await this.s3Client.send(new PutObjectCommand({
-        Bucket: this.bucketName,
-        Key: s3Key,
-        Body: fileBuffer,
-        ContentType: CONTENT_TYPES[path.extname(s3Key)] || 'application/octet-stream',
-        Metadata: { jobId },
-      }));
+    if (documentBucket) {
+      await documentBucket.put(s3Key, fileBuffer, {
+        httpMetadata: { contentType: CONTENT_TYPES[path.extname(s3Key)] || 'application/octet-stream' },
+        customMetadata: { jobId },
+      });
     } else {
       fs.writeFileSync(this.localPathFor(s3Key), fileBuffer);
     }
@@ -164,17 +132,11 @@ export class S3StorageService {
   public async createDownloadUrl(s3Key: string): Promise<string | null> {
     if (!s3Key) return null;
 
-    if (this.s3Client) {
-      try {
-        return await getSignedUrl(
-          this.s3Client,
-          new GetObjectCommand({ Bucket: this.bucketName, Key: s3Key }),
-          { expiresIn: DOWNLOAD_URL_TTL_SECONDS }
-        );
-      } catch (err) {
-        console.warn('[S3 Storage] Could not sign a download URL for a stored document:', err);
-        return null;
-      }
+    if (documentBucket) {
+      // Asked rather than assumed, so a missing document is reported to the
+      // shop instead of failing on the counter PC.
+      if (!(await documentBucket.head(s3Key))) return null;
+      return createDocumentLink(s3Key, DOWNLOAD_URL_TTL_SECONDS);
     }
 
     // Local fallback: the agent accepts a data URI, so the bytes are read at
@@ -196,18 +158,10 @@ export class S3StorageService {
   public async deleteDocument(s3Key: string): Promise<void> {
     if (!s3Key) return;
 
-    if (this.s3Client) {
-      try {
-        await this.s3Client.send(new DeleteObjectCommand({
-          Bucket: this.bucketName,
-          Key: s3Key,
-        }));
-        // The job id, not the key: the key is derived from it and a filename
-        // has no business in a log line.
-        console.log('[S3 Storage] Deleted stored document for job', path.basename(s3Key));
-      } catch (err) {
-        console.warn('[S3 Storage] Failed to delete a stored document:', err);
-      }
+    if (documentBucket) {
+      // Left to throw. Both callers handle it, and swallowing it here marked
+      // documents as purged while they were still in the bucket.
+      await documentBucket.delete(s3Key);
       return;
     }
 

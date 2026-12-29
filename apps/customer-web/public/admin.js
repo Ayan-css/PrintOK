@@ -523,8 +523,8 @@
         ops.stuckRefunds.count > 0 ? 'Money owed that Razorpay has not returned.' : undefined
       ));
 
-      list.append(row('Storage', ops.storage, ops.storage !== 'postgres',
-        ops.storage !== 'postgres' ? 'In-memory — everything is lost on restart.' : undefined));
+      list.append(row('Storage', ops.storage, ops.storage === 'memory',
+        ops.storage === 'memory' ? 'In-memory — everything is lost on restart.' : undefined));
 
       const when = document.createElement('p');
       when.className = 'meta-text';

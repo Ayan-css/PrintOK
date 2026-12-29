@@ -6,7 +6,6 @@ import { createApp } from './app';
 import { MemoryStorage, IStorageProvider } from './storage';
 import { UNPAID_RETENTION_MINUTES, PAID_RETENTION_HOURS } from './documentRetention';
 import { AgentWebSocketServer } from './ws';
-import { runMigrations } from './migrate';
 
 const PORT = process.env.PORT || 4000;
 
@@ -15,27 +14,10 @@ async function startServer() {
   // that happens to need it.
   assertRequiredEnv();
 
-  // Migrate before anything touches the database. A failure here must stop the
-  // boot rather than let the API serve against a mismatched schema.
-  await runMigrations();
-
-  let storage: IStorageProvider;
-
-  // Auto-detect: use Prisma + PostgreSQL when DATABASE_URL is configured,
-  // otherwise fall back to in-memory storage for quick local dev without Docker.
-  if (process.env.DATABASE_URL) {
-    const { PrismaStorage } = await import('./prismaStorage');
-    storage = new PrismaStorage();
-    console.log('[PrintOk] Using PostgreSQL (Prisma) storage provider.');
-  } else {
-    // Development only: assertRequiredEnv refuses to boot production without a
-    // DATABASE_URL precisely so this branch cannot be reached there.
-    storage = new MemoryStorage();
-    console.warn(
-      '[PrintOk] DATABASE_URL not set — using in-memory storage. Every shop, job and payment ' +
-      'is lost on restart. This is for local development only.'
-    );
-  }
+  // Local development only. Production is the Worker in worker.ts; to run that
+  // locally, with a real database, use `npm run dev` at the repository root.
+  const storage: IStorageProvider = new MemoryStorage();
+  console.warn('[PrintOk] In-memory storage: everything is lost on restart. Local development only.');
 
   // Create HTTP server first, then WebSocket server, then Express app.
   // This ensures wsServer is available when createApp configures its routes.

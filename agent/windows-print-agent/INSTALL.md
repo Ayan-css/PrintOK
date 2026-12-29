@@ -143,7 +143,7 @@ Double-click `WindowsPrintAgent.exe`. A console window opens and should log:
 
   CONNECTED
   ───────────────
-  Cloud API       https://prinok-api.onrender.com
+  Cloud API       https://api.printok.store
   Printer         prn_xxxxxxxx
   Auth            device token (dev_xxxxxxxx)
 
@@ -162,7 +162,7 @@ source supplies it, the last one here wins:
 
 | Priority | Source | Example |
 |---|---|---|
-| 1 (lowest) | Compiled-in default | `https://prinok-api.onrender.com` |
+| 1 (lowest) | Compiled-in default | `https://api.printok.store` |
 | 2 | `appsettings.json` beside the `.exe` | `"PrintOkApiUrl": "https://..."` |
 | 3 | Environment variable | `PRINTOK_PrintOkApiUrl=https://...` |
 | 4 (highest) | Command line | `--PrintOkApiUrl=https://...` |
@@ -237,7 +237,7 @@ address; either delete that file or correct its `PrintOkApiUrl`, or pass the
 address directly:
 
 ```
-WindowsPrintAgent.exe --PrintOkApiUrl=https://prinok-api.onrender.com --PairingCode=XXXX-XXXX
+WindowsPrintAgent.exe --PrintOkApiUrl=https://api.printok.store --PairingCode=XXXX-XXXX
 ```
 
 **The pairing code is rejected straight away**

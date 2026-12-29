@@ -15,8 +15,8 @@ Customer Phone
   └─ upload PDF, pay
         │  HTTPS
         ▼
-   Cloud API  (Node.js / Express / Prisma)
-        │ stores job + PDF in PostgreSQL + S3
+   Cloud API  (Cloudflare Worker / Express / Prisma)
+        │ stores job + PDF in Cloudflare D1 + R2
         │ webhook ← Razorpay confirms payment
         │
         ▼
@@ -71,12 +71,11 @@ Read this first when looking at the API. It explains *why* env loading must happ
 
 **Time: 5 min**
 
-The entrypoint. It:
+The entrypoint for local development. **Production is [`worker.ts`](services/api/src/worker.ts)**: the same Express app on Cloudflare, with D1, R2, and Durable Objects for push and rate limits ([`durableObjects.ts`](services/api/src/durableObjects.ts)). `server.ts`:
 1. Checks required env vars (fail fast, not at runtime).
-2. Runs database migrations.
-3. Picks `PrismaStorage` (Postgres) or `MemoryStorage` (local dev with no Docker).
-4. Creates the HTTP server, then the WebSocket server, then the Express app.
-5. Starts the stale-job recovery sweep every 60 seconds.
+2. Creates `MemoryStorage`: this server is for local development only.
+3. Creates the HTTP server, then the WebSocket server, then the Express app.
+4. Starts the stale-job recovery sweep every 60 seconds.
 
 ### 2.3 [`services/api/src/storage.ts`](services/api/src/storage.ts)
 
@@ -257,24 +256,17 @@ Comments that restate what the code already says with no additional context. The
 ## Part 8 — How to Run Everything Locally
 
 ```bash
-# 1. Install deps
-npm install
+# 1. Install deps and create .dev.vars
+bash scripts/setup.sh
 
-# 2. Start infrastructure (Postgres + MinIO S3)
-docker-compose -f infrastructure/docker-compose.yml up -d
+# 2. Run the API: the real Worker, with local D1 and R2
+npm run dev
 
-# 3. Copy env
-cp services/api/.env.example services/api/.env
-# Fill in: JWT_SECRET, DATABASE_URL (local postgres), S3 credentials
+# 3. Serve frontend (static)
+node apps/customer-web/server.js
 
-# 4. Run API
-cd services/api && npm run dev
-
-# 5. Serve frontend (static)
-cd apps/customer-web && node server.js
-
-# 6. Run all tests
-npm test   # from project root
+# 4. Run all tests
+npm test
 ```
 
 ---
@@ -302,18 +294,18 @@ When you want to add something, follow this checklist from [`AGENTS.md`](AGENTS.
 | Database schema | `services/api/prisma/schema.prisma` |
 | API routes | `services/api/src/app.ts` |
 | Storage operations (interface) | `services/api/src/storage.ts` (top ~100 lines) |
-| Storage implementation (Postgres) | `services/api/src/prismaStorage.ts` |
+| Storage implementation (D1) | `services/api/src/prismaStorage.ts` |
 | State machine transitions | `services/api/src/jobStateMachine.ts` |
 | Auth (merchant/admin JWT) | `services/api/src/adminAuth.ts` |
 | Auth (agent device token) | `services/api/src/agentAuth.ts` |
 | CORS allowed origins | `services/api/src/corsPolicy.ts` |
 | Pricing calculation | `services/api/src/pricing.ts` |
-| WebSocket push to agent | `services/api/src/ws.ts` |
+| WebSocket push to agent | `services/api/src/durableObjects.ts` (Worker), `ws.ts` (local) |
 | Frontend merchant session | `apps/customer-web/public/app.js` → search `MerchantSession` |
 | Frontend API calls | `apps/customer-web/public/app.js` → search `shopFetch` |
 | Dashboard QR tab | `apps/customer-web/public/dashboard.html` → `tabQr` |
 | Agent main loop | `agent/PrintOk.Agent.Core/PrintAgentWorker.cs` |
 | Windows printer spooler | `agent/PrintOk.Agent.Core/WindowsRasterPrinter.cs` |
 | All integration tests | `services/api/src/tests/api.test.ts` |
-| Environment variable list | `services/api/.env.example` |
-| Deployment config | `render.yaml` |
+| Environment variable list | `.env.example` |
+| Deployment config | `wrangler.jsonc` |

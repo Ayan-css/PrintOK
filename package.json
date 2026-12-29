@@ -9,10 +9,10 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "echo \"Run specific app/service dev server\"",
+    "dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev -c wrangler.jsonc -c services/realtime/wrangler.jsonc",
     "build": "npm run build --workspace=@printok/shared-types && npm run build --workspace=@printok/api",
-    "deploy": "wrangler deploy",
-    "test": "npm test --workspace=@printok/api",
+    "deploy": "npm run build && wrangler deploy -c services/realtime/wrangler.jsonc && wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "test": "npm run test:all --workspace=@printok/api",
     "lint": "echo \"Running linter...\"",
     "graphify": "graphify ."
   },
@@ -29,5 +29,8 @@
   },
   "overrides": {
     "iconv-lite": "^0.6.3"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
   }
 }

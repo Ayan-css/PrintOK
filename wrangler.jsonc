@@ -2,20 +2,38 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "printok",
   "main": "services/api/src/worker.ts",
-  // compatibility_date controls which CF runtime APIs are available.
-  // 2025-01-01 enables nodejs_compat_v2 feature set (fuller Node.js polyfills).
-  "compatibility_date": "2025-01-01",
-  "compatibility_flags": [
-    "nodejs_compat"
-  ],
-  "triggers": {
-    "crons": [
-      // Sweeps stale jobs and purges abandoned customer documents every minute
-      "* * * * *"
-    ]
-  },
+  "compatibility_date": "2026-10-01",
+  "routes": [{ "pattern": "api.printok.store", "custom_domain": true }],
+
+  // This file is the source of truth for bindings. Variables that are set in the
+  // dashboard and not listed here (OPERATOR_EMAIL, the Razorpay ids) are kept.
+  "keep_vars": true,
   "vars": {
     "NODE_ENV": "production",
-    "S3_REGION": "auto"
-  }
+    "API_BASE_URL": "https://api.printok.store",
+    "PUBLIC_WEB_URL": "https://printok.store"
+  },
+
+  // Secrets, set with `npx wrangler secret put <NAME>`:
+  //   JWT_SECRET, AGENT_PAIRING_SECRET, RAZORPAY_KEY_SECRET,
+  //   RAZORPAY_WEBHOOK_SECRET, EMAIL_API_KEY
+  // and the plain variables EMAIL_PROVIDER and EMAIL_FROM.
+
+  "d1_databases": [
+    { "binding": "DB", "database_name": "printok", "migrations_dir": "services/api/prisma/migrations" }
+  ],
+  "r2_buckets": [{ "binding": "DOCUMENTS", "bucket_name": "printok-documents" }],
+
+  // Implemented by services/realtime, which must be deployed first.
+  "durable_objects": {
+    "bindings": [
+      { "name": "PRINTER_HUB", "class_name": "PrinterHub", "script_name": "printok-realtime" },
+      { "name": "RATE_LIMIT", "class_name": "RateLimitWindow", "script_name": "printok-realtime" }
+    ]
+  },
+
+  // Every minute: requeue abandoned jobs, delete documents nobody will print.
+  "triggers": { "crons": ["* * * * *"] },
+
+  "observability": { "enabled": true }
 }

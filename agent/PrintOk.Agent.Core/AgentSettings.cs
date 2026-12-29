@@ -74,7 +74,7 @@ public sealed class AgentSettings
     /// standalone download work unattended. Development still overrides it
     /// through appsettings.json, PRINTOK_PrintOkApiUrl, or --PrintOkApiUrl=.
     /// </summary>
-    public const string DefaultApiBaseUrl = "https://prinok-api.onrender.com";
+    public const string DefaultApiBaseUrl = "https://api.printok.store";
 
     /// <summary>
     /// The only hosts this agent will talk to.
@@ -93,7 +93,7 @@ public sealed class AgentSettings
     /// </summary>
     private static readonly string[] BuiltInAllowedHosts =
     {
-        "prinok-api.onrender.com",
+        "api.printok.store",
         "localhost",
         "127.0.0.1",
         "::1",
@@ -174,7 +174,7 @@ public sealed class AgentSettings
 
         if (!Uri.TryCreate(candidate.Trim(), UriKind.Absolute, out Uri? uri))
         {
-            return "That is not a complete web address. It should look like https://prinok-api.onrender.com.";
+            return "That is not a complete web address. It should look like https://api.printok.store.";
         }
 
         if (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp)
@@ -200,6 +200,24 @@ public sealed class AgentSettings
         return null;
     }
 
+    /// <summary>
+    /// The API's address before it moved to Cloudflare. Settings files saved by
+    /// earlier versions still name it, and nothing of ours answers there now.
+    /// </summary>
+    private const string RetiredHost = "prinok-api.onrender.com";
+
+    /// <summary>
+    /// Turns the retired address into "use the built-in one", so a shop that
+    /// updates the agent keeps its pairing and does not have to edit a file.
+    /// The retired host is deliberately not in the allowlist: a name we no
+    /// longer hold is one somebody else could take.
+    /// </summary>
+    private static string? MigrateRetiredServer(string? configured) =>
+        Uri.TryCreate(configured?.Trim(), UriKind.Absolute, out Uri? uri)
+        && uri.Host.Equals(RetiredHost, StringComparison.OrdinalIgnoreCase)
+            ? null
+            : configured;
+
     public static AgentSettings FromConfiguration(IConfiguration config)
     {
         int heartbeatSeconds = ReadInt(config, 30, "HeartbeatIntervalSeconds", "PrintOk:HeartbeatIntervalSeconds");
@@ -208,8 +226,8 @@ public sealed class AgentSettings
         {
             // Checked on read as well as on write: editing the settings file by
             // hand is the same redirection without going through the window.
-            ApiBaseUrl = Normalize(SafeApiBaseUrl(
-                ReadString(config, "PrintOkApiUrl", "PrintOk:ApiBaseUrl", "ApiBaseUrl"))),
+            ApiBaseUrl = Normalize(SafeApiBaseUrl(MigrateRetiredServer(
+                ReadString(config, "PrintOkApiUrl", "PrintOk:ApiBaseUrl", "ApiBaseUrl")))),
             ApiKey = ReadString(config, "AgentApiKey", "PrintOk:ApiKey", "ApiKey") ?? PlaceholderApiKey,
             ShopId = ReadString(config, "ShopId", "PrintOk:ShopId"),
             PrinterId = ReadString(config, "PrinterId", "PrintOk:PrinterId"),

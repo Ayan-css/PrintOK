@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using PrintOk.WindowsPrintAgent.Models;
 using Xunit;
 
@@ -18,8 +19,19 @@ public class AgentSettingsTests
     [Fact]
     public void Accepts_the_production_server()
     {
-        Assert.Null(AgentSettings.DescribeApiBaseUrlProblem("https://prinok-api.onrender.com"));
-        Assert.Null(AgentSettings.DescribeApiBaseUrlProblem("https://prinok-api.onrender.com/"));
+        Assert.Null(AgentSettings.DescribeApiBaseUrlProblem("https://api.printok.store"));
+        Assert.Null(AgentSettings.DescribeApiBaseUrlProblem("https://api.printok.store/"));
+    }
+
+    [Fact]
+    public void Moves_settings_that_name_the_retired_server_to_the_current_one()
+    {
+        var config = new Microsoft.Extensions.Configuration.ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["PrintOkApiUrl"] = "https://prinok-api.onrender.com" })
+            .Build();
+        Assert.Equal("https://api.printok.store", AgentSettings.FromConfiguration(config).ApiBaseUrl.TrimEnd('/'));
+        // Not merely unlisted: refused, should anyone type it in again.
+        Assert.NotNull(AgentSettings.DescribeApiBaseUrlProblem("https://prinok-api.onrender.com"));
     }
 
     [Fact]
@@ -41,8 +53,8 @@ public class AgentSettingsTests
 
     [Theory]
     [InlineData("https://evil.example.com")]
-    [InlineData("https://prinok-api.onrender.com.evil.example.com")] // prefix trick
-    [InlineData("https://attacker.test/prinok-api.onrender.com")]    // path trick
+    [InlineData("https://api.printok.store.evil.example.com")] // prefix trick
+    [InlineData("https://attacker.test/api.printok.store")]    // path trick
     public void Refuses_a_server_that_is_not_ours(string candidate)
     {
         string? problem = AgentSettings.DescribeApiBaseUrlProblem(candidate);
@@ -55,15 +67,15 @@ public class AgentSettingsTests
     [Fact]
     public void Refuses_plain_http_to_anywhere_but_loopback()
     {
-        string? problem = AgentSettings.DescribeApiBaseUrlProblem("http://prinok-api.onrender.com");
+        string? problem = AgentSettings.DescribeApiBaseUrlProblem("http://api.printok.store");
         Assert.NotNull(problem);
         Assert.Contains("https", problem);
     }
 
     [Theory]
     [InlineData("not a url at all")]
-    [InlineData("prinok-api.onrender.com")] // no scheme
-    [InlineData("ftp://prinok-api.onrender.com")]
+    [InlineData("api.printok.store")] // no scheme
+    [InlineData("ftp://api.printok.store")]
     [InlineData("file:///etc/passwd")]
     public void Refuses_anything_that_is_not_an_http_address(string candidate)
     {
@@ -123,15 +135,15 @@ public class AgentSettingsTests
         // the bypass, so this one only ever adds.
         WithAllowedHosts("evil.example.com", () =>
         {
-            Assert.Null(AgentSettings.DescribeApiBaseUrlProblem("https://prinok-api.onrender.com"));
+            Assert.Null(AgentSettings.DescribeApiBaseUrlProblem("https://api.printok.store"));
             Assert.Null(AgentSettings.DescribeApiBaseUrlProblem("http://localhost:4000"));
         });
 
         // Nothing in the value can remove the built-in entries.
         WithAllowedHosts("", () =>
-            Assert.Null(AgentSettings.DescribeApiBaseUrlProblem("https://prinok-api.onrender.com")));
+            Assert.Null(AgentSettings.DescribeApiBaseUrlProblem("https://api.printok.store")));
         WithAllowedHosts("   ", () =>
-            Assert.Null(AgentSettings.DescribeApiBaseUrlProblem("https://prinok-api.onrender.com")));
+            Assert.Null(AgentSettings.DescribeApiBaseUrlProblem("https://api.printok.store")));
     }
 
     [Theory]
@@ -147,7 +159,7 @@ public class AgentSettingsTests
 
             // And the built-in hosts still work, so a bad entry degrades to the
             // previous behaviour rather than bricking the agent.
-            Assert.Null(AgentSettings.DescribeApiBaseUrlProblem("https://prinok-api.onrender.com"));
+            Assert.Null(AgentSettings.DescribeApiBaseUrlProblem("https://api.printok.store"));
         });
     }
 

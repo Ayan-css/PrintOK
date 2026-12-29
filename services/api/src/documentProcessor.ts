@@ -229,6 +229,25 @@ function getExtension(fileName: string): string {
   return fileName.substring(idx).toLowerCase();
 }
 
+let loadPdfWorker: (() => Promise<unknown>) | null = null;
+
+/**
+ * Supplies pdf.js's worker module where it cannot find it by itself.
+ *
+ * In Node pdf.js loads it from disk. In a Cloudflare Worker there is no disk, so
+ * the parser never started and every PDF fell through to counting markers. A
+ * PDF with compressed objects, which is most modern ones, has none to count: a
+ * seven-page document was billed as one.
+ */
+export function setPdfWorkerLoader(loader: () => Promise<unknown>): void {
+  loadPdfWorker = loader;
+}
+
+async function preparePdfParser(): Promise<void> {
+  const scope = globalThis as any;
+  if (loadPdfWorker && !scope.pdfjsWorker) scope.pdfjsWorker = await loadPdfWorker();
+}
+
 /**
  * How many pages a PDF actually has, or 0 if nothing could read it.
  *
@@ -252,6 +271,7 @@ function getExtension(fileName: string): string {
 async function countPdfPages(fileBuffer: Buffer): Promise<number> {
   let parser: any;
   try {
+    await preparePdfParser();
     const { PDFParse } = require('pdf-parse');
     parser = new PDFParse({ data: new Uint8Array(fileBuffer) });
     const info = await parser.getInfo();

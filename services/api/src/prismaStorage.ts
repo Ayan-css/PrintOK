@@ -1,7 +1,5 @@
 import crypto from 'crypto';
 import { PrismaClient, Prisma } from '@prisma/client';
-import { PrismaPg } from '@prisma/adapter-pg';
-import { Pool } from 'pg';
 import {
   Shop, Printer, PrintJob, PaymentState, PrintState, PrinterTelemetry,
   MerchantPricingConfig, MerchantStats, JobEvent, PriceSnapshot, PrintConfigSnapshot,
@@ -33,60 +31,20 @@ import { UNPAID_RESTING_STATES, PAID_RESTING_STATES } from './jobStateMachine';
 const HEARTBEAT_ONLINE_WINDOW_MS = 45_000;
 
 /**
- * Production storage provider backed by PostgreSQL via Prisma.
+ * Production storage provider backed by Cloudflare D1 via Prisma.
+ *
+ * D1 has no interactive transactions, and Prisma's adapter silently runs
+ * $transaction as separate statements. Anything that must be all-or-nothing is
+ * therefore one SQL statement, never $transaction.
  *
  * Everything here is durable by design: shop rate cards, agent telemetry and the
  * job lifecycle trail all live in the database rather than in process memory, so
  * they survive a restart and stay correct behind more than one API instance.
  */
-/**
- * Advisory lock key for the one-time admin bootstrap.
- *
- * An arbitrary but fixed constant. Only bootstrap takes it, so it contends with
- * nothing else.
- */
-const ADMIN_BOOTSTRAP_LOCK_KEY = 828_141_001;
-
 export class PrismaStorage implements IStorageProvider {
-  private prisma: PrismaClient;
   private s3Service = new S3StorageService();
 
-  constructor(prismaClient?: PrismaClient) {
-    if (prismaClient) {
-      this.prisma = prismaClient;
-    } else {
-      const connectionString = process.env.DATABASE_URL || process.env.DIRECT_URL;
-      if (connectionString) {
-        const isLocal = connectionString.includes('localhost') || connectionString.includes('127.0.0.1') || connectionString.includes('sslmode=disable');
-        const cleanConnectionString = connectionString
-          .replace(/([?&])sslmode=[^&]+(&|$)/, '$1')
-          .replace(/[?&]$/, '');
-        let servername: string | undefined;
-        try {
-          const parsed = new URL(cleanConnectionString.replace(/^postgres(ql)?:\/\//, 'http://'));
-          servername = parsed.hostname;
-        } catch {}
-
-        const pool = new Pool({
-          connectionString: cleanConnectionString,
-          ssl: isLocal ? undefined : {
-            rejectUnauthorized: false,
-            ...(servername ? { servername } : {}),
-          },
-          max: 1,
-          idleTimeoutMillis: 1000,
-          connectionTimeoutMillis: 10000,
-        });
-        pool.on('error', (err) => {
-          console.warn('[PrismaStorage pg.Pool error]:', err?.message || err);
-        });
-        const adapter = new PrismaPg(pool);
-        this.prisma = new PrismaClient({ adapter });
-      } else {
-        this.prisma = new PrismaClient();
-      }
-    }
-  }
+  constructor(private readonly prisma: PrismaClient) {}
 
   public calculateChecksum(content: string | Buffer): string {
     return crypto.createHash('sha256').update(content).digest('hex');
@@ -205,16 +163,17 @@ export class PrismaStorage implements IStorageProvider {
    * so the wrong customer collects someone else's printout.
    *
    * One statement now. `ON CONFLICT DO UPDATE ... RETURNING` increments and
-   * returns in a single round trip, which Postgres serialises per row, so
-   * concurrent callers queue behind each other and each gets its own number.
-   * Parameterised, not interpolated.
+   * returns in a single round trip, and D1 runs one statement at a time, so
+   * concurrent callers each get their own number. Parameterised, not
+   * interpolated.
    */
   private async allocateTokenNumber(printerId: string, day: string): Promise<string> {
-    const rows = await this.prisma.$queryRaw<Array<{ allocated: number }>>`
+    const now = new Date();
+    const rows = await this.prisma.$queryRaw<Array<{ allocated: number | bigint }>>`
       INSERT INTO "PrinterDailyToken" ("printerId", "day", "nextValue", "createdAt", "updatedAt")
-      VALUES (${printerId}, ${day}, 2, NOW(), NOW())
+      VALUES (${printerId}, ${day}, 2, ${now}, ${now})
       ON CONFLICT ("printerId", "day")
-        DO UPDATE SET "nextValue" = "PrinterDailyToken"."nextValue" + 1, "updatedAt" = NOW()
+        DO UPDATE SET "nextValue" = "nextValue" + 1, "updatedAt" = excluded."updatedAt"
       RETURNING "nextValue" - 1 AS "allocated"
     `;
 
@@ -1048,35 +1007,22 @@ export class PrismaStorage implements IStorageProvider {
   public async createFirstAdminUser(input: {
     email: string; passwordHash: string; name?: string;
   }): Promise<{ ok: true; user: AdminUserRecord } | { ok: false; reason: string }> {
-    return this.prisma.$transaction(async (tx) => {
-      // A transaction alone is not enough. Under READ COMMITTED — Postgres's
-      // default, and Prisma's — a COUNT takes no lock and cannot see another
-      // transaction's uncommitted insert, so two concurrent bootstraps would
-      // both count zero and both commit. The rows do not conflict either: the
-      // only unique constraint is on email, and two different emails satisfy
-      // it. So the mutual exclusion has to be explicit.
-      //
-      // A transaction-scoped advisory lock is released on commit or rollback
-      // with no cleanup path to get wrong, and it serialises this one operation
-      // without raising the isolation level of anything else.
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(${ADMIN_BOOTSTRAP_LOCK_KEY})`;
+    // Checked and inserted in one statement. A count followed by an insert lets
+    // two concurrent bootstraps both count zero and both become owner, and two
+    // different emails do not conflict on the only unique constraint there is.
+    const id = `adm_${crypto.randomBytes(8).toString('hex')}`;
+    const email = input.email.trim().toLowerCase();
+    const now = new Date();
+    const inserted = await this.prisma.$executeRaw`
+      INSERT INTO "AdminUser" ("id", "email", "passwordHash", "name", "role", "status", "createdAt", "updatedAt")
+      SELECT ${id}, ${email}, ${input.passwordHash}, ${input.name ?? null}, 'owner', 'active', ${now}, ${now}
+      WHERE NOT EXISTS (SELECT 1 FROM "AdminUser")
+    `;
+    if (inserted === 0) {
+      return { ok: false, reason: 'An administrator already exists. Sign in instead.' };
+    }
 
-      if ((await tx.adminUser.count()) > 0) {
-        return { ok: false as const, reason: 'An administrator already exists. Sign in instead.' };
-      }
-
-      const user = await tx.adminUser.create({
-        data: {
-          id: `adm_${crypto.randomBytes(8).toString('hex')}`,
-          email: input.email.trim().toLowerCase(),
-          passwordHash: input.passwordHash,
-          name: input.name,
-          role: 'owner',
-        },
-      });
-
-      return { ok: true as const, user: this.mapAdmin(user) };
-    });
+    return { ok: true, user: (await this.getAdminUser(id))! };
   }
 
   public async recordAdminLogin(id: string): Promise<void> {
@@ -2159,42 +2105,51 @@ export class PrismaStorage implements IStorageProvider {
     const current = await this.getShopRateCard(shopId);
     const rates = card.rates ? mergeRates(current.rates, card.rates) : current.rates;
 
-    await this.prisma.$transaction(async (tx) => {
-      for (const r of rates) {
-        const data = {
-          perPageCents: r.perPageCents,
-          bulkPerPageCents: r.bulkPerPageCents ?? null,
-          additionalCopyPerPageCents: r.additionalCopyPerPageCents ?? null,
-          enabled: r.enabled,
-        };
+    // The whole grid in one statement, so a shop is never left selling at a mix
+    // of old and new prices. It travels as one JSON parameter because D1 allows
+    // a hundred per query and a grid needs more.
+    const now = new Date().toISOString().replace('Z', '+00:00');
+    const grid = JSON.stringify(rates.map((r) => ({
+      id: `${shopId}_${r.paperSize}_${r.isColor ? 'c' : 'b'}${r.isDuplex ? 'd' : 's'}`,
+      paperSize: r.paperSize,
+      isColor: r.isColor ? 1 : 0,
+      isDuplex: r.isDuplex ? 1 : 0,
+      perPageCents: r.perPageCents,
+      bulkPerPageCents: r.bulkPerPageCents ?? null,
+      additionalCopyPerPageCents: r.additionalCopyPerPageCents ?? null,
+      enabled: r.enabled ? 1 : 0,
+    })));
 
-        await tx.shopRate.upsert({
-          where: {
-            shopId_paperSize_isColor_isDuplex: {
-              shopId, paperSize: r.paperSize, isColor: r.isColor, isDuplex: r.isDuplex,
-            },
-          },
-          create: {
-            id: `${shopId}_${r.paperSize}_${r.isColor ? 'c' : 'b'}${r.isDuplex ? 'd' : 's'}`,
-            shopId, paperSize: r.paperSize, isColor: r.isColor, isDuplex: r.isDuplex, ...data,
-          },
-          update: data,
-        });
-      }
+    await this.prisma.$executeRaw`
+      INSERT INTO "ShopRate" (
+        "id", "shopId", "paperSize", "isColor", "isDuplex", "perPageCents",
+        "bulkPerPageCents", "additionalCopyPerPageCents", "enabled", "createdAt", "updatedAt"
+      )
+      SELECT
+        value ->> 'id', ${shopId}, value ->> 'paperSize', value ->> 'isColor', value ->> 'isDuplex',
+        value ->> 'perPageCents', value ->> 'bulkPerPageCents', value ->> 'additionalCopyPerPageCents',
+        value ->> 'enabled', ${now}, ${now}
+      FROM json_each(${grid}) WHERE true
+      ON CONFLICT ("shopId", "paperSize", "isColor", "isDuplex") DO UPDATE SET
+        "perPageCents" = excluded."perPageCents",
+        "bulkPerPageCents" = excluded."bulkPerPageCents",
+        "additionalCopyPerPageCents" = excluded."additionalCopyPerPageCents",
+        "enabled" = excluded."enabled",
+        "updatedAt" = excluded."updatedAt"
+    `;
 
-      const switches: Record<string, unknown> = {};
-      if (card.bulkEnabled !== undefined) switches.bulkEnabled = card.bulkEnabled;
-      if (card.bulkThresholdCents !== undefined) switches.bulkThresholdCents = card.bulkThresholdCents;
-      if (card.additionalCopyEnabled !== undefined) switches.additionalCopyEnabled = card.additionalCopyEnabled;
+    const switches: Record<string, unknown> = {};
+    if (card.bulkEnabled !== undefined) switches.bulkEnabled = card.bulkEnabled;
+    if (card.bulkThresholdCents !== undefined) switches.bulkThresholdCents = card.bulkThresholdCents;
+    if (card.additionalCopyEnabled !== undefined) switches.additionalCopyEnabled = card.additionalCopyEnabled;
 
-      if (Object.keys(switches).length > 0) {
-        await tx.shopPricing.upsert({
-          where: { shopId },
-          create: { shopId, ...switches },
-          update: switches,
-        });
-      }
-    });
+    if (Object.keys(switches).length > 0) {
+      await this.prisma.shopPricing.upsert({
+        where: { shopId },
+        create: { shopId, ...switches },
+        update: switches,
+      });
+    }
 
     return this.getShopRateCard(shopId);
   }
@@ -2208,7 +2163,7 @@ export class PrismaStorage implements IStorageProvider {
       customerNameRequired: row.customerNameRequired,
       collectCustomerPhone: row.collectCustomerPhone,
       customerPhoneRequired: row.customerPhoneRequired,
-      enabledServices: row.enabledServices ?? [],
+      enabledServices: Array.isArray(row.enabledServices) ? (row.enabledServices as string[]) : [],
       autoPrintMode: (row.autoPrintMode as ShopPortalConfig['autoPrintMode']) ?? 'after-payment',
       separatorMode: (row.separatorMode as ShopPortalConfig['separatorMode']) ?? 'none',
       separatorMinQueue: row.separatorMinQueue ?? 3,

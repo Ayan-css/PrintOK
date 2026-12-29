@@ -1,55 +1,44 @@
 import test from 'node:test';
 import assert from 'node:assert';
+import fs from 'node:fs';
+import path from 'node:path';
+import { PrismaClient } from '@prisma/client';
+import { PrismaD1 } from '@prisma/adapter-d1';
 
 import { PrintState, PaymentState, FailureCategory } from '@printok/shared-types';
 import { ASSIGNED_STALE_MS, PRINTING_STALE_MS } from '../jobRecovery';
 
 /**
- * PrismaStorage integration tests.
+ * PrismaStorage integration tests, against a real local D1.
  *
- * The in-memory suite never touched this provider, which is how the Postgres
- * path came to ignore shop rate cards and silently drop tokenNumber, isDuplex
- * and paperSize. These tests exercise the real database so that regression
- * cannot recur unnoticed.
+ * The in-memory suite never touches this provider, which is how it once came to
+ * ignore shop rate cards and silently drop tokenNumber, isDuplex and paperSize.
  *
- * Requires a migrated Postgres. Run `npm run test:db`, which provisions one from
- * docker-compose. Skipped (not failed) when no database is reachable, so the
- * default `npm test` still works without Docker.
+ * The database is the one `wrangler dev` uses, created empty for this run and
+ * migrated with the same files production is.
  */
-
-const TEST_DATABASE_URL =
-  process.env.TEST_DATABASE_URL ||
-  'postgresql://printok_user:printok_pass@localhost:5432/printok_test';
-
-// PrismaClient reads DATABASE_URL at construction, so point it at the test
-// database before the storage module is imported.
-process.env.DATABASE_URL = TEST_DATABASE_URL;
-// Prisma Migrate follows directUrl. Pin it to the test database so nothing in
-// this suite can ever reach the real one via the DIRECT_URL inherited from .env.
-process.env.DIRECT_URL = TEST_DATABASE_URL;
-
-// Instantiating PrismaClient loads .env, which carries real object-storage
-// credentials. dotenv does not overwrite variables that are already defined, so
-// blanking them here keeps S3StorageService on its local-filesystem fallback and
-// stops tests from writing documents into the production bucket.
-for (const key of ['S3_ENDPOINT', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY', 'S3_BUCKET_NAME']) {
-  process.env[key] = '';
-}
 
 type Storage = InstanceType<typeof import('../prismaStorage').PrismaStorage>;
 
-test('PrismaStorage (PostgreSQL) integration', async (t) => {
-  let storage: Storage;
+const REPO_ROOT = path.resolve(__dirname, '../../../..');
 
-  try {
-    const { PrismaStorage } = await import('../prismaStorage');
-    storage = new PrismaStorage();
-    // Probe connectivity before declaring subtests.
-    await storage.getShop('__connectivity_probe__');
-  } catch (err: any) {
-    t.skip(`no test database reachable (${err?.message || err}); run \`npm run test:db\``);
-    return;
+test('PrismaStorage (D1) integration', async (t) => {
+  // No configPath bindings are needed beyond DB, and nothing here is remote.
+  const { getPlatformProxy } = await import('wrangler');
+  const platform = await getPlatformProxy<{ DB: any }>({
+    configPath: path.join(REPO_ROOT, 'wrangler.jsonc'), persist: false,
+  });
+  t.after(() => platform.dispose());
+
+  const migrations = path.resolve(__dirname, '../../prisma/migrations');
+  for (const file of fs.readdirSync(migrations).filter((f) => f.endsWith('.sql')).sort()) {
+    const sql = fs.readFileSync(path.join(migrations, file), 'utf8').replace(/^--.*$/gm, '');
+    const statements = sql.split(/;\s*$/m).map((x) => x.trim()).filter(Boolean);
+    await platform.env.DB.batch(statements.map((x) => platform.env.DB.prepare(x)));
   }
+
+  const prisma = new PrismaClient({ adapter: new PrismaD1(platform.env.DB) });
+  const storage: Storage = new (await import('../prismaStorage')).PrismaStorage(prisma);
 
   const suffix = Date.now().toString(36);
 
@@ -442,8 +431,8 @@ test('PrismaStorage (PostgreSQL) integration', async (t) => {
     }
   });
 
-  await t.test('shop contact details and Route fields read back from Postgres', async () => {
-    // mapShop never read these columns, so on Postgres every shop looked as if
+  await t.test('shop contact details and Route fields read back', async () => {
+    // mapShop never read these columns, so every shop looked as if
     // it had no phone or address — breaking the profile screen, Route
     // onboarding and the customer page's shop location.
     const contactShop = await storage.createShop(
@@ -469,7 +458,7 @@ test('PrismaStorage (PostgreSQL) integration', async (t) => {
 
   await t.test('a Route transfer is claimed once, recorded, and reversed once', async () => {
     // mapPrintJob never read transferId, so the refund guard that checks for
-    // one could not see it on Postgres.
+    // one could not see it.
     const job = await storage.createPrintJob(
       printer.id, 'route.pdf', Buffer.from('%PDF-1.4 route').toString('base64'), 1, 1, false, false, false, 'A4'
     );
@@ -493,6 +482,79 @@ test('PrismaStorage (PostgreSQL) integration', async (t) => {
     assert.strictEqual(reversals.filter(Boolean).length, 1, 'a transfer is reversed at most once');
   });
 
+  await t.test('a rate grid is saved whole, and a partial edit keeps the rest', async () => {
+    const gridShop = await storage.createShop(`Grid ${suffix}`, `grid-${suffix}@example.com`);
+    const before = await storage.getShopRateCard(gridShop.id);
+    const edited = { ...before.rates[0], perPageCents: 777, enabled: false };
+
+    const after = await storage.updateShopRateCard(gridShop.id, { rates: [edited], bulkEnabled: true });
+    assert.strictEqual(after.rates.length, before.rates.length);
+    assert.strictEqual(after.bulkEnabled, true);
+    const same = (r: any) =>
+      r.paperSize === edited.paperSize && r.isColor === edited.isColor && r.isDuplex === edited.isDuplex;
+    assert.strictEqual(after.rates.find(same)!.perPageCents, 777);
+    assert.strictEqual(after.rates.find(same)!.enabled, false);
+    assert.strictEqual(after.rates.find(same)!.bulkPerPageCents, before.rates.find(same)!.bulkPerPageCents);
+
+    // Again, so the update half of the upsert runs as well as the insert.
+    const again = await storage.updateShopRateCard(gridShop.id, { rates: [{ ...edited, perPageCents: 888 }] });
+    assert.strictEqual(again.rates.find(same)!.perPageCents, 888);
+  });
+
+  await t.test('portal services survive the move from a Postgres array to JSON', async () => {
+    await storage.updateShopPortalConfig(shop.id, { enabledServices: ['a4-bw', 'a4-colour'] });
+    assert.deepStrictEqual((await storage.getShopPortalConfig(shop.id)).enabledServices, ['a4-bw', 'a4-colour']);
+  });
+
+  await t.test('a payment settles one job only', async () => {
+    const pdf = Buffer.from('%PDF-1.4 pay once').toString('base64');
+    const [one, two] = await Promise.all([1, 2].map(() =>
+      storage.createPrintJob(printer.id, 'once.pdf', pdf, 1, 1, false, false, false, 'A4')));
+    const claims = await Promise.all([
+      storage.claimGatewayPayment(one.id, `pay_${suffix}`), storage.claimGatewayPayment(two.id, `pay_${suffix}`),
+    ]);
+    assert.strictEqual(claims.filter((c) => c.ok).length, 1);
+    assert.match(claims.find((c) => !c.ok)!.reason!, /already been used/);
+
+    const deliveries = await Promise.all([1, 2, 3].map(() =>
+      storage.markWebhookEventProcessed(`evt_${suffix}`, 'payment.captured')));
+    assert.strictEqual(deliveries.filter(Boolean).length, 1, 'a webhook delivery is acted on once');
+  });
+
+  await t.test('admin reports work past the hundred-parameter limit D1 sets', async () => {
+    for (let i = 0; i < 130; i++) {
+      const s = await storage.createShop(`Bulk ${i}`, `bulk-${i}-${suffix}@example.com`);
+      const p = await storage.createPrinter(s.id, 'P', 'https://printok.test');
+      await storage.createAgentDevice({
+        printerId: p.id, deviceId: `bulk-dev-${i}`, tokenHash: `bulk-${i}`, tokenExpiresAt: new Date(Date.now() + 1e6),
+      });
+    }
+    const summaries = await storage.listAdminShopSummaries(200);
+    assert.ok(summaries.length >= 130);
+    assert.ok(summaries.filter((x) => x.shop.name.startsWith('Bulk')).every((x) => x.pairedDeviceCount === 1));
+    const own = summaries.find((x) => x.shop.id === shop.id)!;
+    assert.ok(own.totalJobs > 0 && own.grossRevenueCents > 0);
+    assert.match(own.lastJobAt!, /^\d{4}-.*Z$/);
+
+    const fleet = await storage.listAgentFleet();
+    assert.ok(fleet.filter((d) => d.deviceId.startsWith('bulk')).every((d) => d.shopName?.startsWith('Bulk')));
+
+    assert.ok((await storage.getAdminOverview()).totalShops >= 130);
+    const today = new Date().toISOString().slice(0, 10);
+    assert.ok((await storage.getDailyShopEarnings(today)).summary.totalGrossCents > 0);
+  });
+
+  await t.test('deleting a shop takes its printers, jobs and events with it', async () => {
+    const doomed = await storage.createShop(`Doomed ${suffix}`, `doomed-${suffix}@example.com`);
+    const p = await storage.createPrinter(doomed.id, 'P', 'https://printok.test');
+    const job = await storage.createPrintJob(
+      p.id, 'x.pdf', Buffer.from('%PDF-1.4 x').toString('base64'), 1, 1, false, false, false, 'A4');
+    assert.strictEqual((await storage.hardDeleteShop(doomed.id)).ok, true);
+    assert.strictEqual(await storage.getPrinter(p.id), undefined);
+    assert.strictEqual(await storage.getPrintJob(job.id), undefined);
+    assert.deepStrictEqual(await storage.getJobEvents(job.id), []);
+  });
+
   await t.test('concurrent admin bootstrap produces exactly one owner', async () => {
     // This is the test that needs a real database. The old code counted admins
     // and then inserted, with no transaction and no lock: under READ COMMITTED
@@ -501,7 +563,7 @@ test('PrismaStorage (PostgreSQL) integration', async (t) => {
     // constraint that exists — so both requests committed an 'owner'.
     //
     // MemoryStorage cannot demonstrate it at all, because Node runs each
-    // handler body to completion. Only Postgres can.
+    // handler body to completion. Only a real database can.
     const before = await storage.countAdminUsers();
     assert.strictEqual(before, 0, 'this suite starts with no administrators');
 

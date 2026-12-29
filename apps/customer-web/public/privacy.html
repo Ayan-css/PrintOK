@@ -171,19 +171,9 @@
               <td>To take payment and, where enabled, settle the shop's share to the shop</td>
             </tr>
             <tr>
-              <td><strong>Supabase</strong> (database &amp; document storage)</td>
-              <td>Job records, account records, uploaded documents until deletion</td>
-              <td>To store the data the service runs on</td>
-            </tr>
-            <tr>
-              <td><strong>Render</strong> (application hosting)</td>
-              <td>Data in transit through the API, and server logs</td>
-              <td>To run the API</td>
-            </tr>
-            <tr>
-              <td><strong>Vercel</strong> (website hosting)</td>
-              <td>Standard web request data</td>
-              <td>To serve this website</td>
+              <td><strong>Cloudflare</strong> (hosting, database &amp; document storage)</td>
+              <td>Job records, account records, uploaded documents until deletion, web request data and server logs</td>
+              <td>To serve this website, run the API and store the data the service runs on</td>
             </tr>
             <tr>
               <td><strong>The print shop you chose</strong></td>
@@ -226,8 +216,8 @@
 
         <h2>5. Where your data goes</h2>
         <p>
-          Our servers are hosted in <strong>Singapore</strong> (application) and our database and
-          document storage in the <strong>Asia-Pacific region</strong>. Personal data may therefore
+          Our application runs on <strong>Cloudflare's global network</strong>, and our database and
+          document storage are in the <strong>Asia-Pacific region</strong>. Personal data may therefore
           be processed outside India. For transfers from the EU/UK, we rely on the European
           Commission's Standard Contractual Clauses with our processors. Under the DPDP Act we do
           not transfer personal data to any territory restricted by the Central Government.

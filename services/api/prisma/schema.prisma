@@ -9,25 +9,19 @@
 //   * every state change is appended to JobEvent rather than only mutating the
 //     job row, so support and reconciliation have a durable trail.
 
+// Cloudflare D1, which is SQLite. The Worker connects through the DB binding
+// and the D1 driver adapter, so this URL is never opened; Prisma only needs a
+// value to generate the client.
 datasource db {
-  provider = "postgresql"
-
-  // Pooled connection (Supabase transaction pooler, port 6543). Correct for the
-  // application: many short-lived queries, no session state.
-  url = env("DATABASE_URL")
-
-  // Direct/session connection (port 5432) used only by Prisma Migrate.
-  //
-  // Migrations take a session-level advisory lock, which a transaction pooler
-  // does not support - running them through port 6543 blocks forever rather
-  // than failing, which is exactly how a deploy times out with "no open ports".
-  // Falls back to DATABASE_URL when unset so local development still works.
-  directUrl = env("DIRECT_URL")
+  provider = "sqlite"
+  url      = "file:./unused.db"
 }
 
+// engineType "client" has no native query engine, which is what lets the same
+// client run inside a Worker.
 generator client {
-  provider        = "prisma-client-js"
-  previewFeatures = ["driverAdapters"]
+  provider   = "prisma-client-js"
+  engineType = "client"
 }
 
 model Shop {
@@ -197,7 +191,7 @@ model ShopPortalConfig {
   /// Capability keys this shop offers, in the order it wants them shown.
   /// Empty means "the defaults" rather than "nothing" — a shop that has never
   /// opened the setup screen must still be able to sell.
-  enabledServices String[] @default([])
+  enabledServices Json @default("[]")
 
   // --- Automation ---
   /// after-payment | all | off. Default preserves what PrintOk always did.

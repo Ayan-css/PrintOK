@@ -105,3 +105,7 @@ agent/dist/
 # Operational task list. Out of git because the repository is public and this
 # names what is not yet hardened.
 TODO.md
+
+# Cloudflare local state and secrets
+.wrangler/
+.dev.vars*

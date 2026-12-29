@@ -4,7 +4,36 @@ import { IStorageProvider } from './storage';
 import { AgentWsMessage, JobQueuedEvent, PrintJob } from '@printok/shared-types';
 import { hashDeviceToken } from './agentAuth';
 
-export class AgentWebSocketServer {
+/** Whatever can tell a printer's agent that a job is waiting. */
+export interface JobNotifier {
+  notifyJobQueued(job: PrintJob): unknown;
+}
+
+/**
+ * The push message for a queued job.
+ *
+ * Carries no document link. Agents treat a push as a prompt to poll and take
+ * the link from the claim, and a revoked device whose socket is still open must
+ * not be handed a customer's file.
+ */
+export function jobQueuedEvent(job: PrintJob): JobQueuedEvent {
+  return {
+    jobId: job.id,
+    printerId: job.printerId,
+    tokenNumber: job.tokenNumber,
+    fileName: job.fileName,
+    fileUrl: '',
+    fileChecksum: job.fileChecksum,
+    pageCount: job.pageCount,
+    copies: job.copies,
+    isColor: job.isColor,
+    isDuplex: job.isDuplex,
+    paperSize: job.paperSize,
+    orientation: job.orientation,
+  };
+}
+
+export class AgentWebSocketServer implements JobNotifier {
   private wss: WebSocketServer;
   private printerSockets = new Map<string, WebSocket>();
   private storage: IStorageProvider;
@@ -86,56 +115,12 @@ export class AgentWebSocketServer {
     });
   }
 
-  /**
-   * Broadcast real-time job push notification to connected agent socket
-   */
-  /**
-   * Broadcast a queued job to the shop's connected agent.
-   *
-   * Async because the document link is minted per push now rather than read off
-   * the job row. Callers deliberately do not await it — a push is a nicety on
-   * top of polling — so nothing is allowed to escape as a rejection.
-   */
-  public async notifyJobQueued(job: PrintJob): Promise<boolean> {
-    try {
-      return await this.pushJobQueued(job);
-    } catch (err) {
-      console.warn(`[WS] Could not push job ${job.id} to its agent:`, err);
-      return false;
-    }
-  }
-
-  private async pushJobQueued(job: PrintJob): Promise<boolean> {
+  /** Sends the job to the connected agent, if there is one. Never throws. */
+  public notifyJobQueued(job: PrintJob): boolean {
     const ws = this.printerSockets.get(job.printerId);
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      // Minted for this push and good for minutes, not stored on the job for an
-      // hour where anyone holding the job id could use it.
-      const fileUrl = (await this.storage.createJobDownloadUrl(job.id)) || '';
-
-      const eventPayload: JobQueuedEvent = {
-        jobId: job.id,
-        printerId: job.printerId,
-        tokenNumber: job.tokenNumber,
-        fileName: job.fileName,
-        fileUrl,
-        fileChecksum: job.fileChecksum,
-        pageCount: job.pageCount,
-        copies: job.copies,
-        isColor: job.isColor,
-        isDuplex: job.isDuplex,
-        paperSize: job.paperSize,
-        orientation: job.orientation,
-      };
-
-      const msg: AgentWsMessage = {
-        type: 'JOB_QUEUED',
-        payload: eventPayload,
-      };
-
-      ws.send(JSON.stringify(msg));
-      return true;
-    }
-    return false;
+    if (!ws || ws.readyState !== WebSocket.OPEN) return false;
+    const message: AgentWsMessage = { type: 'JOB_QUEUED', payload: jobQueuedEvent(job) };
+    ws.send(JSON.stringify(message));
+    return true;
   }
-
 }

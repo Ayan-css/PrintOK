@@ -2,7 +2,10 @@
  * QR Code Generator for PrintOk
  * Produces real scannable QR codes encoding the customer upload URL.
  */
-import QRCode from 'qrcode';
+// The server build by name. A Worker bundle resolves plain 'qrcode' to its browser
+// build, which draws on a <canvas> and so failed every shop registration.
+// @ts-ignore -- @types/qrcode only describes the package root
+import QRCode from 'qrcode/lib/server';
 
 /**
  * Generate a real scannable QR code as a PNG Data URI.

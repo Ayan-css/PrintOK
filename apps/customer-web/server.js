@@ -64,7 +64,7 @@ const REPORT_ONLY_CSP = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob:",
-  "connect-src 'self' http://localhost:4000 https://prinok-api.onrender.com https://api.razorpay.com https://lumberjack.razorpay.com",
+  "connect-src 'self' http://localhost:4000 https://api.printok.store https://api.razorpay.com https://lumberjack.razorpay.com",
   "frame-src https://api.razorpay.com https://checkout.razorpay.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
@@ -98,7 +98,7 @@ for (const [route, file] of Object.entries(PAGES)) {
 app.get('/p/:printerId', (_req, res) => res.sendFile(path.join(PUBLIC_DIR, 'print.html')));
 
 /**
- * The API lives on its own origin (Render). Anything under /api here is a
+ * The API lives on its own origin (a Cloudflare Worker). Anything under /api here is a
  * misconfigured client, and it must be told so in the format it is expecting
  * rather than handed a web page — returning HTML to a fetch() is how a wrong
  * base URL turns into an unreadable "Unexpected token <" in the console.

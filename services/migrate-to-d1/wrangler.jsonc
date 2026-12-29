@@ -1,0 +1,20 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "printok-migrate",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "limits": { "cpu_ms": 300000 },
+  // Needs the secret MIGRATION_TOKEN. Without it every request is refused.
+  // Fill both ids in at cutover: `wrangler hyperdrive list`, `wrangler d1 list`.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "REPLACE_WITH_HYPERDRIVE_ID",
+      "localConnectionString": "postgresql://postgres:postgres@127.0.0.1:5439/printok"
+    }
+  ],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "printok", "database_id": "REPLACE_WITH_D1_ID", "migrations_dir": "../api/prisma/migrations" }
+  ]
+}

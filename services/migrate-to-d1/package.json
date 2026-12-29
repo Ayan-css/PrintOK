@@ -1,0 +1,12 @@
+{
+  "name": "@printok/migrate-to-d1",
+  "version": "0.1.0",
+  "private": true,
+  "description": "One-off copy of the Supabase Postgres database into Cloudflare D1. Delete once the cutover is done.",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}

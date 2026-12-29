@@ -22,7 +22,7 @@ it automatically through a background agent. No new hardware, no counter queue.
 | Customer | `/print?printer=<id>` | What a QR scan opens |
 | Merchant | `/dashboard` | Live queue, rate card, agent pairing, payouts |
 | Admin | `/admin` | Platform operator console |
-| API | `prinok-api.onrender.com` | Backend |
+| API | `api.printok.store` | Backend |
 
 The site answers on `printok.vercel.app` and, because printed QR posters encode
 it, also on the older `print-ok-customer-web.vercel.app`. Both are live; new QR
@@ -41,7 +41,8 @@ before rendering, so printed posters keep working.
 | `services/api` | Express + Prisma API: jobs, payments, agent protocol, admin |
 | `agent/windows-print-agent` | C# .NET 8 agent that runs on the shop PC |
 | `packages/shared-types` | Shared TypeScript contracts and state enums |
-| `infrastructure` | Local Docker Compose (Postgres, MinIO) |
+| `services/realtime` | Deploy config for the API's Durable Objects |
+| `services/migrate-to-d1` | One-off Supabase to D1 copy; delete after the cutover |
 | `docs` | Deployment guide and PRD status |
 
 ---
@@ -50,11 +51,9 @@ before rendering, so printed posters keep working.
 
 ```
 Customer phone  ──upload & pay──▶  PrintOk API  ──job pushed──▶  Shop PC agent
-                                   (Render)                      (Windows)
+                              (Cloudflare Worker)                (Windows)
                                        │                              │
-                                  Postgres +                   existing printer
-                                object storage
-                                   (Supabase)
+                                    D1 + R2                    existing printer
 ```
 
 Only the agent runs inside the shop, and it makes outbound connections only —
@@ -66,7 +65,7 @@ nothing is exposed on the shop's network.
 
 ### System topology
 
-Three deployment targets, one database, and a shop PC that only ever dials out.
+Everything runs on Cloudflare, except a shop PC that only ever dials out.
 
 ```mermaid
 flowchart TD
@@ -74,21 +73,21 @@ flowchart TD
     OWNER["Shop owner"]
     RZP["Razorpay"]
 
-    subgraph VERCEL["Vercel — static multi-page site"]
+    subgraph PAGES["Cloudflare Pages — static multi-page site"]
         PRINT["/p/:printerId — upload and pay"]
         DASH["/dashboard — merchant console"]
         NF["404.html — real 404, no SPA fallback"]
     end
 
-    subgraph RENDER["Render — Express and TypeScript API"]
+    subgraph WORKER["Cloudflare Worker — Express and TypeScript API"]
         API["REST API"]
-        WS["WebSocket /ws/agent"]
+        WS["PrinterHub Durable Object — /ws/agent"]
         HOOK["POST /api/payments/webhook"]
     end
 
-    subgraph SUPABASE["Supabase"]
-        PG[("PostgreSQL via Prisma")]
-        S3[("Object storage — documents")]
+    subgraph DATA["Cloudflare storage"]
+        PG[("D1 via Prisma")]
+        S3[("R2 — documents")]
     end
 
     subgraph SHOP["Shop PC — .NET 8 agent, outbound only"]
@@ -111,9 +110,9 @@ flowchart TD
     API --> S3
     HOOK --> PG
 
-    AGENT -->|"poll every 3s"| API
+    AGENT -->|"poll: 60s, or 3s if push is down"| API
     WS -.->|"JOB_QUEUED push"| AGENT
-    AGENT -->|"download document"| S3
+    AGENT -->|"download by 5-minute link"| API
     AGENT -->|"status and heartbeat"| API
 
     AGENT --> SPOOL
@@ -235,7 +234,7 @@ flowchart TD
     A["Incoming request"] --> B{"Path"}
     B -->|"/ or /dashboard or /print or /privacy"| C["Its own .html file — 200"]
     B -->|"/styles.css, /app.js, images"| D["Static asset — 200"]
-    B -->|"/api/*"| E["Separate origin: the Render API"]
+    B -->|"/api/*"| E["Separate origin: the API Worker"]
     B -->|"anything else"| F["404.html — status 404"]
 
     E --> G{"Known API route?"}
@@ -292,40 +291,40 @@ These are load-bearing. Breaking one has caused a production bug before.
 
 ### Prerequisites
 
-Node 20+, Docker (for Postgres), and .NET 8 SDK if working on the agent.
+Node 22+, and .NET 8 SDK if working on the agent. No Docker: D1, R2 and Durable
+Objects all run locally inside `wrangler dev`.
 
 ### Setup
 
 ```bash
-cp .env.example .env          # then fill in real values
 npm install
-docker compose up -d postgres # local database
-npm run build
+echo 'JWT_SECRET=any-local-string-of-16-or-more' > .dev.vars
+echo 'API_BASE_URL=http://localhost:8787' >> .dev.vars
 ```
-
-> **Important:** point `DATABASE_URL` at **localhost** for development. Migrations run on
-> application boot, and the API refuses to migrate a non-local database unless
-> `NODE_ENV=production` — a guard that exists because a local run once came close
-> to migrating production.
 
 ### Running
 
 ```bash
-npm start --workspace=@printok/api        # API on :4000
+npm run dev                               # the real Worker on :8787, with local D1 and R2
 node apps/customer-web/server.js          # frontend on :3000
 ```
+
+`npm start --workspace=@printok/api` still runs the plain Node server on :4000,
+with in-memory storage, for quick work that needs no database.
 
 ### Tests
 
 ```bash
-npm test                                  # API suite, in-memory storage
-cd services/api && npm run test:db        # Postgres suite, provisions its own database
+npm test                                  # everything
+cd services/api
+npm run test                              # API behaviour, in-memory storage
+npm run test:db                           # the Prisma storage layer against a real local D1
+npm run test:worker                       # the bundled Worker, end to end
 ```
 
-43 tests covering pricing, the state machine, idempotency, agent pairing and
-revocation, payment signature verification, job recovery, and shop deletion
-guards. The Postgres suite exists because the Prisma path was once entirely
-untested and silently ignored every shop's rate card.
+The last two exist because each layer was once untested and broken: the database
+path ignored every shop's rate card, and the Worker could not register a shop,
+read its payment keys or count a compressed PDF.
 
 ### Windows agent
 
@@ -346,14 +345,15 @@ Shop-side setup: [`agent/windows-print-agent/INSTALL.md`](agent/windows-print-ag
 
 | Component | Host | Trigger |
 |---|---|---|
-| API | Render | Auto-deploy on push to `main` |
-| Frontend | Vercel | Auto-deploy on push to `main` |
-| Database & storage | Supabase | — |
+| API | Cloudflare Worker `printok` | `npm run deploy` |
+| Push and rate limits | Cloudflare Worker `printok-realtime` (Durable Objects) | `npm run deploy` |
+| Frontend | Cloudflare Pages `printok` | Auto-deploy on push to `main` |
+| Database | Cloudflare D1 `printok` | Migrated by `npm run deploy` |
+| Documents | Cloudflare R2 `printok-documents` | — |
 | Agent binary | GitHub Releases | GitHub Actions on `agent/**` changes |
 
-Migrations apply automatically on API boot, baselining the pre-Migrate database
-on first run. `/health` reports the running commit, so a deploy is verifiable
-from outside.
+`wrangler.jsonc` is the source of truth for bindings: a binding added only in the
+dashboard is removed by the next deploy.
 
 Details: [`docs/deployment-guide.md`](docs/deployment-guide.md).
 
@@ -361,17 +361,17 @@ Details: [`docs/deployment-guide.md`](docs/deployment-guide.md).
 
 ## Required configuration
 
-The API refuses to start, or refuses specific operations, when these are missing
-— deliberately, rather than failing quietly.
+The Worker refuses to serve, or refuses specific operations, when these are
+missing — deliberately, rather than failing quietly.
 
-| Variable | Needed for |
-|---|---|
-| `DATABASE_URL` | Pooled Postgres connection |
-| `DIRECT_URL` | Direct connection for migrations — a transaction pooler cannot take the advisory lock and will hang |
-| `PUBLIC_WEB_URL` | QR code targets. Without it, registration is refused in production rather than minting unscannable posters |
-| `JWT_SECRET` | Admin sessions. Signing is refused if absent or under 16 characters |
-| `RAZORPAY_KEY_ID` / `_KEY_SECRET` / `_WEBHOOK_SECRET` | Payments. Order creation fails loudly rather than simulating |
-| `S3_*` | Document storage; falls back to local filesystem in development |
+| Name | Kind | Needed for |
+|---|---|---|
+| `DB`, `DOCUMENTS`, `PRINTER_HUB`, `RATE_LIMIT` | bindings | Everything. Declared in `wrangler.jsonc` |
+| `JWT_SECRET` | secret | Sessions and document links. At least 16 characters |
+| `API_BASE_URL` | variable | Document links, and the address paired agents are given |
+| `PUBLIC_WEB_URL` | variable | QR code targets |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | secrets | Payments |
+| `EMAIL_PROVIDER`, `EMAIL_FROM` / `EMAIL_API_KEY` | variables / secret | Password resets and enquiries |
 
 ---
 

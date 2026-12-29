@@ -1,10 +1,10 @@
 import crypto from 'crypto';
 import express, { Request, Response } from 'express';
 import cors from 'cors';
-import rateLimit from 'express-rate-limit';
+import rateLimit, { Store } from 'express-rate-limit';
 import { IStorageProvider, MemoryStorage } from './storage';
 import { generateQrCodeDataUrl } from './qr';
-import { AgentWebSocketServer } from './ws';
+import { JobNotifier } from './ws';
 import { processDocument } from './documentProcessor';
 import { RazorpayService, MIN_ORDER_AMOUNT_PAISE } from './razorpayService';
 import { EmailService } from './email';
@@ -663,8 +663,13 @@ async function authenticateAgent(
 
 export function createApp(
   storage: IStorageProvider = new MemoryStorage(),
-  wsServer?: AgentWebSocketServer
+  wsServer?: JobNotifier,
+  options: {
+    /** Shared counters for the limits that protect credentials. Defaults to process memory. */
+    rateLimitStore?: (name: string) => Store;
+  } = {}
 ) {
+  const durableStorage = !(storage instanceof MemoryStorage);
   const app = express();
   const razorpayService = new RazorpayService();
   const emailService = new EmailService();
@@ -677,11 +682,16 @@ export function createApp(
     limit: '50mb',
     // Webhook signatures are computed over the exact bytes received; a
     // re-serialised object produces different bytes and never verifies.
-    verify: (req, _res, buf) => { (req as any).rawBody = buf.toString('utf8'); },
+    //
+    // Kept only for those: a second copy of a 33MB upload is a quarter of a
+    // Worker's memory, for a string nothing reads.
+    verify: (req, _res, buf) => {
+      if (req.headers['x-razorpay-signature']) (req as any).rawBody = buf.toString('utf8');
+    },
   }));
 
-  // Render terminates TLS at its own proxy and forwards the caller's address in
-  // X-Forwarded-For. Without this Express reports the proxy's address as req.ip,
+  // The caller's address arrives in X-Forwarded-For, which worker.ts sets from
+  // the address Cloudflare saw. Without this Express reports the proxy's address as req.ip,
   // so every visitor shares one rate-limit bucket: 60 print jobs a minute for
   // the whole platform, and five contact enquiries an hour for the entire
   // internet. express-rate-limit detects the mismatch and logs
@@ -723,6 +733,7 @@ export function createApp(
    * cannot lock a shop out of its own dashboard.
    */
   const authLimiter = rateLimit({
+    store: options.rateLimitStore?.('auth'),
     windowMs: 60 * 1000,
     max: Number.parseInt(process.env.AUTH_RATE_LIMIT_PER_MINUTE || '', 10) || 5,
     message: {
@@ -756,6 +767,7 @@ export function createApp(
   // The contact form is unauthenticated and world-reachable, so it gets a much
   // tighter budget than the rest of the public API.
   const contactLimiter = rateLimit({
+    store: options.rateLimitStore?.('contact'),
     windowMs: 60 * 60 * 1000,
     max: 5,
     message: { error: 'Too many enquiries from this network. Please try again later.' },
@@ -768,16 +780,14 @@ export function createApp(
   // Reports the running build so a deploy can actually be verified from outside;
   // a static 200 cannot distinguish a new release from the previous one.
   app.get('/health', async (req: Request, res: Response) => {
-    const durable = Boolean(process.env.DATABASE_URL);
+    const durable = durableStorage;
     let dbStatus = 'untested';
     let dbError: string | null = null;
     let dbTarget = 'none';
 
     if (durable) {
       try {
-        const rawUrl = process.env.DATABASE_URL || '';
-        const atParts = rawUrl.split('@');
-        dbTarget = atParts.length > 1 ? atParts[1].split('?')[0] : 'configured';
+        dbTarget = 'd1';
         await storage.countAdminUsers();
         dbStatus = 'connected';
       } catch (e: any) {
@@ -788,12 +798,12 @@ export function createApp(
 
     res.json({
       status: durable && dbStatus === 'connected' ? 'ok' : 'degraded',
-      storage: durable ? 'postgres' : 'memory',
+      storage: durable ? 'd1' : 'memory',
       db: { status: dbStatus, target: dbTarget, error: dbError },
       email: { canSend: emailService.canSend, provider: emailService.providerName },
       service: 'PrintOk API',
       version: process.env.npm_package_version || 'unknown',
-      commit: (process.env.RENDER_GIT_COMMIT || process.env.GIT_COMMIT || 'unknown').slice(0, 7),
+      commit: (process.env.GIT_COMMIT || 'unknown').slice(0, 7),
       startedAt: BOOT_TIME,
       timestamp: new Date().toISOString(),
     });
@@ -2153,7 +2163,7 @@ export function createApp(
         detail: { issuedTo: claims.issuedTo },
       });
 
-      const apiBaseUrl = process.env.API_BASE_URL || 'https://prinok-api.onrender.com';
+      const apiBaseUrl = process.env.API_BASE_URL || 'https://api.printok.store';
 
       // The agent resolves flat keys first and falls back to the nested PrintOk
       // section, so emit both: agents released before v1.1.0 only read the nested
@@ -3085,7 +3095,7 @@ export function createApp(
       return res.json({
         checkedAt: new Date().toISOString(),
         // Every figure below is a count of something a person would have to do.
-        storage: process.env.DATABASE_URL ? 'postgres' : 'memory',
+        storage: durableStorage ? 'd1' : 'memory',
         email: {
           canSend: emailService.canSend,
           provider: emailService.providerName,
@@ -3537,7 +3547,7 @@ export function createApp(
         tokenExpiresAt: issued.expiresAt.toISOString(),
         printerId: printer.id,
         shopId: printer.shopId,
-        apiBaseUrl: process.env.API_BASE_URL || 'https://prinok-api.onrender.com',
+        apiBaseUrl: process.env.API_BASE_URL || 'https://api.printok.store',
       });
     } catch (err: any) {
       return res.status(500).json({ error: err.message });

@@ -1,167 +1,42 @@
 # PrintOk — Production Deployment Guide
 
-This guide provides step-by-step instructions for deploying the PrintOk hardware-free stationery printing platform to production cloud infrastructure. It details **two supported deployment methods**:
+Everything server-side runs on Cloudflare: Pages for the site, a Worker for the
+API, D1 for data, R2 for documents, Durable Objects for push and rate limits.
 
-1. **Method 1: Standard Enterprise Cloud Infrastructure** (AWS S3 + Managed PostgreSQL + Render/DigitalOcean)
-2. **Method 2: Supabase Accelerated Pilot Deployment** (Supabase Postgres + Supabase S3 Compatibility Endpoint — **Zero Code Changes**)
+Moving an existing Supabase deployment? See
+[`cloudflare-migration.md`](cloudflare-migration.md) first.
 
----
+## 1. Plan
 
-## Deployment Architecture Overview
+Use **Workers Paid**. The free plan allows 10 ms of CPU per request, and one
+password check takes about 30 ms.
 
-```
-                               ┌───────────────────────────┐
-                               │  Customer Mobile Web App  │
-                               │  (Vercel / Netlify Pages) │
-                               └─────────────┬─────────────┘
-                                             │ (HTTPS / REST)
-                                             ▼
-┌──────────────────────────┐   ┌───────────────────────────┐   ┌───────────────────────────┐
-│  Temporary Object Store  │◄──┤      Cloud Backend API    ├──►│   Managed PostgreSQL DB   │
-│ (AWS S3 / Supabase S3)   │   │   (Render / DigitalOcean) │   │ (Supabase / Neon / RDS)   │
-└──────────────────────────┘   └─────────────┬─────────────┘   └───────────────────────────┘
-                                             │
-                                     (HTTPS / WebSocket)
-                                             │
-                                             ▼
-                               ┌───────────────────────────┐
-                               │   Windows Print Agent     │
-                               │   (.NET 8 Service on PC)  │
-                               └─────────────┬─────────────┘
-                                             │ (Win32 Spooler)
-                                             ▼
-                               ┌───────────────────────────┐
-                               │   Physical Shop Printer   │
-                               └───────────────────────────┘
+## 2. API
+
+```bash
+npx wrangler login
+npx wrangler d1 create printok --location apac                 # put the id it prints in wrangler.jsonc as database_id
+npx wrangler r2 bucket create printok-documents
+npx wrangler secret put JWT_SECRET             # and the others listed in wrangler.jsonc
+npm run deploy                                 # builds, migrates D1, deploys
+curl https://api.printok.store/health          # "status":"ok", "storage":"d1"
 ```
 
----
+`scripts/push-cf-secrets.sh` sets every secret from a local `.env.production`.
 
-## Method 1: Standard Enterprise Cloud Infrastructure (AWS S3 + PostgreSQL)
+## 3. Schema changes
 
-Best suited for full-scale production deployments requiring granular AWS S3 lifecycle rules and dedicated cloud database management.
+Edit `services/api/prisma/schema.prisma` and add the matching SQL as the next
+numbered file in `services/api/prisma/migrations`. `npm run deploy` applies it.
+Migrate first, deploy second, so a new column must be nullable or have a default.
 
-### 1. Database Provisioning
-1. Provision a managed PostgreSQL instance (e.g. [Neon](https://neon.tech), [AWS RDS](https://aws.amazon.com/rds/), or [DigitalOcean Managed DB](https://www.digitalocean.com/products/managed-databases)).
-2. Connection string format (`DATABASE_URL`):
-   ```env
-   DATABASE_URL="postgresql://user:password@production-host:5432/printok_prod?schema=public&sslmode=require"
-   ```
-3. Run Prisma migrations:
-   ```bash
-   cd services/api
-   npx prisma migrate deploy
-   ```
+D1 has no interactive transactions, and Prisma ignores `$transaction` on it.
+Anything that must be all-or-nothing has to be a single SQL statement.
 
-### 2. Temporary Storage Provisioning (AWS S3)
-1. Create a dedicated S3 bucket (e.g., `printok-customer-documents-prod`).
-2. **Privacy Rule (Auto-Cleanup)**: Add a Bucket Lifecycle Rule to automatically delete objects after **1 hour** (`ExpirationDays = 1` or lifecycle rule tag).
-3. Create IAM credentials with `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject` policies.
-4. Environment Variables for API:
-   ```env
-   S3_ENDPOINT="https://s3.us-east-1.amazonaws.com"
-   S3_REGION="us-east-1"
-   S3_BUCKET_NAME="printok-customer-documents-prod"
-   S3_ACCESS_KEY_ID="AKIA..."
-   S3_SECRET_ACCESS_KEY="..."
-   ```
+## 4. Frontend
 
----
-
-## Method 2: Supabase Accelerated Pilot Deployment (Zero Code Changes)
-
-Ideal for fast pilot testing with real stationery shops. Supabase provides both a managed PostgreSQL database and an S3-Compatible Storage API, requiring **zero changes** to the PrintOk codebase.
-
-> [!TIP]
-> **Why Supabase for Pilots?**
-> Supabase provides a unified dashboard for PostgreSQL database hosting and S3-compatible document storage under a generous free tier. PrintOk's AWS S3 SDK integration connects seamlessly using Supabase's S3 Storage endpoint.
-
-### 1. Create Supabase Project
-1. Log into [Supabase Dashboard](https://supabase.com) and create a new project (e.g., `printok-pilot`).
-2. Copy your PostgreSQL Connection String under **Project Settings ➔ Database ➔ Connection String (URI)**.
-   ```env
-   DATABASE_URL="postgresql://postgres:[YOUR-PASSWORD]@db.[PROJECT-REF].supabase.co:5432/postgres?sslmode=require"
-   ```
-3. Initialize Database Schema:
-   ```bash
-   cd services/api
-   npx prisma migrate deploy
-   ```
-
-### 2. Configure Supabase S3 Storage Bucket
-1. In the Supabase Dashboard, go to **Storage ➔ New Bucket**.
-2. Name the bucket `printok-documents` and set privacy to **Private**.
-3. Generate S3 Access Keys:
-   - Go to **Project Settings ➔ Storage**.
-   - Under **S3 Access Keys**, click **Create Access Key**.
-   - Save the **Access Key ID** and **Secret Access Key**.
-4. Configure S3 Environment Variables:
-   ```env
-   S3_ENDPOINT="https://[PROJECT-REF].supabase.co/storage/v1/s3"
-   S3_REGION="global"
-   S3_BUCKET_NAME="printok-documents"
-   S3_ACCESS_KEY_ID="[SUPABASE-S3-ACCESS-KEY-ID]"
-   S3_SECRET_ACCESS_KEY="[SUPABASE-S3-SECRET-ACCESS-KEY]"
-   ```
-
-### 3. Ephemeral File Clean-Up Strategy
-* **Automated Agent Clean-Up**: PrintOk API & Windows Print Agent automatically delete the document payload immediately upon print job completion (`storage.deleteDocument()`).
-* **Supabase Cron Clean-Up (Fallback)**: For abandoned unprinted jobs, enable `pg_cron` in Supabase SQL Editor:
-   ```sql
-   -- Auto-delete unprinted jobs older than 1 hour from DB queue
-   SELECT cron.schedule(
-     'cleanup-expired-jobs',
-     '0 * * * *',
-     $$ UPDATE "PrintJob" SET status = 'CANCELLED' WHERE status = 'AWAITING_PAYMENT' AND "createdAt" < NOW() - INTERVAL '1 hour' $$
-   );
-   ```
-
----
-
-## 3. Backend API Cloud Deployment (Render / Railway / DigitalOcean)
-
-Deploy `services/api` to any Node.js container service:
-
-1. **Build Command**: `npm run build --workspace=@printok/api`
-2. **Start Command**: `npm run start --workspace=@printok/api`
-3. **Complete Environment Variable Template**:
-   ```env
-   PORT=4000
-   NODE_ENV=production
-   API_BASE_URL=https://api.yourdomain.com
-   DATABASE_URL=postgresql://...
-   
-   # S3 Configuration (Method 1 or Method 2)
-   S3_ENDPOINT=https://[s3-endpoint]
-   S3_REGION=us-east-1
-   S3_BUCKET_NAME=printok-documents
-   S3_ACCESS_KEY_ID=...
-   S3_SECRET_ACCESS_KEY=...
-
-   # Application Secrets
-   JWT_SECRET=your_production_secure_jwt_secret
-   AGENT_PAIRING_SECRET=your_production_agent_secret
-
-   # Razorpay Live Credentials
-   RAZORPAY_KEY_ID=rzp_live_...
-   RAZORPAY_KEY_SECRET=...
-   RAZORPAY_WEBHOOK_SECRET=your_production_webhook_secret
-   ```
-
----
-
-## 4. Customer Web & Merchant Dashboard Deployment (Vercel)
-
-Deploy `apps/customer-web` to Vercel or Cloudflare Pages:
-
-1. Connect the GitHub repository `Ayan-css/PrintOK`.
-2. **Root Directory**: `apps/customer-web`
-3. **Build Command**: None (Static Web App with Vanilla JS/HTML/CSS)
-4. **Output Directory**: `./`
-5. **Environment Variables**:
-   ```env
-   NEXT_PUBLIC_API_URL=https://api.yourdomain.com
-   ```
+The Pages project `printok` deploys `apps/customer-web/public` on every push to
+`main`. It has no build step.
 
 ---
 
@@ -171,7 +46,7 @@ Deploy `apps/customer-web` to Vercel or Cloudflare Pages:
 2. Go to **Account & Settings ➔ Webhooks ➔ Add New Webhook**.
 3. Set Webhook URL:
    ```text
-   https://api.yourdomain.com/api/payments/webhook
+   https://api.printok.store/api/payments/webhook
    ```
 4. Paste your `RAZORPAY_WEBHOOK_SECRET`.
 5. Select Active Events: `order.paid`, `payment.captured`, `payment.failed`.
@@ -211,7 +86,7 @@ To deploy the background print service to shop Windows computers:
 5. **Agent Configuration (`appsettings.json` next to the executable)**:
    ```json
    {
-     "PrintOkApiUrl": "https://api.yourdomain.com",
+     "PrintOkApiUrl": "https://api.printok.store",
      "AgentApiKey": "paired_agent_key_here",
      "ShopId": "shop_123",
      "PrinterId": "printer_456",

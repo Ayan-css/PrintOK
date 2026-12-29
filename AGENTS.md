@@ -31,7 +31,7 @@ Before writing any code, every AI agent must execute this 10-step protocol:
    [ Cloud Backend API ] (NestJS / Node.js + Prisma ORM)
        │           │
        ▼           ▼
-[ PostgreSQL ]   [ Temporary S3 Object Storage ] (PDF payload, auto-cleaned)
+[ Cloudflare D1 ]   [ Temporary Cloudflare R2 ] (PDF payload, auto-cleaned)
                    │
                    ▼
          [ Print Job Queue ] (Polling / WebSocket / Secure Pull)
@@ -48,9 +48,9 @@ Before writing any code, every AI agent must execute this 10-step protocol:
 ## 3. Technology Baseline
 
 * **Frontend**: Next.js, React, TypeScript, Tailwind CSS
-* **Backend**: Node.js / NestJS, TypeScript, REST API
-* **Database**: PostgreSQL, Prisma ORM
-* **Temporary Object Storage**: S3-compatible object storage (temporary PDF blobs)
+* **Backend**: Express on Cloudflare Workers, TypeScript, REST API
+* **Database**: Cloudflare D1 (SQLite), Prisma ORM. No interactive transactions: atomic work is one SQL statement
+* **Temporary Object Storage**: Cloudflare R2 (temporary PDF blobs)
 * **Print Job Queue**: Lightweight DB polling / WebSocket initial prototype (Redis + BullMQ reserved ONLY if prototype volume demands it)
 * **Windows Print Agent**: C# / .NET Core, Windows Service / Background Application
 * **Source Control & CI**: Git, GitHub, GitHub Actions

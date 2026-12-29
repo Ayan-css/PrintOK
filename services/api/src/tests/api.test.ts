@@ -4532,49 +4532,25 @@ test('PrintOk API Endpoints Integration Test', async (t) => {
       'and its pages are recovered rather than billed as one');
   });
 
-  await t.test('98. Production refuses to boot without a database, and throttles guessing', async () => {
-    // server.ts selects MemoryStorage when DATABASE_URL is absent, which is
-    // right for local development and a catastrophe in production: every shop,
-    // job and payment lives until the next restart, /health still reports OK,
-    // and behind more than one instance each gets its own disjoint dataset. A
-    // missing environment variable looked exactly like a healthy deploy.
+  await t.test('98. The in-memory development server refuses to be production', async () => {
+    // It keeps every shop, job and payment in process memory. Production is the
+    // Worker, which refuses to serve without its D1 binding (worker.ts).
     const { assertRequiredEnv } = await import('../env');
-
-    const saved = {
-      nodeEnv: process.env.NODE_ENV,
-      databaseUrl: process.env.DATABASE_URL,
-      jwt: process.env.JWT_SECRET,
-    };
+    const saved = { nodeEnv: process.env.NODE_ENV, jwt: process.env.JWT_SECRET };
 
     try {
       process.env.NODE_ENV = 'production';
-      delete process.env.DATABASE_URL;
+      assert.throws(() => assertRequiredEnv(), /Cloudflare Workers/);
 
-      assert.throws(
-        () => assertRequiredEnv(),
-        /DATABASE_URL/,
-        'production must refuse to start on in-memory storage'
-      );
-
-      // With one configured it boots.
-      process.env.DATABASE_URL = 'postgresql://user:pass@localhost:5432/printok';
-      assert.doesNotThrow(() => assertRequiredEnv());
-
-      // Development is deliberately still allowed to run without one.
       process.env.NODE_ENV = 'development';
-      delete process.env.DATABASE_URL;
-      assert.doesNotThrow(
-        () => assertRequiredEnv(),
-        'local development must still work without Docker'
-      );
+      assert.doesNotThrow(() => assertRequiredEnv());
 
       // And a missing signing secret is still fatal everywhere.
       process.env.JWT_SECRET = 'tooshort';
       assert.throws(() => assertRequiredEnv(), /JWT_SECRET/);
     } finally {
-      process.env.NODE_ENV = saved.nodeEnv;
-      if (saved.databaseUrl === undefined) delete process.env.DATABASE_URL;
-      else process.env.DATABASE_URL = saved.databaseUrl;
+      if (saved.nodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = saved.nodeEnv;
       process.env.JWT_SECRET = saved.jwt;
     }
   });
@@ -5652,7 +5628,7 @@ test('PrintOk API Endpoints Integration Test', async (t) => {
     // in-memory storage with everything lost on restart.
     const health = await (await fetch(`${baseUrl}/health`)).json() as any;
     assert.ok(['ok', 'degraded'].includes(health.status));
-    assert.ok(['postgres', 'memory'].includes(health.storage), 'it names the backend');
+    assert.ok(['d1', 'memory'].includes(health.storage), 'it names the backend');
 
     // The structured logger must never print a credential, at any depth.
     const { logOps } = await import('../observability');
