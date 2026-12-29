@@ -11,9 +11,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: agent-screens-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   screens:
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -44,9 +49,12 @@ jobs:
       - name: Install it over the live version
         if: always()
         shell: pwsh
+        timeout-minutes: 10
         run: |
           $log = "shots/install.txt"
           function Say($t) { $t | Tee-Object -FilePath $log -Append }
+          # Not Start-Process -Wait: that also waits for the agent the installer starts, which never ends.
+          function Quietly($exe) { $p = Start-Process $exe $quiet -PassThru; if (-not $p.WaitForExit(120000)) { Say "$exe did not finish" } }
           function Agent { Get-Process PrintOkAgent -ErrorAction SilentlyContinue }
           $home_ = "$env:LOCALAPPDATA\PrintOk\Agent"
 
@@ -63,10 +71,10 @@ jobs:
           $quiet = "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART"
 
           Invoke-WebRequest "https://github.com/${{ github.repository }}/releases/latest/download/PrintOkAgentSetup.exe" -OutFile old.exe
-          Start-Process ./old.exe $quiet -Wait
+          Quietly (Resolve-Path ./old.exe).Path
           Say ("Live version installed: " + (Get-Item "$home_\PrintOkAgent.exe").VersionInfo.ProductVersion)
 
-          Start-Process $setup $quiet -Wait
+          Quietly $setup
           Start-Sleep 12
           Say ("Now installed: " + (Get-Item "$home_\PrintOkAgent.exe").VersionInfo.ProductVersion)
           $first = Agent
@@ -75,7 +83,7 @@ jobs:
           Say ("Starts with Windows: " + ($LASTEXITCODE -eq 0))
 
           # The same again while it runs, as an update does.
-          Start-Process $setup $quiet -Wait
+          Quietly $setup
           Start-Sleep 12
           $second = Agent
           Say ("Replaced and restarted while running: " + ([bool]$second -and $second.Id -ne $first.Id))
@@ -102,8 +110,8 @@ jobs:
           Say ("Memory: {0} MB" -f [math]::Round((Agent).WorkingSet64/1MB))
           Copy-Item "$env:LOCALAPPDATA\PrintOk\agent.log" shots/agent-log.txt
 
-          Start-Process (Get-ChildItem "$home_\unins*.exe").FullName $quiet -Wait
-          Start-Sleep 3
+          Quietly (Get-ChildItem "$home_\unins*.exe").FullName
+          Start-Sleep 8
           schtasks /Query /TN "PrintOk Print Agent" 2>$null | Out-Null
           Say ("Uninstalled cleanly: " + (-not (Test-Path "$home_\PrintOkAgent.exe") -and $LASTEXITCODE -ne 0 -and -not (Agent)))
           exit 0
