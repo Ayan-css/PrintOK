@@ -131,7 +131,7 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 /* The street fills the window here, so the first and last thing seen is night. */
-html:has(body[data-scene="scroll"]) { background: #000; }
+html:has(body:is([data-scene="scroll"], [data-scene="story"])) { background: #000; }
 
 body {
   font: 400 var(--t-body)/1.5 var(--font-body);
@@ -2164,8 +2164,7 @@ a { color: inherit; }
     color: var(--color-text-primary);
     border-bottom: 1px solid var(--color-border);
   }
-  /* The mark is white; on the daylight header it turns to ink. */
-  .is-scrolled:not([data-theme="dark"]) [data-scene="band"] .app-header .brand img { filter: invert(1); }
+  .is-scrolled:not([data-theme="dark"]) [data-scene="band"] .app-header .brand img { content: url('/images/mark.svg'); }
 }
 
 /* The strip of street behind the title, cut to size by scene.js. */
@@ -2587,3 +2586,64 @@ select.form-input { min-width: 124px; }
 @media (prefers-reduced-motion: reduce) {
   .btn, .btn-primary, .btn-primary::before { transition: none; }
 }
+
+/* ============================================================
+   THE FIRST DAY (guide.js): a path of five steps, and the spotlight
+   ============================================================ */
+
+.guide { gap: var(--space-5); }
+.guide-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.guide-count { color: var(--color-text-muted); }
+
+.path { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); list-style: none; }
+/* The track runs from the first node's centre to the last one's. */
+.path::before, .path::after { content: ''; position: absolute; left: 10%; top: 29px; height: 8px; border-radius: 99px; }
+.path::before { width: 80%; background: var(--color-border); }
+.path::after { width: calc(80% * var(--part)); background: var(--color-text-primary); transition: width 700ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.node { position: relative; z-index: 1; display: grid; justify-items: center; gap: 12px; text-align: center; color: var(--color-text-muted); }
+.node button {
+  width: 60px; height: 60px; display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: var(--color-surface-muted); color: var(--color-text-muted);
+  box-shadow: 0 6px 0 var(--color-border), 0 0 0 5px var(--color-surface);
+  transition: transform 120ms, box-shadow 120ms;
+}
+.node button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--color-border), 0 0 0 5px var(--color-surface); }
+.node .icon { width: 26px; height: 26px; }
+.node.is-done { color: var(--color-text-primary); }
+.node.is-done button { background: var(--color-text-primary); color: var(--color-surface); box-shadow: 0 6px 0 var(--color-text-muted), 0 0 0 5px var(--color-surface); }
+.node.is-now { color: var(--color-text-primary); font-weight: 600; }
+.node.is-now button { background: var(--accent); color: var(--on-accent); box-shadow: 0 6px 0 var(--accent-edge), 0 0 0 5px var(--color-surface); animation: node-now 1.8s ease-in-out infinite; }
+.node.is-picked .node-name { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.node.is-fresh button { animation: node-pop 620ms cubic-bezier(0.3, 1.7, 0.5, 1); }
+@keyframes node-now { 50% { transform: translateY(-5px); } }
+@keyframes node-pop { from { transform: scale(0.4) rotate(-40deg); } }
+@media (max-width: 479px) {
+  .node button { width: 48px; height: 48px; } .node .icon { width: 22px; height: 22px; }
+  .path::before, .path::after { top: 23px; }
+  /* Five labels do not fit a phone; the panel below names the chosen one. */
+  .node-name { display: none; }
+}
+
+.guide-now h3 { font: 600 var(--t-sub)/1.2 var(--font-display); }
+.guide-now p { margin-top: 6px; max-width: 46em; color: var(--color-text-secondary); }
+.guide-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+
+.spot { position: fixed; inset: 0; z-index: 900; opacity: 0; transition: opacity 200ms; }
+.spot.is-on { opacity: 1; }
+.spot-hole { position: fixed; border-radius: 12px; box-shadow: 0 0 0 200vmax rgb(0 0 0 / 0.72), 0 0 0 4px var(--accent); transition: left 260ms, top 260ms, width 260ms, height 260ms; }
+.spot-card { position: fixed; width: min(360px, calc(100vw - 24px)); padding: 20px; border-radius: var(--radius-lg); background: var(--color-surface); color: var(--color-text-primary); }
+.spot-card h2 { font: 600 var(--t-sub)/1.2 var(--font-display); }
+.spot-card p { margin-top: 8px; color: var(--color-text-secondary); }
+.spot-foot { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+.spot-foot span { margin-right: auto; color: var(--color-text-muted); }
+
+.offcuts { position: fixed; inset: 0; z-index: 950; overflow: hidden; pointer-events: none; }
+.offcuts i {
+  position: absolute; left: calc(var(--x) * 1%); top: -24px; width: var(--w); height: calc(var(--w) * 1.4);
+  background: #fff; border: 1px solid #bdbdbd; animation: offcut var(--t) var(--d) cubic-bezier(0.3, 0.2, 0.7, 1) both;
+}
+.offcuts i:nth-child(3n) { background: var(--accent); border-color: transparent; }
+.offcuts i:nth-child(3n + 1) { background: #000; }
+@keyframes offcut { to { transform: translate(var(--s), 108vh) rotate(var(--r)); } }
+
+@media (prefers-reduced-motion: reduce) { .node.is-now button { animation: none; } .path::after, .spot-hole { transition: none; } }

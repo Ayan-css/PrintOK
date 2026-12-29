@@ -44,7 +44,7 @@
       
       <!-- Top Navigation Header -->
       <header class="app-header">
-        <a href="/" class="brand"><img src="/images/mark-white.svg" alt="" width="36" height="36">PrintOk</a>
+        <a href="/" class="brand"><img src="/images/mark-on-dark.svg" alt="" width="36" height="36">PrintOk</a>
 
         <!-- Agent Telemetry Live Badge -->
         <div class="agent-live-pill" id="dashTelemetryPill" role="status" aria-live="polite">
@@ -215,6 +215,9 @@
             </button>
           </div>
         </div>
+
+        <!-- The first day, as a path. guide.js fills it and puts it away. -->
+        <section class="card guide" id="shopGuide" data-band-end aria-label="Your first day" hidden></section>
 
         <!-- KPI Metrics Grid -->
         <div class="kpi-grid" data-band-end>
@@ -680,6 +683,7 @@
   <script src="/theme.js" defer></script>
   <script src="/session.js" defer></script>
   <script src="/poster.js" defer></script>
+  <script src="/guide.js"></script>
   <script src="/app.js"></script>
   <script src="/landing-glass.js" defer></script>
 </body>

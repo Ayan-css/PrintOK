@@ -479,27 +479,14 @@ document.addEventListener('DOMContentLoaded', () => {
   // ============================================================
   //  1. SHOP REGISTRATION DRIVER (/register, /registration, register.html)
   // ============================================================
+  // The screens and their checks are onboarding.js. This builds the rate table,
+  // follows the plan, and creates the shop from the same fields.
   if (isRegisterPage) {
-    const btnNextStep1 = document.getElementById('btnNextStep1');
-    const btnPrevStep2 = document.getElementById('btnPrevStep2');
-    const btnNextStep2 = document.getElementById('btnNextStep2');
-    const btnPrevStep3 = document.getElementById('btnPrevStep3');
     const btnSubmitRegister = document.getElementById('btnSubmitRegister');
-
-    const formStep1 = document.getElementById('formStep1');
-    const formStep2 = document.getElementById('formStep2');
-    const formStep3 = document.getElementById('formStep3');
-    const formStep4 = document.getElementById('formStep4');
-
-    const stepNav1 = document.getElementById('stepNav1');
-    const stepNav2 = document.getElementById('stepNav2');
-    const stepNav3 = document.getElementById('stepNav3');
-    const stepNav4 = document.getElementById('stepNav4');
-
-    // Next sits at the foot of a long form; start each step from its top.
-    const showStepTop = () => {
-      const card = document.getElementById('stepWizard')?.parentElement;
-      if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start' });
+    const signupFailed = (message) => {
+      btnSubmitRegister.disabled = false;
+      btnSubmitRegister.textContent = 'Open my shop';
+      document.dispatchEvent(new CustomEvent('printok:signup-error', { detail: message }));
     };
 
     let selectedPlan = 'free';
@@ -550,80 +537,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (radio) radio.addEventListener('change', () => selectPlan(p.id, p.val));
     });
 
-    /**
-     * The browser's own validation: required, type=email, minlength and
-     * pattern, with the first bad field focused and explained. Text is trimmed
-     * first, because `required` is satisfied by a field of spaces.
-     */
-    function stepIsValid(form) {
-      form.querySelectorAll('input[type="text"], input[type="email"], input[type="tel"]')
-        .forEach((input) => { input.value = input.value.trim(); });
-      return form.reportValidity();
-    }
-
-    // Enter in a field submits the form, which reloads the page and loses
-    // everything typed. Treat it as pressing Next instead.
-    [[formStep1, () => btnNextStep1?.click()], [formStep2, () => btnNextStep2?.click()]]
-      .forEach(([form, next]) => form?.addEventListener('submit', (e) => { e.preventDefault(); next(); }));
-
-    if (btnNextStep1) {
-      btnNextStep1.addEventListener('click', () => {
-        if (!stepIsValid(formStep1)) return;
-
-        formStep1.hidden = true;
-        formStep2.hidden = false;
-        showStepTop();
-        stepNav1.classList.remove('active');
-        stepNav2.classList.add('active');
-      });
-    }
-
-    if (btnPrevStep2) {
-      btnPrevStep2.addEventListener('click', () => {
-        formStep2.hidden = true;
-        formStep1.hidden = false;
-        showStepTop();
-        stepNav2.classList.remove('active');
-        stepNav1.classList.add('active');
-      });
-    }
-
-    if (btnNextStep2) {
-      btnNextStep2.addEventListener('click', () => {
-        // Formats and required fields are the form's own (see stepIsValid);
-        // only the rules HTML cannot express are checked here.
-        if (!stepIsValid(formStep2)) return;
-        const account = document.getElementById('regBankAccount');
-        const ifsc = document.getElementById('regBankIfsc');
-        if (Boolean(account.value) !== Boolean(ifsc.value)) {
-          (account.value ? ifsc : account).focus();
-          showToast('warning', 'Bank details incomplete',
-            'Enter both the account number and the IFSC, or leave both empty.');
-          return;
-        }
-        if (!document.querySelector('#regRateGrid .rate-on:checked')) {
-          showToast('warning', 'Nothing to print', 'Tick at least one kind of print you offer.');
-          return;
-        }
-
-        formStep2.hidden = true;
-        formStep3.hidden = false;
-        showStepTop();
-        stepNav2.classList.remove('active');
-        stepNav3.classList.add('active');
-      });
-    }
-
-    if (btnPrevStep3) {
-      btnPrevStep3.addEventListener('click', () => {
-        formStep3.hidden = true;
-        formStep2.hidden = false;
-        showStepTop();
-        stepNav3.classList.remove('active');
-        stepNav2.classList.add('active');
-      });
-    }
-
     if (btnSubmitRegister) {
       btnSubmitRegister.addEventListener('click', async () => {
         const shopName = document.getElementById('regShopName').value.trim();
@@ -634,21 +547,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const val = (id) => (document.getElementById(id)?.value || '').trim();
 
         if (!password || password.length < 12) {
-          showToast('warning', 'Password too short',
-            'Choose at least 12 characters, with upper case, lower case and a digit.');
+          signupFailed('The password needs at least 12 characters, with upper case, lower case and a digit.');
           return;
         }
 
         const acceptTerms = document.getElementById('regAcceptTerms');
         if (!acceptTerms || !acceptTerms.checked) {
           if (acceptTerms) acceptTerms.focus();
-          showToast('warning', 'Terms not accepted',
-            'Tick the box to agree to the PrintOk Terms & Conditions before creating your shop.');
+          signupFailed('Tick the box to agree to the Terms & Conditions before opening your shop.');
           return;
         }
 
         btnSubmitRegister.disabled = true;
-        btnSubmitRegister.textContent = 'Creating your shop account...';
+        btnSubmitRegister.textContent = 'Opening your shop…';
 
         try {
           // Signup creates the shop, its printer and the owner account together,
@@ -698,13 +609,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 showToast('warning', 'Shop created on Free', `${planBody.error || 'The plan could not be started.'} You can choose it again from the dashboard.`);
               }
             }
-            formStep3.hidden = true;
-            formStep4.hidden = false;
-            showStepTop();
-            stepNav3.classList.remove('active');
-            stepNav4.classList.add('active');
-
-
             document.getElementById('resShopTitle').textContent = data.shop.name;
             document.getElementById('resPrinterTitle').textContent = data.printer.printerName;
             document.getElementById('resQrImage').src = data.printer.qrCodeDataUrl;
@@ -726,33 +630,40 @@ document.addEventListener('DOMContentLoaded', () => {
               });
             }
 
-            const btnGoToDashboard = document.getElementById('btnGoToDashboard');
-            if (btnGoToDashboard) btnGoToDashboard.href = `/dashboard?shop=${encodeURIComponent(data.shop.id)}&printer=${encodeURIComponent(data.printer.id)}`;
-
 
             const btnDownloadPosterPng = document.getElementById('btnDownloadPosterPng');
             if (btnDownloadPosterPng) {
-              btnDownloadPosterPng.onclick = () => {
-                const a = document.createElement('a');
-                a.href = data.printer.qrCodeDataUrl;
-                a.download = `PrintOk_QR_${data.shop.name.replace(/\s+/g, '_')}.png`;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                showToast('info', 'QR Sign Downloaded', 'Print and place at shop counter.');
+              btnDownloadPosterPng.onclick = async () => {
+                const save = (href, filename) => {
+                  const a = document.createElement('a');
+                  a.href = href; a.download = filename;
+                  document.body.appendChild(a); a.click(); a.remove();
+                };
+                try {
+                  // The whole A4 poster, not the bare code: a naked QR square on
+                  // a counter tells nobody what it is for.
+                  const svg = window.PrintOkPoster.buildPosterSvg({
+                    shopName: data.shop.name,
+                    url: `${window.location.host}/?printer=${data.printer.id}`,
+                    qrDataUrl: data.printer.qrCodeDataUrl,
+                  });
+                  const href = URL.createObjectURL(await window.PrintOkPoster.posterToPngBlob(svg, 2));
+                  save(href, 'PrintOk_Counter_Poster.png');
+                  setTimeout(() => URL.revokeObjectURL(href), 0);
+                  showToast('success', 'Poster downloaded', 'A4, ready to print and stick on the counter.');
+                } catch {
+                  save(data.printer.qrCodeDataUrl, 'PrintOk_Shop_QR.png');
+                  showToast('info', 'QR code downloaded', 'The full poster could not be built, so here is the code on its own.');
+                }
               };
             }
 
-            showToast('success', 'Your shop is live', `Printer ID: ${data.printer.id}`);
+            document.dispatchEvent(new CustomEvent('printok:shop-created', { detail: data }));
           } else {
-            showToast('danger', 'Error', data.error || 'Could not register shop.');
-            btnSubmitRegister.disabled = false;
-            btnSubmitRegister.textContent = 'Create my shop';
+            signupFailed(data.error || 'The shop could not be created. Try again.');
           }
         } catch {
-          showToast('danger', 'Network Error', 'Could not connect to API server.');
-          btnSubmitRegister.disabled = false;
-          btnSubmitRegister.textContent = 'Create my shop';
+          signupFailed('PrintOk could not be reached. Check your connection and try again; your answers are still here.');
         }
       });
     }
@@ -1846,7 +1757,17 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadDashboard() {
       if (!dashShopId) return;
       await Promise.all([loadShopIdentity(), loadMetrics(), loadQueue(), loadMoney()]);
-      await loadTelemetry();
+      const telemetry = await loadTelemetry();
+      // For the first-day path (guide.js). A filtered queue counts only what the
+      // filter lets through, so those counts are not sent.
+      document.dispatchEvent(new CustomEvent('printok:dashboard', {
+        detail: {
+          shopId: dashShopId,
+          printerId: dashPrinterId,
+          counts: queueSearch || queueMonth ? null : queueCounts,
+          connected: telemetry ? Boolean(telemetry.isOnline || telemetry.lastHeartbeat) : null,
+        },
+      }));
     }
 
     /** The rates form showed hardcoded defaults regardless of what the shop had saved. */
@@ -2608,6 +2529,7 @@ document.addEventListener('DOMContentLoaded', () => {
             sub.textContent = 'No heartbeat received';
           }
         }
+        return t;
       } catch {
         if (dot) dot.className = 'status-pulse-dot offline';
         if (text) text.textContent = 'Agent Unreachable';

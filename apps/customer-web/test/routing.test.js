@@ -479,7 +479,7 @@ test('customer web routing', async (t) => {
 
   await t.test('every page keeps to three type sizes and one accent', async () => {
     const TOKENS = ['var(--t-body)', 'var(--t-heading)', 'var(--t-sub)'];
-    for (const file of ['landing.css', 'styles.css', 'scene.css']) {
+    for (const file of ['landing.css', 'styles.css', 'scene.css', 'onboarding.css']) {
       const css = readPublic(file).replace(/\/\*[\s\S]*?\*\//g, '');
       const sizes = new Set([
         ...[...css.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1]),
@@ -491,13 +491,13 @@ test('customer web routing', async (t) => {
       const coloured = new Set([...css.matchAll(/#([0-9a-f]{3,6})\b/gi)].map((m) => m[1].toLowerCase())
         .map((c) => (c.length === 3 ? [...c].map((x) => x + x).join('') : c))
         .filter((c) => c.slice(0, 2) !== c.slice(2, 4) || c.slice(2, 4) !== c.slice(4, 6)));
-      const accents = { 'scene.css': ['8f0045', 'c4005f', 'e5006f'], 'styles.css': ['ff6cb0'], 'landing.css': [] };
+      const accents = { 'scene.css': ['8f0045', 'c4005f', 'e5006f'], 'styles.css': ['ff6cb0'], 'landing.css': [], 'onboarding.css': [] };
       assert.deepStrictEqual([...coloured].sort(), accents[file], `${file} adds a second colour`);
     }
     for (const page of ['404', 'admin', 'contact', 'dashboard', 'index', 'print', 'privacy', 'refund', 'register', 'setup', 'terms']) {
       const html = readPublic(`${page}.html`);
       assert.match(html, /<link rel="stylesheet" href="\/scene\.css">/, `${page} must use the shared scene`);
-      assert.match(html, /<body data-scene="(scroll|band)">/, `${page} must say how it uses the scene`);
+      assert.match(html, /<body data-scene="(scroll|band|story)">/, `${page} must say how it uses the scene`);
       assert.doesNotMatch(html, /style="[^"]*(font-size|color)/, `${page} must not set type or colour inline`);
       assert.doesNotMatch(html, /fonts\.g(oogleapis|static)\.com/, `${page} must not load fonts from another origin`);
     }
@@ -514,6 +514,16 @@ test('customer web routing', async (t) => {
     assert.match(register, /id="regAcceptTerms"[^>]*required/);
     assert.match(register, /href="\/terms"/);
     assert.match(readPublic('app.js'), /acceptTerms:/);
+  });
+
+  await t.test('sign-up asks for every field the shop is created from', async () => {
+    const register = stripComments(readPublic('register.html'));
+    const read = [...readPublic('app.js').matchAll(/(?:val\(|getElementById\()'(reg[A-Z]\w+)'/g)].map((m) => m[1]);
+    assert.ok(read.length > 8, 'app.js must still read the sign-up fields by id');
+    for (const id of new Set(read)) assert.ok(register.includes(`id="${id}"`), `sign-up has no field ${id}`);
+    // Never kept between visits: a shared counter PC would hand them to the next person.
+    const kept = readPublic('onboarding.js').match(/var KEEP = \[[\s\S]*?\]/)[0];
+    assert.doesNotMatch(kept, /Password|Upi|Bank/);
   });
 
   await new Promise((resolve) => server.close(resolve));

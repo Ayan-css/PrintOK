@@ -73,12 +73,9 @@
 
   <!-- Brand band -->
   <rect x="0" y="0" width="${W}" height="150" fill="${BRAND}"/>
-  <g transform="translate(52 27) scale(1.5)">
-    <g transform="translate(5 0) skewX(-9)">
-      <path fill="#ffffff" fill-rule="evenodd" d="M24 13h14l9 9v5a13 13 0 0 1-13 13h-3v8.5a4.5 4.5 0 0 1-9 0V17.5A4.5 4.5 0 0 1 24 13zM31 21v11h3.5a5.5 5.5 0 0 0 0-11z"/>
-      <path fill="#ffffff" d="M38 13v6.5a2.5 2.5 0 0 0 2.5 2.5H47z"/>
-    </g>
-    <g stroke="#ffffff" stroke-width="4" stroke-linecap="round"><path d="M7 22h11"/><path d="M10 31h8"/><path d="M13 40h5"/></g>
+  <g transform="translate(58 27) scale(1.5)">
+    <path fill="#ffffff" fill-rule="evenodd" d="M16 3h32a7 7 0 0 1 7 7v32a7 7 0 0 1-7 7H19v9a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V10a7 7 0 0 1 7-7zM21 13a2 2 0 0 0-2 2v22a2 2 0 0 0 2 2h22a2 2 0 0 0 2-2V15a2 2 0 0 0-2-2z"/>
+    <rect x="24.5" y="18.5" width="15" height="15" rx="2.5" fill="#e5006f"/>
   </g>
   <text x="150" y="98" font-family="${LATIN}" font-size="56" font-weight="700" fill="#ffffff">PrintOk</text>
 

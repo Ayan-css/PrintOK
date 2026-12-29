@@ -17,13 +17,12 @@ logo = strip(read('logo/printok-logo.svg'))
 logo_dark = strip(read('logo/printok-logo-on-dark.svg'))
 stacked = strip(read('logo/printok-logo-stacked.svg'))
 mark = strip(read('logo/printok-mark.svg'))
+mark_dark = strip(read('logo/printok-mark-on-dark.svg'))
+icon = strip(read('app-icons/printok-icon.svg'))
 mark_ink = strip(read('logo/printok-mark-ink.svg'))
 mark_white = strip(read('logo/printok-mark-white.svg'))
 mono_ink = strip(read('logo/printok-logo-mono-ink.svg'))
 og = strip(read('social/printok-og.svg'))
-
-# The hero: the lockup with its speed lines drawn long, so they can slide in.
-hero_mark = mark.replace('<g stroke="#d99a1e"', '<g class="speed" stroke="#d99a1e"')
 
 swatches = ''.join(f'''
       <li class="swatch">
@@ -35,7 +34,7 @@ swatches = ''.join(f'''
 
 icon_cells = ''.join(f'<li><svg class="ic" aria-hidden="true"><use href="#{n}"/></svg><span>{n}</span></li>' for n in ICONS)
 
-sizes = ''.join(f'<figure class="app"><div style="width:{s}px;height:{s}px">{mark}</div><figcaption>{s}</figcaption></figure>'
+sizes = ''.join(f'<figure class="app"><div style="width:{s}px;height:{s}px">{icon}</div><figcaption>{s}</figcaption></figure>'
                 for s in (16, 32, 48, 64, 128))
 
 HTML = f'''<title>PrintOk Brand Kit</title>
@@ -44,9 +43,9 @@ HTML = f'''<title>PrintOk Brand Kit</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;700&display=swap">
 <style>
 :root {{
-  --paper: #f5f2ec; --sheet: #fbfaf7; --ink: #10262b; --muted: #4c6166; --line: #d9d4ca;
-  --petrol: #0e5e6f; --petrol-deep: #073a45; --ochre: #d99a1e; --mist: #9cc7cf;
-  --surface: var(--sheet); --accent-text: var(--petrol);
+  --paper: #f4f4f4; --sheet: #ffffff; --ink: #000000; --muted: #505050; --line: #d6d6d6;
+  --fill: #000000; --night: #000000; --magenta: #e5006f; --soft: #bdbdbd;
+  --surface: var(--sheet); --accent-text: var(--fill);
   --display: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
   --body: 'Inter', 'Segoe UI', system-ui, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
@@ -54,14 +53,14 @@ HTML = f'''<title>PrintOk Brand Kit</title>
 @media (prefers-color-scheme: dark) {{
   :root:not([data-theme="light"]) {{
     color-scheme: dark;
-    --paper: #0a2329; --sheet: #0f2f36; --ink: #e8eeed; --muted: #9db3b6; --line: #1f4a53;
-    --surface: #0f2f36; --accent-text: var(--mist);
+    --paper: #0c0c0c; --sheet: #181818; --ink: #ffffff; --muted: #b8b8b8; --line: #3a3a3a;
+    --surface: #181818; --accent-text: var(--soft);
   }}
 }}
 :root[data-theme="dark"] {{
   color-scheme: dark;
-  --paper: #0a2329; --sheet: #0f2f36; --ink: #e8eeed; --muted: #9db3b6; --line: #1f4a53;
-  --surface: #0f2f36; --accent-text: var(--mist);
+  --paper: #0c0c0c; --sheet: #181818; --ink: #ffffff; --muted: #b8b8b8; --line: #3a3a3a;
+  --surface: #181818; --accent-text: var(--soft);
 }}
 * {{ box-sizing: border-box; }}
 body {{ background: var(--paper); color: var(--ink); font: 16px/1.6 var(--body); padding-inline: 20px; }}
@@ -76,18 +75,13 @@ section {{ display: grid; gap: 24px; }}
 .muted {{ color: var(--muted); }}
 code, .mono {{ font-family: var(--mono); font-size: 0.85em; }}
 
-/* Hero: the lockup on a petrol slab, speed lines sliding in once. */
-.hero {{ background: var(--petrol-deep); color: #fbfaf7; border-radius: 20px; padding: clamp(24px, 5vw, 56px);
+/* Hero: the lockup on black. */
+.hero {{ background: var(--night); color: #ffffff; border-radius: 20px; padding: clamp(24px, 5vw, 56px);
   display: grid; gap: 28px; overflow: hidden; }}
 .hero .lockup {{ width: min(520px, 100%); }}
 .hero .lockup svg {{ width: 100%; height: auto; display: block; }}
-.hero p {{ color: #cfe1e4; font-size: 1.1rem; }}
-.hero .eyebrow {{ color: var(--ochre); }}
-.speed path {{ animation: slide 900ms cubic-bezier(.2,.8,.2,1) both; }}
-.speed path:nth-child(2) {{ animation-delay: 90ms; }}
-.speed path:nth-child(3) {{ animation-delay: 180ms; }}
-@keyframes slide {{ from {{ transform: translateX(-14px); opacity: .2; }} to {{ transform: none; opacity: 1; }} }}
-@media (prefers-reduced-motion: reduce) {{ .speed path {{ animation: none; }} }}
+.hero p {{ color: #c9c9c9; font-size: 1.1rem; }}
+.hero .eyebrow {{ color: var(--magenta); }}
 
 /* Anatomy */
 .anatomy {{ display: grid; grid-template-columns: minmax(0, 260px) 1fr; gap: 32px; align-items: center; }}
@@ -101,18 +95,18 @@ code, .mono {{ font-family: var(--mono); font-size: 0.85em; }}
 .tile {{ border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: grid; grid-template-rows: 1fr auto; background: var(--surface); }}
 .stage {{ min-height: 170px; display: grid; place-items: center; padding: 28px; }}
 .stage svg {{ max-width: 100%; height: auto; max-height: 120px; }}
-.stage.light {{ background: #f5f2ec; }} .stage.dark {{ background: #073a45; }} .stage.white {{ background: #ffffff; }}
+.stage.light {{ background: #f4f4f4; }} .stage.dark {{ background: #000000; }} .stage.white {{ background: #ffffff; }}
 .cap {{ padding: 12px 16px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 0.9rem; }}
 .cap .mono {{ color: var(--muted); }}
 
 /* Rules */
 .rules {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }}
 .rule {{ display: grid; gap: 12px; }}
-.rule .stage {{ border: 1px solid var(--line); border-radius: 14px; background: #f5f2ec; min-height: 150px; }}
-.clear {{ position: relative; padding: 16px; outline: 1.5px dashed var(--ochre); outline-offset: 0; }}
+.rule .stage {{ border: 1px solid var(--line); border-radius: 14px; background: #f4f4f4; min-height: 150px; }}
+.clear {{ position: relative; padding: 16px; outline: 1.5px dashed var(--magenta); outline-offset: 0; }}
 .dont .stage {{ position: relative; }}
 .dont .stage::after {{ content: ''; position: absolute; inset: 14px; background:
-  linear-gradient(to top right, transparent calc(50% - 1.5px), #d0674b calc(50% - 1.5px), #d0674b calc(50% + 1.5px), transparent calc(50% + 1.5px)); opacity: .8; }}
+  linear-gradient(to top right, transparent calc(50% - 1.5px), #e5006f calc(50% - 1.5px), #e5006f calc(50% + 1.5px), transparent calc(50% + 1.5px)); opacity: .8; }}
 
 /* Colour */
 .swatches {{ list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }}
@@ -122,7 +116,7 @@ code, .mono {{ font-family: var(--mono); font-size: 0.85em; }}
 .sw-use {{ font-size: 0.85rem; color: var(--muted); }}
 .hex {{ justify-self: start; font: 500 0.85rem var(--mono); color: var(--ink); background: none; border: 1px solid var(--line);
   border-radius: 6px; padding: 2px 8px; cursor: pointer; }}
-.hex:hover, .hex:focus-visible {{ border-color: var(--petrol); outline: none; }}
+.hex:hover, .hex:focus-visible {{ border-color: var(--fill); outline: none; }}
 .hex.done {{ color: var(--accent-text); }}
 
 /* Type */
@@ -146,8 +140,8 @@ code, .mono {{ font-family: var(--mono); font-size: 0.85em; }}
 .app {{ margin: 0; display: grid; justify-items: center; gap: 8px; }}
 .app div svg {{ width: 100%; height: 100%; display: block; }}
 .app figcaption {{ font: 0.75rem var(--mono); color: var(--muted); }}
-.poster {{ border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fbfaf7; color: #10262b; max-width: 420px; }}
-.band {{ background: #0e5e6f; color: #fbfaf7; display: flex; align-items: center; gap: 12px; padding: 14px 18px; font: 700 1.4rem var(--display); }}
+.poster {{ border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #ffffff; color: #000000; max-width: 420px; }}
+.band {{ background: #000000; color: #ffffff; display: flex; align-items: center; gap: 12px; padding: 14px 18px; font: 700 1.4rem var(--display); }}
 .band svg {{ width: 44px; height: 44px; }}
 .poster .body {{ padding: 18px; display: grid; gap: 4px; text-align: center; }}
 .hindi {{ font: 700 1.8rem 'Noto Sans Devanagari', 'Nirmala UI', sans-serif; }}
@@ -172,21 +166,20 @@ td:first-child {{ font-family: var(--mono); font-size: 0.82rem; white-space: now
 
 <main>
   <header class="hero">
-    <span class="eyebrow">Brand kit · v1 · September 2026</span>
-    <div class="lockup">{logo_dark.replace('<g stroke="#d99a1e"', '<g class="speed" stroke="#d99a1e"')}</div>
+    <span class="eyebrow">Brand kit, v2, December 2026</span>
+    <div class="lockup">{logo_dark}</div>
     <p>PrintOk turns any counter printer into a self-service one: a customer scans a QR code, uploads, pays, and collects.
-       The mark says the same thing in one shape: a P that is a page, already moving.</p>
+       The mark is that same code: its corner square, given a stem, is a P.</p>
   </header>
 
   <section aria-labelledby="mark">
-    <div class="head"><span class="eyebrow">The mark</span><h2 id="mark">A page, in motion</h2></div>
+    <div class="head"><span class="eyebrow">The mark</span><h2 id="mark">A QR code's corner, and a P</h2></div>
     <div class="anatomy">
       <div class="big">{mark}</div>
       <ul class="parts">
-        <li><span class="dot" style="background:#fbfaf7"></span><div><h3>The P</h3><p class="muted">The initial, set at a 9° slant so it leans into the direction of travel. Its bowl is cut as a sheet of paper.</p></div></li>
-        <li><span class="dot" style="background:#9cc7cf"></span><div><h3>The folded corner</h3><p class="muted">The one detail that makes the letter a page. It sits where a real sheet's corner turns.</p></div></li>
-        <li><span class="dot" style="background:#d99a1e"></span><div><h3>Three speed lines</h3><p class="muted">Long, medium, short: the pace of a job that prints before the customer reaches the counter.</p></div></li>
-        <li><span class="dot" style="background:#0e5e6f"></span><div><h3>The petrol square</h3><p class="muted">14-unit corner radius on a 64-unit grid. It is the app icon, the favicon and the badge.</p></div></li>
+        <li><span class="dot" style="background:#000000"></span><div><h3>The square</h3><p class="muted">Every QR code has three of these in its corners. A phone finds them first, and so does a customer at the counter.</p></div></li>
+        <li><span class="dot" style="background:#ffffff"></span><div><h3>The stem</h3><p class="muted">One bar down from the left edge, the same weight as the square, and the code is the initial.</p></div></li>
+        <li><span class="dot" style="background:#e5006f"></span><div><h3>The dot</h3><p class="muted">Magenta, a printing ink. It is the only colour in the brand, so it always means "here".</p></div></li>
       </ul>
     </div>
   </section>
@@ -196,7 +189,7 @@ td:first-child {{ font-family: var(--mono); font-size: 0.82rem; white-space: now
       <p class="muted">Every file is outlined SVG, so it looks the same whether or not the fonts are installed.</p></div>
     <div class="grid">
       <div class="tile"><div class="stage light">{logo}</div><div class="cap"><span>Default, on light</span><span class="mono">printok-logo.svg</span></div></div>
-      <div class="tile"><div class="stage dark">{logo_dark}</div><div class="cap"><span>On petrol and dark</span><span class="mono">printok-logo-on-dark.svg</span></div></div>
+      <div class="tile"><div class="stage dark">{logo_dark}</div><div class="cap"><span>On black and dark</span><span class="mono">printok-logo-on-dark.svg</span></div></div>
       <div class="tile"><div class="stage white">{stacked}</div><div class="cap"><span>Stacked, for square spaces</span><span class="mono">printok-logo-stacked.svg</span></div></div>
       <div class="tile"><div class="stage white">{mono_ink}</div><div class="cap"><span>One colour: stamps, receipts</span><span class="mono">printok-logo-mono-ink.svg</span></div></div>
       <div class="tile"><div class="stage light"><div style="width:88px">{mark_ink}</div></div><div class="cap"><span>Mark, one colour</span><span class="mono">printok-mark-ink.svg</span></div></div>
@@ -214,13 +207,13 @@ td:first-child {{ font-family: var(--mono); font-size: 0.82rem; white-space: now
       <div class="rule dont"><div class="stage"><div style="width:200px;transform:scaleX(1.4)">{logo}</div></div>
         <p><strong>Don't stretch it.</strong> <span class="muted">Scale both directions together, always.</span></p></div>
       <div class="rule dont"><div class="stage"><div style="width:88px;filter:hue-rotate(150deg)">{mark}</div></div>
-        <p><strong>Don't recolour it.</strong> <span class="muted">Petrol, sheet, mist and ochre, or one colour. Nothing else.</span></p></div>
+        <p><strong>Don't recolour it.</strong> <span class="muted">Black or white with a magenta dot, or one colour. Nothing else.</span></p></div>
     </div>
   </section>
 
   <section aria-labelledby="colour">
-    <div class="head"><span class="eyebrow">Colour</span><h2 id="colour">Petrol, ochre, and the page</h2>
-      <p class="muted">Petrol carries the brand, ochre is the one warm accent, and the neutrals are paper tones rather than grey. Click a code to copy it. Also in <code>colors/tokens.css</code> and <code>tokens.json</code>.</p></div>
+    <div class="head"><span class="eyebrow">Colour</span><h2 id="colour">Black, white, one ink</h2>
+      <p class="muted">Black and white carry the brand and magenta is the one accent. Click a code to copy it. Also in <code>colors/tokens.css</code> and <code>tokens.json</code>.</p></div>
     <ul class="swatches">{swatches}
     </ul>
   </section>
@@ -260,8 +253,8 @@ td:first-child {{ font-family: var(--mono); font-size: 0.82rem; white-space: now
   <section aria-labelledby="use">
     <div class="head"><span class="eyebrow">In use</span><h2 id="use">The counter poster and the share card</h2></div>
     <div class="use">
-      <div class="poster"><div class="band">{mark.replace('<rect width="64" height="64" rx="14" fill="#0e5e6f"/>', '')} PrintOk</div>
-        <div class="body"><span class="hindi">QR से Print करें</span><span class="muted" style="color:#4c6166">Scan this code to print from your phone</span></div></div>
+      <div class="poster"><div class="band">{mark_white} PrintOk</div>
+        <div class="body"><span class="hindi">QR से Print करें</span><span class="muted" style="color:#505050">Scan this code to print from your phone</span></div></div>
       <div class="og">{og}</div>
     </div>
   </section>

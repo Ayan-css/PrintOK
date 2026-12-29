@@ -13,322 +13,265 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/onboarding.css">
 </head>
-<body data-scene="scroll">
+<body data-scene="story">
   <script src="/scene.js"></script>
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <div class="app-wrapper">
-    <div class="page-container page-container--signup">
-      
-      <!-- Top Brand Header -->
-      <header class="app-header">
-        <a href="/" class="brand"><img src="/images/mark-white.svg" alt="" width="36" height="36">PrintOk</a>
-        <a href="/dashboard" class="btn btn-sm">Shop login</a>
-      </header>
+  <header class="story-top">
+    <a href="/" class="brand"><img src="/images/mark-on-dark.svg" alt="PrintOk" width="36" height="36"></a>
+    <button type="button" class="story-back" id="storyBack" aria-label="Back" hidden><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow-left"/></svg></button>
+    <div class="story-bar" id="storyBar" role="progressbar" aria-label="Sign-up progress" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0" hidden><i></i></div>
+    <a href="/dashboard" class="btn btn-sm story-login" id="storyLogin">Shop login</a>
+  </header>
 
-      <!-- Main Registration View -->
-      <main class="signup">
-        <div class="signup-intro" data-night>
-          <h1 id="headline">List your shop for free</h1>
+  <main>
+    <!-- The shop being opened. shopfront.js draws it and every answer adds to it. -->
+    <div class="shopfront" id="shopfront"></div>
+
+    <div class="story" id="story">
+      <p class="story-caption" id="storyCaption" aria-live="polite"></p>
+      <div class="story-screens">
+        <form class="story-screen" data-key="welcome" novalidate>
+          <h1 id="headline">Let's open your shop</h1>
           <script>PrintOkScene.reveal(document.getElementById('headline'));</script>
-          <p>Add your shop, set your rates, pick a plan and print your QR poster. Customers see your shop's name when they order and pay; PrintOk collects the payment and pays you out.</p>
-          <canvas class="hero-printer" id="heroPrinter" aria-hidden="true"></canvas>
-        </div>
+          <p class="story-sub">Eight quick questions, and it's free to list. Each answer builds your shop on the street. When it opens, customers can order from their phones.</p>
+        </form>
 
-        <!-- Registration Card Container -->
-        <div class="card card--elevated">
-          
-          <!-- 4-Step Progress Indicator -->
-          <ol class="step-wizard" id="stepWizard" aria-label="Registration progress">
-            <li class="step-item active" id="stepNav1">
-              <div class="step-number">1</div>
-              <div class="step-label">Shop</div>
-            </li>
-            <li class="step-line" aria-hidden="true"></li>
-            <li class="step-item" id="stepNav2">
-              <div class="step-number">2</div>
-              <div class="step-label">Rates</div>
-            </li>
-            <li class="step-line" aria-hidden="true"></li>
-            <li class="step-item" id="stepNav3">
-              <div class="step-number">3</div>
-              <div class="step-label">Plan</div>
-            </li>
-            <li class="step-line" aria-hidden="true"></li>
-            <li class="step-item" id="stepNav4">
-              <div class="step-number">4</div>
-              <div class="step-label">QR code</div>
-            </li>
-          </ol>
+        <form class="story-screen" data-key="name" data-type novalidate hidden>
+          <h2>What is your shop called?</h2>
+          <p class="story-sub">Customers see it when they order and pay.</p>
+          <label class="sr-only" for="regShopName">Shop name</label>
+          <input type="text" id="regShopName" class="form-input story-big" placeholder="Metro Speed Copy Center" required maxlength="80" autocomplete="organization" data-missing="Your shop needs a name.">
+        </form>
 
-          <!-- STEP 1 FORM: Shop Information -->
-          <form id="formStep1" class="wizard-pane active">
-            <div class="grid-2">
-            <div class="form-group">
-              <label class="form-label" for="regShopName">Shop Name <span class="text-danger">*</span></label>
-              <input type="text" id="regShopName" class="form-input" placeholder="e.g. Metro Speed Copy Center" required>
-            </div>
+        <form class="story-screen" data-key="printer" novalidate hidden>
+          <h2>Which printer do you use?</h2>
+          <p class="story-sub">The one on your counter. You can add more later.</p>
+          <div class="chips" role="group" aria-label="Make">
+            <button type="button" class="chip" data-make="Canon" data-eg="e.g. Canon imageRUNNER 2525" aria-pressed="false">Canon</button>
+            <button type="button" class="chip" data-make="HP" data-eg="e.g. HP LaserJet M404" aria-pressed="false">HP</button>
+            <button type="button" class="chip" data-make="Epson" data-eg="e.g. Epson L3250" aria-pressed="false">Epson</button>
+            <button type="button" class="chip" data-make="Brother" data-eg="e.g. Brother HL-L2321D" aria-pressed="false">Brother</button>
+            <button type="button" class="chip" data-make="Ricoh" data-eg="e.g. Ricoh MP 2014" aria-pressed="false">Ricoh</button>
+            <button type="button" class="chip" data-make="" data-eg="Make and model" aria-pressed="false">Another</button>
+          </div>
+          <label class="form-label" for="regPrinterName">Make and model</label>
+          <input type="text" id="regPrinterName" class="form-input story-big" placeholder="e.g. Canon imageRUNNER 2525" required maxlength="80" autocomplete="off" data-missing="Type the make and model. It is usually on the front.">
+        </form>
 
-            <div class="form-group">
-              <label class="form-label" for="regPrinterName">Primary Printer Model <span class="text-danger">*</span></label>
-              <input type="text" id="regPrinterName" class="form-input" placeholder="e.g. Canon ImageRUNNER 2525 / HP LaserJet M404" required>
-            </div>
+        <form class="story-screen" data-key="prints" data-tall novalidate hidden>
+          <h2>What do you print?</h2>
+          <p class="story-sub">Tap what you offer. Customers are never shown the rest.</p>
+          <div class="tiles" data-group="ink" role="group" aria-label="Ink">
+            <button type="button" class="tile" data-tile="bw" aria-pressed="true"><strong>Black &amp; white</strong><span>Everyday copies</span></button>
+            <button type="button" class="tile" data-tile="colour" aria-pressed="true"><strong>Colour</strong><span>Photos and posters</span></button>
+          </div>
+          <div class="tiles" data-group="sides" role="group" aria-label="Sides">
+            <button type="button" class="tile" data-tile="single" aria-pressed="true"><strong>One side</strong></button>
+            <button type="button" class="tile" data-tile="double" aria-pressed="true"><strong>Both sides</strong></button>
+          </div>
+          <div class="tiles tiles--three" data-group="paper" role="group" aria-label="Paper">
+            <button type="button" class="tile" data-tile="A4" aria-pressed="true"><strong>A4</strong></button>
+            <button type="button" class="tile" data-tile="A3" aria-pressed="false"><strong>A3</strong></button>
+            <button type="button" class="tile" data-tile="Letter" aria-pressed="false"><strong>Letter</strong></button>
+          </div>
+        </form>
 
-            <div class="form-group">
-              <label class="form-label" for="regOwnerEmail">Owner Email Address <span class="text-danger">*</span></label>
-              <input type="email" id="regOwnerEmail" class="form-input" placeholder="owner@myshop.com"
-                     required autocomplete="username">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="regPassword">Choose a Password <span class="text-danger">*</span></label>
-              <input type="password" id="regPassword" class="form-input" required minlength="12"
-                     pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{12,}"
-                     title="At least 12 characters, with an upper case letter, a lower case letter and a digit"
-                     autocomplete="new-password" placeholder="At least 12 characters">
-              <p class="meta-text">You will use this email and password to sign in to your dashboard.
-                 Needs 12+ characters with upper case, lower case and a digit.</p>
-            </div>
-            </div>
-
-            <button type="button" id="btnNextStep1" class="btn btn-primary btn-full" style="margin-top: 10px;">
-              Next: Set Rates &amp; UPI Payout <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow-right"/></svg>
-            </button>
-          </form>
-
-          <!-- STEP 2 FORM: Pricing Matrix & UPI -->
-          <form id="formStep2" class="wizard-pane" hidden>
-            <div class="form-group">
-              <label class="form-label" for="regUpiId">UPI ID for Payouts <span class="text-danger">*</span></label>
-              <input type="text" id="regUpiId" class="form-input" placeholder="e.g. ramesh@oksbi" required autocomplete="off"
-                     pattern="[a-zA-Z0-9._\-]{2,256}@[a-zA-Z]{2,64}"
-                     title="A UPI ID looks like name@bank, for example ramesh@oksbi" spellcheck="false">
-              <div class="form-help">Where your payouts are sent. You can change it later under Revenue Analytics.</div>
-            </div>
-
-            <div class="grid-2">
-              <div class="form-group">
-                <label class="form-label" for="regBankAccount">Bank account number</label>
-                <input type="text" id="regBankAccount" class="form-input" inputmode="numeric"
-                       pattern="[0-9]{9,18}" title="9 to 18 digits, no spaces"
-                       autocomplete="off" spellcheck="false" placeholder="Optional">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="regBankIfsc">Bank IFSC</label>
-                <input type="text" id="regBankIfsc" class="form-input" autocomplete="off"
-                       pattern="[A-Za-z]{4}0[A-Za-z0-9]{6}" title="11 characters, like HDFC0001234"
-                       spellcheck="false" placeholder="e.g. HDFC0001234">
-              </div>
-            </div>
-
-            <!--
-              Required before a shop can be paid directly by Razorpay: Route
-              onboarding refuses a linked account with no phone number, and
-              stalls verification on an incomplete address. Asked here so a shop
-              is not chased for it later, when it is trying to get paid.
-            -->
-            <div class="form-section-title">Business Contact &amp; Registered Address</div>
-            <div class="form-group">
-              <label class="form-label" for="regContactPhone">Contact Phone <span class="text-danger">*</span></label>
-              <input type="tel" id="regContactPhone" class="form-input" placeholder="e.g. 9876543210"
-                     required autocomplete="tel" inputmode="tel"
-                     pattern="(\+91)?[6-9][0-9]{9}" title="A 10-digit mobile number, for example 9876543210">
-              <div class="form-help">Used for payment verification. Razorpay cannot settle to you without it.</div>
-            </div>
-
-            <div class="grid-2">
-            <div class="form-group">
-              <label class="form-label" for="regAddressStreet1">Street Address <span class="text-danger">*</span></label>
-              <input type="text" id="regAddressStreet1" class="form-input"
-                     placeholder="Shop number, building, street" required autocomplete="address-line1">
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="regAddressStreet2">Area / Landmark</label>
-              <input type="text" id="regAddressStreet2" class="form-input"
-                     placeholder="Optional" autocomplete="address-line2">
-            </div>
-            </div>
-
-            <div class="grid-3">
-              <div class="form-group">
-                <label class="form-label" for="regAddressCity">City <span class="text-danger">*</span></label>
-                <input type="text" id="regAddressCity" class="form-input" required autocomplete="address-level2">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="regAddressState">State <span class="text-danger">*</span></label>
-                <input type="text" id="regAddressState" class="form-input" required autocomplete="address-level1">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="regAddressPostalCode">PIN Code <span class="text-danger">*</span></label>
-                <input type="text" id="regAddressPostalCode" class="form-input" required
-                       autocomplete="postal-code" inputmode="numeric" placeholder="6 digits"
-                       pattern="[1-9][0-9]{5}" title="A 6-digit PIN code">
-              </div>
-            </div>
-
-            <div class="form-section-title">What you print, and what it costs (₹ per page)</div>
-            <p class="meta-text">Untick anything you do not offer. Bulk and extra-copy discounts are in Business Setup once you are in.</p>
+        <form class="story-screen" data-key="prices" data-tall novalidate hidden>
+          <h2>What do you charge?</h2>
+          <p class="story-sub">For each printed page. These are only a starting point; change them any time.</p>
+          <div class="price-steppers" id="priceSteppers"></div>
+          <details class="fold">
+            <summary>Set every price yourself</summary>
+            <p class="meta-text">A3 follows at twice the A4 price until you change it here. Bulk discounts are in Business Setup once you are in.</p>
             <div class="table-scroll">
               <table class="ledger" id="regRateGrid">
                 <thead><tr><th>Offer</th><th>Paper</th><th>Colour</th><th>Sides</th><th class="num">₹ / page</th></tr></thead>
                 <tbody></tbody>
               </table>
             </div>
+          </details>
+        </form>
 
-            <div class="grid-2" style="margin-top: 10px;">
-              <button type="button" id="btnPrevStep2" class="btn btn-outline">
-                <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow-left"/></svg> Back
-              </button>
-              <button type="button" id="btnNextStep2" class="btn btn-primary">
-                Next: Choose a plan <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow-right"/></svg>
-              </button>
+        <form class="story-screen" data-key="money" data-type novalidate hidden>
+          <h2>Where should we send your money?</h2>
+          <p class="story-sub">PrintOk collects online payments and pays you out. Cash stays in your till.</p>
+          <label class="form-label" for="regUpiId">UPI ID</label>
+          <input type="text" id="regUpiId" class="form-input story-big" placeholder="ramesh@oksbi" required autocomplete="off"
+                 pattern="[a-zA-Z0-9._\-]{2,256}@[a-zA-Z]{2,64}" data-missing="A UPI ID is how you get paid."
+                 title="A UPI ID looks like name@bank, for example ramesh@oksbi." spellcheck="false" inputmode="email" autocapitalize="none">
+          <details class="fold">
+            <summary>Add a bank account too (optional)</summary>
+            <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="regBankAccount">Account number</label>
+              <input type="text" id="regBankAccount" class="form-input" inputmode="numeric" pattern="[0-9]{9,18}" title="An account number is 9 to 18 digits, no spaces." autocomplete="off" spellcheck="false">
             </div>
-          </form>
-
-          <!-- STEP 3 FORM: Select Plan & Upfront Payment -->
-          <div id="formStep3" class="wizard-pane" hidden>
-            <div class="card-header" style="padding: 0 0 12px 0;">
-              <h3 class="card-title">Choose Your Shop Subscription Plan</h3>
-              <p class="meta-text">Start free, or pick a paid plan and pay through Razorpay.</p>
+            <div class="form-group">
+              <label class="form-label" for="regBankIfsc">IFSC</label>
+              <input type="text" id="regBankIfsc" class="form-input" autocomplete="off" pattern="[A-Za-z]{4}0[A-Za-z0-9]{6}" title="An IFSC is 11 characters, like HDFC0001234." spellcheck="false" placeholder="HDFC0001234">
             </div>
-
-            <div class="grid-2" role="group" aria-label="Subscription plan">
-              <label class="option-pill plan-pick active" id="planPillFree">
-                <input type="radio" name="regPlanSelect" value="free" class="sr-only" checked>
-                <strong>Free</strong>
-                <div>₹0 / month</div>
-                <div class="meta-text">2% platform fee • 1 printer • 1 staff • 100 orders/month</div>
-              </label>
-
-              <label class="option-pill plan-pick" id="planPillStarter">
-                <input type="radio" name="regPlanSelect" value="starter" class="sr-only">
-                <strong>Starter</strong>
-                <div>₹149 / month</div>
-                <div class="meta-text">1% platform fee • 2 printers • 3 staff • 1,000 orders/month</div>
-              </label>
-
-              <label class="option-pill plan-pick" id="planPillBusiness">
-                <input type="radio" name="regPlanSelect" value="business" class="sr-only">
-                <strong>Business</strong>
-                <div>₹349 / month</div>
-                <div class="meta-text">0.5% platform fee • 5 printers • 8 staff • 4,000 orders/month</div>
-              </label>
-
-              <label class="option-pill plan-pick" id="planPillPro">
-                <input type="radio" name="regPlanSelect" value="pro" class="sr-only">
-                <strong>Pro</strong>
-                <div>₹699 / month</div>
-                <div class="meta-text">No platform fee • 10 printers • 15 staff • 10,000 orders/month</div>
-              </label>
-
-              <p class="meta-text" style="margin-top: 10px;">
-                Paid plans are billed monthly through Razorpay — you will be taken there to set up
-                the payment once your shop is created. Razorpay's payment processing charges are
-                separate from the PrintOk platform fee on every plan.
-              </p>
             </div>
+          </details>
+        </form>
 
-            <!-- Checked by the API as well: a shop cannot be created without it. -->
-            <label class="form-check" for="regAcceptTerms">
+        <!--
+          Required before a shop can be paid directly by Razorpay: Route
+          onboarding refuses a linked account with no phone number, and stalls
+          verification on an incomplete address. Asked here so a shop is not
+          chased for it later, when it is trying to get paid.
+        -->
+        <form class="story-screen" data-key="place" data-tall novalidate hidden>
+          <h2>Where is your shop?</h2>
+          <p class="story-sub">Payment rules ask for a full address and a phone number.</p>
+          <div class="grid-2">
+            <div class="form-group form-group--wide">
+              <label class="form-label" for="regAddressStreet1">Shop number, building, street</label>
+              <input type="text" id="regAddressStreet1" class="form-input" required autocomplete="address-line1" data-missing="Add the shop's street address.">
+            </div>
+            <div class="form-group form-group--wide">
+              <label class="form-label" for="regAddressStreet2">Area or landmark (optional)</label>
+              <input type="text" id="regAddressStreet2" class="form-input" autocomplete="address-line2">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regAddressCity">City</label>
+              <input type="text" id="regAddressCity" class="form-input" required autocomplete="address-level2" data-missing="Add the city.">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regAddressState">State</label>
+              <input type="text" id="regAddressState" class="form-input" required autocomplete="address-level1" data-missing="Add the state.">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regAddressPostalCode">PIN code</label>
+              <input type="text" id="regAddressPostalCode" class="form-input" required autocomplete="postal-code" inputmode="numeric" maxlength="6" data-missing="Add the PIN code." pattern="[1-9][0-9]{5}" title="A PIN code is 6 digits.">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regContactPhone">Mobile number</label>
+              <input type="tel" id="regContactPhone" class="form-input" required autocomplete="tel" inputmode="tel" data-missing="Add a mobile number. Payments cannot be settled without one." pattern="(\+91)?[6-9][0-9]{9}" title="A 10-digit mobile number, for example 9876543210.">
+            </div>
+          </div>
+        </form>
+
+        <form class="story-screen" data-key="plan" data-tall novalidate hidden>
+          <h2>Pick a plan</h2>
+          <p class="story-sub">Free is a fine place to start. Move up when you need to.</p>
+          <div class="grid-2" role="group" aria-label="Subscription plan">
+            <label class="option-pill plan-pick active" id="planPillFree">
+              <input type="radio" name="regPlanSelect" value="free" class="sr-only" checked>
+              <strong>Free</strong>
+              <div>₹0 / month</div>
+              <div class="meta-text">2% platform fee • 1 printer • 1 staff • 100 orders/month</div>
+            </label>
+
+            <label class="option-pill plan-pick" id="planPillStarter">
+              <input type="radio" name="regPlanSelect" value="starter" class="sr-only">
+              <strong>Starter</strong>
+              <div>₹149 / month</div>
+              <div class="meta-text">1% platform fee • 2 printers • 3 staff • 1,000 orders/month</div>
+            </label>
+
+            <label class="option-pill plan-pick" id="planPillBusiness">
+              <input type="radio" name="regPlanSelect" value="business" class="sr-only">
+              <strong>Business</strong>
+              <div>₹349 / month</div>
+              <div class="meta-text">0.5% platform fee • 5 printers • 8 staff • 4,000 orders/month</div>
+            </label>
+
+            <label class="option-pill plan-pick" id="planPillPro">
+              <input type="radio" name="regPlanSelect" value="pro" class="sr-only">
+              <strong>Pro</strong>
+              <div>₹699 / month</div>
+              <div class="meta-text">No platform fee • 10 printers • 15 staff • 10,000 orders/month</div>
+            </label>
+          </div>
+          <p class="meta-text">Paid plans are billed monthly through Razorpay, and you set that up right after your shop opens. Razorpay's payment processing charges are separate from the PrintOk platform fee on every plan.</p>
+        </form>
+
+        <form class="story-screen" data-key="account" data-type data-tall novalidate hidden>
+          <h2>Last one: how will you sign in?</h2>
+          <p class="story-sub">You will use these on the shop PC and on your phone.</p>
+          <div class="form-group">
+            <label class="form-label" for="regOwnerEmail">Email</label>
+            <input type="email" id="regOwnerEmail" class="form-input story-big" placeholder="owner@myshop.com" required autocomplete="username" data-missing="Add your email." title="That does not look like an email address.">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regPassword">Password</label>
+            <div class="story-reveal">
+              <input type="password" id="regPassword" class="form-input story-big" required minlength="12"
+                     pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{12,}" data-missing="Choose a password."
+                     title="The password still needs the things below that are not ticked."
+                     autocomplete="new-password" aria-describedby="passwordRules">
+              <button type="button" id="btnRegReveal" aria-pressed="false">Show</button>
+            </div>
+          </div>
+          <ul class="rules" id="passwordRules">
+            <li data-rule="long">12 characters</li><li data-rule="upper">A capital letter</li><li data-rule="lower">A small letter</li><li data-rule="digit">A number</li>
+          </ul>
+        </form>
+
+        <form class="story-screen" data-key="review" data-tall novalidate hidden>
+          <h2>Ready to open?</h2>
+          <dl class="review" id="reviewList"></dl>
+          <!-- Checked by the API as well: a shop cannot be created without it. -->
+          <label class="form-check" for="regAcceptTerms">
               <input type="checkbox" id="regAcceptTerms" required>
               <span>I agree to the PrintOk <a href="/terms" target="_blank" rel="noopener">Terms &amp; Conditions</a>
                 and applicable policies, including the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>
                 and <a href="/refund" target="_blank" rel="noopener">Refund Policy</a>.</span>
             </label>
+        </form>
+      </div>
 
-            <div class="grid-2" style="margin-top: 14px;">
-              <button type="button" id="btnPrevStep3" class="btn btn-outline">
-                <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow-left"/></svg> Back
-              </button>
-              <button type="button" id="btnSubmitRegister" class="btn btn-primary">
-                Create my shop
-              </button>
-            </div>
-          </div>
-
-          <!-- STEP 4 RESULT: QR Code & Agent Downloads -->
-          <div id="formStep4" class="wizard-pane" hidden>
-            <div class="registration-success-banner">
-              <h3>Your shop is live</h3>
-              <p>Place your QR poster on your shop counter and download the Windows Agent.</p>
-            </div>
-
-            <!-- QR Code Display Box -->
-            <div class="qr-poster-preview">
-              <div class="qr-shop-title" id="resShopTitle"></div>
-              <div class="qr-printer-title" id="resPrinterTitle"></div>
-              
-              <div class="qr-image-wrapper">
-                <img id="resQrImage" src="" alt="Shop QR Code">
-              </div>
-              
-              <div class="qr-url-badge" id="resQrUrlDisplay">https://printok.store/?printer=prn_xxx</div>
-              
-              <div class="grid-2" style="margin-top: 12px;">
-                <button type="button" id="btnDownloadPosterPng" class="btn btn-secondary btn-sm">
-                  <svg class="icon" aria-hidden="true"><use href="/icons.svg#download"/></svg> Download QR Poster (PNG)
-                </button>
-                <a id="btnGoToDashboard" href="/dashboard" class="btn btn-primary btn-sm">
-                  <svg class="icon" aria-hidden="true"><use href="/icons.svg#zap"/></svg> Open Control Dashboard
-                </a>
-              </div>
-            </div>
-
-            <!-- Agent Pairing Box -->
-            <div class="card card--accent" style="margin-top: 16px;">
-              <div class="card-header">
-                <h4 class="card-title"><svg class="icon" aria-hidden="true"><use href="/icons.svg#printer"/></svg> Windows Agent Installation</h4>
-              </div>
-
-              <div class="key-value-list">
-                <div class="key-value-row">
-                  <span>Shop ID:</span>
-                  <code id="resShopId">--</code>
-                </div>
-                <div class="key-value-row">
-                  <span>Printer ID:</span>
-                  <code id="resPrinterId">--</code>
-                </div>
-                <div class="key-value-row">
-                  <span>Agent API Key:</span>
-                  <code id="resApiKey">--</code>
-                </div>
-              </div>
-
-              <div class="grid-2" style="margin-top: 12px;">
-                <a id="btnDownloadAgentExe" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
-                  <svg class="icon" aria-hidden="true"><use href="/icons.svg#download"/></svg> Download PrintAgent.exe
-                </a>
-                <a id="btnDownloadAgentConfig" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
-                  <svg class="icon" aria-hidden="true"><use href="/icons.svg#settings"/></svg> Auto-Config (.json)
-                </a>
-              </div>
-            </div>
-
-          </div>
-
-        </div>
-
-      </main>
-
-      <!-- Footer -->
-      <footer class="app-footer">
-        <div>PrintOk — ordering and payments for independent print shops. Operated by Mohd Ayan Nasruddin Ansari, trading as BitWise.</div>
-        <nav class="app-footer-links" aria-label="Policies and support">
-          <a href="/">About PrintOk</a>
-          <a href="/dashboard">Merchant Dashboard</a>
-          <a href="/terms">Terms</a>
-          <a href="/privacy">Privacy</a>
-          <a href="/contact">Contact</a>
-        </nav>
-      </footer>
-
+      <div class="story-foot">
+        <p class="story-error" id="storyError" role="alert" hidden></p>
+        <button type="button" class="btn btn-primary" id="storyNext">Start</button>
+        <button type="button" class="btn btn-primary" id="btnSubmitRegister" hidden>Open my shop</button>
+      </div>
     </div>
-  </div>
 
+    <!-- The shop exists, the sun is up, and the next steps start here. -->
+    <div class="story-open" id="storyOpen" hidden>
+      <h1 id="openName">Your shop is open</h1>
+      <section class="card guide" id="openGuide" aria-label="Your first day"></section>
+
+      <section class="card open-details" aria-label="Your QR code">
+        <div class="qr-poster-preview">
+          <div class="qr-shop-title" id="resShopTitle"></div>
+          <div class="qr-printer-title" id="resPrinterTitle"></div>
+          <div class="qr-image-wrapper"><img id="resQrImage" src="" alt="Your shop's QR code"></div>
+          <div class="qr-url-badge" id="resQrUrlDisplay"></div>
+        </div>
+        <button type="button" id="btnDownloadPosterPng" class="btn btn-outline btn-sm">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#download"/></svg> Download the poster
+        </button>
+        <a href="/dashboard" class="btn btn-outline btn-sm" id="btnGoToDashboard">Go to my dashboard</a>
+        <details class="fold">
+          <summary>For whoever sets up the shop PC</summary>
+          <div class="key-value-list">
+            <div class="key-value-row"><span>Shop ID</span><code id="resShopId">--</code></div>
+            <div class="key-value-row"><span>Printer ID</span><code id="resPrinterId">--</code></div>
+            <div class="key-value-row"><span>Agent API key</span><code id="resApiKey">--</code></div>
+          </div>
+          <div class="open-files">
+            <a id="btnDownloadAgentExe" href="#" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Download PrintAgent.exe</a>
+            <a id="btnDownloadAgentConfig" href="#" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Download its settings</a>
+          </div>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer class="story-legal">
+    <span>PrintOk is operated by Mohd Ayan Nasruddin Ansari, trading as BitWise.</span>
+    <nav aria-label="Policies and support"><a href="/">About PrintOk</a> <a href="/terms">Terms</a> <a href="/privacy">Privacy</a> <a href="/refund">Refunds</a> <a href="/contact">Contact</a></nav>
+  </footer>
+
+  <script src="/poster.js" defer></script>
   <script src="/app.js" defer></script>
-  <script src="/landing-glass.js" defer></script>
+  <script src="/shopfront.js" defer></script>
+  <script src="/guide.js" defer></script>
+  <script src="/onboarding.js" defer></script>
 </body>
 </html>

@@ -1,12 +1,10 @@
 :root {
-  --printok-petrol: #0e5e6f; /* Primary. The mark, buttons, links. */
-  --printok-petrol-deep: #073a45; /* Pressed states, dark surfaces. */
-  --printok-ochre: #d99a1e; /* Accent. Motion lines, highlights. Never body text on white. */
-  --printok-mist: #9cc7cf; /* The folded corner; quiet fills. */
-  --printok-paper: #f5f2ec; /* Page background. */
-  --printok-sheet: #fbfaf7; /* The P, cards, anything that is "the page". */
-  --printok-ink: #10262b; /* Text and the wordmark on light backgrounds. */
-  --printok-sage: #7fa37a; /* Success. */
-  --printok-terracotta: #d0674b; /* Errors and destructive actions. */
-  --printok-slate: #4f6d8f; /* Information. */
+  --printok-black: #000000; /* The mark, headings, the night sky the product opens on. */
+  --printok-white: #ffffff; /* Pages and cards; the mark on black. */
+  --printok-magenta: #e5006f; /* The one accent, a printing ink. The dot, the main button, what needs attention now. */
+  --printok-magenta-shade: #8f0045; /* The main button's edge. */
+  --printok-magenta-text: #c4005f; /* The accent when it is words on white. */
+  --printok-grey: #636363; /* Secondary text on white. */
+  --printok-line: #d6d6d6; /* Rules and card edges. */
+  --printok-wash: #f4f4f4; /* The page behind cards. */
 }

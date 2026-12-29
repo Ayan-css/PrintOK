@@ -17,16 +17,14 @@ PUBLIC = os.path.join(HERE, '..', 'apps', 'customer-web', 'public')
 
 # ------------------------------------------------------------------ colours --
 COLOURS = {
-    'petrol':      ('#0e5e6f', 'Primary. The mark, buttons, links.'),
-    'petrol-deep': ('#073a45', 'Pressed states, dark surfaces.'),
-    'ochre':       ('#d99a1e', 'Accent. Motion lines, highlights. Never body text on white.'),
-    'mist':        ('#9cc7cf', 'The folded corner; quiet fills.'),
-    'paper':       ('#f5f2ec', 'Page background.'),
-    'sheet':       ('#fbfaf7', 'The P, cards, anything that is "the page".'),
-    'ink':         ('#10262b', 'Text and the wordmark on light backgrounds.'),
-    'sage':        ('#7fa37a', 'Success.'),
-    'terracotta':  ('#d0674b', 'Errors and destructive actions.'),
-    'slate':       ('#4f6d8f', 'Information.'),
+    'black':         ('#000000', 'The mark, headings, the night sky the product opens on.'),
+    'white':         ('#ffffff', 'Pages and cards; the mark on black.'),
+    'magenta':       ('#e5006f', 'The one accent, a printing ink. The dot, the main button, what needs attention now.'),
+    'magenta-shade': ('#8f0045', "The main button's edge."),
+    'magenta-text':  ('#c4005f', 'The accent when it is words on white.'),
+    'grey':          ('#636363', 'Secondary text on white.'),
+    'line':          ('#d6d6d6', 'Rules and card edges.'),
+    'wash':          ('#f4f4f4', 'The page behind cards.'),
 }
 C = {k: v[0] for k, v in COLOURS.items()}
 
@@ -40,33 +38,29 @@ FONTS = [
 ]
 
 # --------------------------------------------------------------------- mark --
-# 64×64. A slanted P whose bowl is a sheet with a folded corner, and three
-# ochre speed lines: the initial, the page, and the pace.
-P_BODY = ('M24 13h14l9 9v5a13 13 0 0 1-13 13h-3v8.5a4.5 4.5 0 0 1-9 0V17.5A4.5 4.5 0 0 1 24 13z'
-          'M31 21v11h3.5a5.5 5.5 0 0 0 0-11z')
-P_FOLD = 'M38 13v6.5a2.5 2.5 0 0 0 2.5 2.5H47z'
-SPEED = ['M7 22h11', 'M10 31h8', 'M13 40h5']
+# 64×64. The corner square of a QR code, with a stem: scan the square, and it
+# is already the P of PrintOk. The dot in the middle is the ink.
+P = ('M16 3h32a7 7 0 0 1 7 7v32a7 7 0 0 1-7 7H19v9a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V10a7 7 0 0 1 7-7z'
+     'M21 13a2 2 0 0 0-2 2v22a2 2 0 0 0 2 2h22a2 2 0 0 0 2-2V15a2 2 0 0 0-2-2z')
+DOT = '<rect x="24.5" y="18.5" width="15" height="15" rx="2.5" fill="{}"/>'
 
 
-def mark_group(p, fold, speed):
-    lines = ''.join(f'<path d="{d}"/>' for d in SPEED)
-    return (f'<g transform="translate(5 0) skewX(-9)">'
-            f'<path fill="{p}" fill-rule="evenodd" d="{P_BODY}"/>'
-            f'<path fill="{fold}" d="{P_FOLD}"/></g>'
-            f'<g stroke="{speed}" stroke-width="4" stroke-linecap="round">{lines}</g>')
+def mark_group(p, dot):
+    return f'<path fill="{p}" fill-rule="evenodd" d="{P}"/>' + DOT.format(dot)
+
+
+def bare(p, dot, size=64, x=0, y=0):
+    """The mark on whatever is behind it."""
+    s = size / 64
+    return f'<g transform="translate({x} {y}) scale({s})">{mark_group(p, dot)}</g>'
 
 
 def badge(size=64, x=0, y=0):
+    """The mark in its black square: app icons and favicons."""
     s = size / 64
     return (f'<g transform="translate({x} {y}) scale({s})">'
-            f'<rect width="64" height="64" rx="14" fill="{C["petrol"]}"/>'
-            f'{mark_group(C["sheet"], C["mist"], C["ochre"])}</g>')
-
-
-def bare(colour, size=64, x=0, y=0):
-    """The mark without its square, in one colour, for stamps and engraving."""
-    s = size / 64
-    return f'<g transform="translate({x} {y}) scale({s})">{mark_group(colour, colour, colour)}</g>'
+            f'<rect width="64" height="64" rx="15" fill="{C["black"]}"/>'
+            f'<g transform="translate(10.4 10) scale(0.68)">{mark_group(C["white"], C["magenta"])}</g></g>')
 
 
 # ----------------------------------------------------------------- wordmark --
@@ -110,41 +104,45 @@ def png(src, rel, size, height=None):
 
 def main():
     # Logo
-    mark = write('logo/printok-mark.svg', svg(64, 64, badge()))
-    write('logo/printok-mark-ink.svg', svg(64, 64, bare(C['ink'])))
-    write('logo/printok-mark-white.svg', svg(64, 64, bare('#ffffff')))
+    ink, white, dot = C['black'], C['white'], C['magenta']
+    icon = write('app-icons/printok-icon.svg', svg(64, 64, badge()))
+    write('logo/printok-mark.svg', svg(64, 64, bare(ink, dot)))
+    write('logo/printok-mark-on-dark.svg', svg(64, 64, bare(white, dot)))
+    write('logo/printok-mark-ink.svg', svg(64, 64, bare(ink, ink)))
+    write('logo/printok-mark-white.svg', svg(64, 64, bare(white, white)))
 
-    cap = 30
+    cap = 34
     ww = wordmark_width(cap)
-    write('logo/printok-wordmark.svg', svg(ww, 44, wordmark(cap, 0, 37, C['ink'], C['petrol'])))
-    write('logo/printok-wordmark-white.svg', svg(ww, 44, wordmark(cap, 0, 37, C['sheet'], C['ochre'])))
+    write('logo/printok-wordmark.svg', svg(ww, 48, wordmark(cap, 0, 41, ink, ink)))
+    write('logo/printok-wordmark-white.svg', svg(ww, 48, wordmark(cap, 0, 41, white, white)))
 
-    W = 64 + 16 + ww + 4
-    write('logo/printok-logo.svg', svg(W, 64, badge() + wordmark(cap, 80, 47, C['ink'], C['petrol'])))
-    write('logo/printok-logo-on-dark.svg', svg(W, 64, badge() + wordmark(cap, 80, 47, C['sheet'], C['ochre'])))
-    write('logo/printok-logo-mono-ink.svg', svg(W, 64, bare(C['ink']) + wordmark(cap, 80, 47, C['ink'], C['ink'])))
-    write('logo/printok-logo-mono-white.svg', svg(W, 64, bare('#ffffff') + wordmark(cap, 80, 47, '#ffffff', '#ffffff')))
+    # The wordmark stands on the bowl's lower edge, so the stem drops below the line.
+    x, W = 70, 70 + ww + 2
+    for name, p, d in (('', ink, dot), ('-on-dark', white, dot), ('-mono-ink', ink, ink), ('-mono-white', white, white)):
+        write(f'logo/printok-logo{name}.svg', svg(W, 64, bare(p, d) + wordmark(cap, x, 49, p, p)))
 
-    sw = wordmark_width(26)
+    sw = wordmark_width(28)
     SW = max(sw, 112)
     write('logo/printok-logo-stacked.svg',
-          svg(SW, 150, badge(112, (SW - 112) / 2, 0) + wordmark(26, (SW - sw) / 2, 146, C['ink'], C['petrol'])))
+          svg(SW, 156, bare(ink, dot, 112, (SW - 112) / 2, 0) + wordmark(28, (SW - sw) / 2, 152, ink, ink)))
 
     # App icons
     for size in (16, 32, 48, 64, 128, 180, 192, 256, 512):
-        png(mark, f'app-icons/printok-{size}.png', size)
+        png(icon, f'app-icons/printok-{size}.png', size)
     shutil.copy(os.path.join(HERE, 'app-icons/printok-180.png'), os.path.join(HERE, 'app-icons/apple-touch-icon.png'))
     # Maskable: Android crops to a circle, so the mark sits inside the 80% safe zone.
-    maskable = write('app-icons/printok-maskable.svg', svg(512, 512, badge(360, 76, 76), bg=C['petrol']))
+    maskable = write('app-icons/printok-maskable.svg', svg(512, 512, badge(400, 56, 56), bg=C['black']))
     png(maskable, 'app-icons/printok-maskable-512.png', 512)
-    subprocess.run(['magick'] + [os.path.join(HERE, f'app-icons/printok-{s}.png') for s in (16, 32, 48)]
+    subprocess.run([shutil.which('magick') or 'convert'] + [os.path.join(HERE, f'app-icons/printok-{s}.png') for s in (16, 32, 48)]
                    + [os.path.join(HERE, 'app-icons/favicon.ico')], check=True)
 
     # Social card
     og = write('social/printok-og.svg', svg(1200, 630,
-        badge(180, 120, 150) + wordmark(92, 340, 300, C['sheet'], C['ochre'])
-        + f'<text x="120" y="470" font-family="Inter, sans-serif" font-size="44" fill="{C["mist"]}">'
-          'Scan. Pay. Collect your print.</text>', bg=C['petrol-deep']))
+        bare(white, dot, 720, 610, 70)
+        + wordmark(74, 80, 190, white, white)
+        + ''.join(f'<text x="76" y="{y}" font-family="Space Grotesk, Space Grotesk Light, sans-serif" font-weight="700" '
+                  f'font-size="84" letter-spacing="-3" fill="{white}">{t}</text>'
+                  for y, t in ((390, 'Scan it.'), (478, 'Pay for it.'), (566, 'Printed.'))), bg=ink))
     png(og, 'social/printok-og.png', 1200, 630)
 
     # Colours
@@ -157,7 +155,9 @@ def main():
     shutil.copy(os.path.join(PUBLIC, 'icons.svg'), os.path.join(HERE, 'icons/icons.svg'))
 
     # The site uses the kit directly.
-    shutil.copy(mark, os.path.join(PUBLIC, 'favicon.svg'))
+    shutil.copy(icon, os.path.join(PUBLIC, 'favicon.svg'))
+    for name in ('mark', 'mark-on-dark'):
+        shutil.copy(os.path.join(HERE, f'logo/printok-{name}.svg'), os.path.join(PUBLIC, f'images/{name}.svg'))
     shutil.copy(os.path.join(HERE, 'app-icons/apple-touch-icon.png'), os.path.join(PUBLIC, 'apple-touch-icon.png'))
     shutil.copy(os.path.join(HERE, 'app-icons/favicon.ico'), os.path.join(PUBLIC, 'favicon.ico'))
     shutil.copy(os.path.join(HERE, 'social/printok-og.png'), os.path.join(PUBLIC, 'og-image.png'))

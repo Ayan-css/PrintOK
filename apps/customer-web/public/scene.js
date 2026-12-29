@@ -9,6 +9,7 @@
  *
  * <body data-scene="..."> says how the page uses it:
  *   scroll  the street fills the window and the scroll brings the day
+ *   story   sign-up: the page moves the hour itself, one answer at a time
  *   band    working screens: the street stays in a strip behind the page
  *           title, and the scroll turns only the header bar from night to day
  */
@@ -17,7 +18,8 @@
 
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var root = document.documentElement;
-  var band = document.body.getAttribute('data-scene') === 'band';
+  var use = document.body.getAttribute('data-scene');
+  var band = use === 'band';
 
   // A page inside another page (rates, inside the dashboard) has no street of its own.
   if (window.self !== window.top) document.body.classList.add('is-framed');
@@ -197,7 +199,7 @@
 
   function start() {
     if (band) wireBand();
-    wireDaylight();
+    if (use !== 'story') wireDaylight();
     wireButtons();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
