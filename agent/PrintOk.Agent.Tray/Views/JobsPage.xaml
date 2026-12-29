@@ -12,7 +12,7 @@
     </StackPanel>
     <DockPanel Grid.Row="1" Margin="0,20,12,4">
       <Button DockPanel.Dock="Right" Click="Clear" Style="{StaticResource BtnQuiet}" Content="Clear history" Visibility="{Binding HasJobs, Converter={StaticResource Shown}}" />
-      <TextBox DockPanel.Dock="Left" Style="{StaticResource Field}" Width="260" Tag="Search file or token" AutomationProperties.Name="Search jobs"
+      <TextBox DockPanel.Dock="Left" Style="{StaticResource TextField}" Width="260" Tag="Search file or token" AutomationProperties.Name="Search jobs"
                Text="{Binding JobSearch, UpdateSourceTrigger=PropertyChanged, Delay=120}" Margin="0,0,16,0" />
       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
         <RadioButton x:Name="FilterAll" Style="{StaticResource Chip}" GroupName="Jobs" Tag="all" Checked="Filter" Content="All" />

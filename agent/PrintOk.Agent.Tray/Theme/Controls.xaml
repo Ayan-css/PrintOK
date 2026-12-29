@@ -279,7 +279,7 @@
     </Setter>
   </Style>
 
-  <Style x:Key="Field" TargetType="TextBox">
+  <Style x:Key="TextField" TargetType="TextBox">
     <Setter Property="FontFamily" Value="{StaticResource Text}" />
     <Setter Property="FontSize" Value="14" />
     <Setter Property="Foreground" Value="{DynamicResource Ink}" />

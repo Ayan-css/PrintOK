@@ -37,7 +37,7 @@
               <Run Text="In your dashboard, open QR Poster &amp; Agent and press" /> <Run Text="Pair New PC" FontWeight="SemiBold" /><Run Text=". Type the code it shows you here." />
             </TextBlock>
             <TextBlock Text="Pairing code" Style="{StaticResource Strong}" Margin="0,0,0,8" />
-            <TextBox x:Name="Code" Style="{StaticResource Field}" Height="72" FontFamily="{StaticResource Display}" FontSize="34" FontWeight="Bold" MaxLength="80"
+            <TextBox x:Name="Code" Style="{StaticResource TextField}" Height="72" FontFamily="{StaticResource Display}" FontSize="34" FontWeight="Bold" MaxLength="80"
                      CharacterCasing="Upper" Tag="" TextChanged="CodeChanged" KeyDown="CodeKey" AutomationProperties.Name="Pairing code, eight letters and numbers" />
             <TextBlock x:Name="CodeNote" Text="Eight letters and numbers. A code works once and lasts 15 minutes." Style="{StaticResource Quiet}" Margin="0,8,0,0" AutomationProperties.LiveSetting="Assertive" />
             <Button x:Name="ConnectButton" Click="Connect" Style="{StaticResource BtnMain}" Content="Connect" Margin="0,24,0,0" />
