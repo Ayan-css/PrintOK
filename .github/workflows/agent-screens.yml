@@ -1,0 +1,50 @@
+name: Agent screens
+
+# Opens every screen of the desktop agent on a real Windows machine, with sample
+# data, and saves a picture of each. WPF finds most of its mistakes when a screen
+# is loaded, not when it is compiled, so this is a test as much as a gallery.
+on:
+  push:
+    branches: ['desktop-agent-**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  screens:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build
+        shell: bash
+        run: |
+          mkdir -p shots
+          set -o pipefail
+          dotnet build agent/PrintOk.Agent.Tray/PrintOk.Agent.Tray.csproj -c Debug --nologo -v q -clp:NoSummary 2>&1 | tee shots/build.txt
+
+      - name: Test the core
+        if: always()
+        shell: bash
+        run: dotnet test agent/PrintOk.Agent.Core.Tests/PrintOk.Agent.Core.Tests.csproj -c Release --nologo -v q 2>&1 | tail -60 | tee shots/tests.txt
+
+      - name: Open every screen
+        shell: bash
+        run: |
+          exe=$(find agent/PrintOk.Agent.Tray/bin/Debug -name PrintOkAgent.exe | head -1)
+          timeout 180 "$exe" --screens "$(cygpath -w "$PWD/shots")" > shots/run.txt 2>&1 || { echo "exit $?" >> shots/run.txt; cat shots/run.txt; exit 1; }
+          ls -la shots
+
+      - name: Keep the pictures on their own branch
+        if: always()
+        shell: bash
+        run: |
+          cd shots && git init -q && git checkout -q -b agent-screens
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          echo "${GITHUB_SHA}" > commit.txt
+          git add -A && git commit -qm "Agent screens for ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" agent-screens
