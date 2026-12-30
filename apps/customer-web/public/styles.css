@@ -2647,3 +2647,6 @@ select.form-input { min-width: 124px; }
 @keyframes offcut { to { transform: translate(var(--s), 108vh) rotate(var(--r)); } }
 
 @media (prefers-reduced-motion: reduce) { .node.is-now button { animation: none; } .path::after, .spot-hole { transition: none; } }
+
+/* Two cards that share one column */
+.card-stack { display: grid; gap: 12px; align-content: start; min-width: 0; }

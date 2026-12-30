@@ -383,6 +383,7 @@
           <!-- TAB 3: QR POSTER & AGENT PAIRING -->
           <div id="tabQr" role="tabpanel" aria-labelledby="tabBtnQr" tabindex="0" class="dash-tab-pane" hidden style="padding: 20px;">
             <div class="grid-2">
+              <div class="card-stack">
               
               <!-- QR Poster Card -->
               <div class="card">
@@ -415,10 +416,25 @@
                 </div>
               </div>
 
+              <!-- A Wi-Fi printer and a phone, with no PC anywhere -->
+              <div class="card card--accent" id="androidApp">
+                <div class="card-header">
+                  <h4 class="card-title"><svg class="icon" aria-hidden="true"><use href="/icons.svg#smartphone"/></svg> Wi-Fi printer, no PC</h4>
+                </div>
+                <p>Our Android app finds the printer on your shop's Wi-Fi and prints orders to it. Install it on a phone that stays in the shop, sign in with this account, and open Printer. The same app on your own phone lets you follow the shop from anywhere.</p>
+                <a id="btnDownloadAndroid" href="https://api.printok.store/api/android-app" class="btn btn-primary btn-sm">
+                  <svg class="icon" aria-hidden="true"><use href="/icons.svg#download"/></svg> Download for Android
+                </a>
+                <p class="meta-text">
+                  Your phone will ask before installing an app from outside the Play Store. Works with AirPrint, Mopria and IPP printers, on Android 8 or later.
+                </p>
+              </div>
+              </div>
+
               <!-- Windows Agent Pairing Box -->
               <div class="card card--accent">
                 <div class="card-header">
-                  <h4 class="card-title"><svg class="icon" aria-hidden="true"><use href="/icons.svg#printer"/></svg> Windows Agent Configuration</h4>
+                  <h4 class="card-title"><svg class="icon" aria-hidden="true"><use href="/icons.svg#printer"/></svg> Printer on a cable, with a Windows PC</h4>
                 </div>
 
                 <div class="key-value-list">
@@ -437,7 +453,7 @@
                 </div>
 
                 <div class="grid-2" style="margin-top: 12px;">
-                  <a id="btnDownloadAgentExe" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+                  <a id="btnDownloadAgentExe" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
                     <svg class="icon" aria-hidden="true"><use href="/icons.svg#download"/></svg> Download Agent for Windows
                   </a>
                   <a id="btnDownloadAgentConfigFile" href="#" target="_blank" class="btn btn-secondary btn-sm">
@@ -472,7 +488,7 @@
                   <div class="pairing-header">
                     <div>
                       <div class="label-text">Paired Shop PCs</div>
-                      <div class="meta-text">Each PC gets its own key, so you can remove one without affecting the others.</div>
+                      <div class="meta-text">Each PC or phone gets its own key, so you can remove one without affecting the others.</div>
                     </div>
                     <button class="btn btn-primary btn-sm" id="btnPairAgent" type="button"><svg class="icon" aria-hidden="true"><use href="/icons.svg#link"/></svg> Pair New PC</button>
                   </div>
