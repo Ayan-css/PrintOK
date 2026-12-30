@@ -35,18 +35,9 @@ what that printer received (`android/tools/pages.py`) into pictures on the
 
 ## Releasing
 
-Android only installs an update signed with the same key as the copy already on
-the phone. Losing the key means every shop has to uninstall and set up again, so
-keep a copy somewhere safe, and never in this repository.
+The app needs one permanent signing key, kept out of this repository. How to make
+it, back it up, add it to GitHub and publish is in the README, under
+[Android app signing key](../README.md#android-app-signing-key).
 
-Two repository secrets turn publishing on:
-
-| Secret | What |
-| --- | --- |
-| `ANDROID_KEYSTORE_BASE64` | the keystore file, base64 encoded, with the key named `printok` |
-| `ANDROID_KEYSTORE_PASSWORD` | its password |
-
-With them, a push to `main` that touches the app publishes `PrintOk.apk` to the
-`android` release, which `/api/android-app` and the dashboard link to. Raise
-`versionCode` in `android/app/build.gradle.kts` for each release. Without them
-the build still runs and is signed with a throwaway key, for trying out only.
+Once it is set, a push to `main` that touches the app publishes `PrintOk.apk` to
+the `android` release, which `/api/android-app` links to.
