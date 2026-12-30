@@ -1,0 +1,11 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+[PrintOk] In-memory storage: everything is lost on restart. Local development only.
+[PrintOk Cloud API] Listening on http://localhost:4000 (WS: ws://localhost:4000/ws/agent)
+[PrintOk Recovery] Stale-job sweep every 60s.
+[PrintOk Retention] Unpaid documents kept 120m, paid-but-unprinted 168h.
+[S3 Storage] Deleted local stored document for job job_f4967a0539fc.pdf
+[S3 Storage] Deleted local stored document for job job_1e48910d7520.pdf
+[S3 Storage] Deleted local stored document for job job_af09aa621262.pdf
+[S3 Storage] Deleted local stored document for job job_8718a444ecbb.pdf
+[S3 Storage] Deleted local stored document for job job_8e42d1ddbfea.pdf
+[S3 Storage] Deleted local stored document for job job_5662c10aa633.pdf

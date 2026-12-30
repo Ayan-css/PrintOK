@@ -1,0 +1,157 @@
+Ignored Avahi state 2.
+localhost POST /ipp/print
+localhost Get-Printer-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Printer-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Printer-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Print-Job document-format="image/pwg-raster"
+localhost Print-Job successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Printer-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Printer-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Print-Job document-format="image/pwg-raster"
+localhost Print-Job successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Printer-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Printer-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Printer-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Print-Job document-format="image/pwg-raster"
+localhost Print-Job successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Printer-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Print-Job document-format="image/pwg-raster"
+localhost Print-Job successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Job-Attributes successful-ok
+localhost OK
+localhost Client closed connection.
+localhost POST /ipp/print
+localhost Get-Printer-Attributes successful-ok
+localhost OK
+localhost Client closed connection.

@@ -1,0 +1,24 @@
+
+> printok-monorepo@0.1.0 build
+> npm run build --workspace=@printok/shared-types && npm run build --workspace=@printok/api
+
+
+> @printok/shared-types@0.1.0 build
+> tsc
+
+
+> @printok/api@0.1.0 build
+> npm --prefix ../../packages/shared-types run build && prisma generate && tsc
+
+
+> @printok/shared-types@0.1.0 build
+> tsc
+
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v6.19.3) to ./node_modules/@prisma/client in 137ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Need your database queries to be 1000x faster? Accelerate offers you that and more: https://pris.ly/tip-2-accelerate
+

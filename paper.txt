@@ -1,0 +1,15 @@
+1-printok_test_page.pwg page 1/1: 2480x3508 at 300 dpi, colour, one side, feed 1,1, iso_a4_210x297mm
+2-printok_poster.pwg page 1/1: 2480x3508 at 300 dpi, colour, one side, feed 1,1, iso_a4_210x297mm
+3-_008_project_report_pdf.pwg page 1/3: 2480x3508 at 300 dpi, colour, both sides, feed 1,1, iso_a4_210x297mm
+3-_008_project_report_pdf.pwg page 2/3: 2480x3508 at 300 dpi, colour, both sides, feed -1,-1, iso_a4_210x297mm
+3-_008_project_report_pdf.pwg page 3/3: 2480x3508 at 300 dpi, colour, both sides, feed 1,1, iso_a4_210x297mm
+4-_008_project_report_pdf.pwg page 1/3: 2480x3508 at 300 dpi, colour, both sides, feed 1,1, iso_a4_210x297mm
+4-_008_project_report_pdf.pwg page 2/3: 2480x3508 at 300 dpi, colour, both sides, feed -1,-1, iso_a4_210x297mm
+4-_008_project_report_pdf.pwg page 3/3: 2480x3508 at 300 dpi, colour, both sides, feed 1,1, iso_a4_210x297mm
+total 1444
+drwxr-xr-x  2 runner runner   4096 Dec 30 03:36 .
+drwxrwxrwt 17 root   root     4096 Dec 30 03:32 ..
+-rw-r--r--  1 runner runner 482827 Dec 30 03:35 1-printok_test_page.pwg
+-rw-r--r--  1 runner runner 336008 Dec 30 03:36 2-printok_poster.pwg
+-rw-r--r--  1 runner runner 323393 Dec 30 03:36 3-_008_project_report_pdf.pwg
+-rw-r--r--  1 runner runner 323393 Dec 30 03:36 4-_008_project_report_pdf.pwg

@@ -1,0 +1,16 @@
+
+store.printok.remote.WalkThroughTest:.
+
+Time: 259.648
+
+OK (1 test)
+
+
+Starting: Intent { cmp=store.printok.app/store.printok.remote.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: store.printok.app/store.printok.remote.MainActivity
+TotalTime: 1804
+WaitTime: 1808
+Complete
+release is running
