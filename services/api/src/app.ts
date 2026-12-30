@@ -1939,7 +1939,7 @@ export function createApp(
       }
 
       return res.json({
-        jobs: jobs.slice(0, limit),
+        jobs: req.query.view === 'remote' ? jobs.slice(0, limit).map(remoteJobView) : jobs.slice(0, limit),
         // Counted after the month filter but before status and search, so the
         // tabs say how many are in each bucket *right now* rather than how many
         // survived the box the merchant is currently typing in.

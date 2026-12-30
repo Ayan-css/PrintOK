@@ -1,0 +1,97 @@
+name: Android remote
+
+# Builds the owner's Android app, then walks through it on a real Android with
+# the real API running beside it. The pictures and the app go to their own branch.
+on:
+  push:
+    branches: [main, 'android-**']
+    paths: ['android/**', '.github/workflows/android-remote.yml', 'services/api/src/**', 'packages/shared-types/src/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-remote-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      SIGNED: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build and test
+        shell: bash
+        working-directory: android
+        run: |
+          mkdir -p ../shots
+          set -o pipefail
+          ./gradlew --console=plain testDebugUnitTest assembleDebug assembleDebugAndroidTest 2>&1 | tee ../shots/build.txt | tail -80
+
+      - name: The release, signed with the shop key when there is one
+        shell: bash
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ "$SIGNED" = true ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/printok.jks"
+            export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/printok.jks"
+          fi
+          set -o pipefail
+          ./gradlew --console=plain assembleRelease 2>&1 | tee ../shots/release.txt | tail -40
+          cp app/build/outputs/apk/release/app-release.apk ../shots/PrintOkRemote.apk
+          ls -la ../shots
+
+      - name: Start the API and a shop
+        shell: bash
+        run: |
+          npm ci --no-audit --no-fund > /dev/null
+          npm run build > shots/api-build.txt 2>&1 || { tail -30 shots/api-build.txt; exit 1; }
+          (cd services/api && NODE_ENV=development JWT_SECRET=$(openssl rand -hex 24) AGENT_PAIRING_SECRET=$(openssl rand -hex 24) PORT=4000 \
+            API_BASE_URL=http://localhost:4000 PUBLIC_WEB_URL=http://localhost:3000 AUTH_RATE_LIMIT_PER_MINUTE=1000 API_RATE_LIMIT_PER_MINUTE=100000 \
+            nohup node dist/server.js > ../../shots/api.txt 2>&1 &)
+          for i in $(seq 30); do curl -s localhost:4000/health > /dev/null && break; sleep 1; done
+          password="Aa1$(openssl rand -hex 12)"
+          echo "PASSWORD=$password" >> "$GITHUB_ENV"
+          nohup node android/tools/test-shop.mjs "$password" > shots/shop.txt 2>&1 &
+          for i in $(seq 30); do grep -q ready shots/shop.txt && break; sleep 1; done
+          cat shots/shop.txt; grep -q ready shots/shop.txt
+
+      - name: Let the emulator use the processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      - name: Walk through it
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash android/tools/walk-through.sh
+
+      - name: Keep the pictures on their own branch
+        if: always()
+        shell: bash
+        run: |
+          cd shots && git init -q && git checkout -q -b android-screens
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          echo "${GITHUB_SHA}" > commit.txt
+          git add -A && git commit -qm "Android screens for ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" android-screens

@@ -5,7 +5,8 @@ name: Agent screens
 # is loaded, not when it is compiled, so this is a test as much as a gallery.
 on:
   push:
-    branches: ['desktop-agent-**']
+    branches: ['desktop-agent-**', 'android-**']
+    paths: ['agent/**', '.github/workflows/agent-screens.yml']
   workflow_dispatch:
 
 permissions:
