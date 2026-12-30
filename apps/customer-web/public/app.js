@@ -9,6 +9,16 @@ document.addEventListener('DOMContentLoaded', () => {
       ? 'http://localhost:4000'
       : 'https://api.printok.store');
 
+  // The Android download, once there is a file behind it. Until then the card
+  // says so, rather than offering a link to nothing.
+  const btnAndroid = document.getElementById('btnDownloadAndroid');
+  if (btnAndroid) {
+    fetch(`${API_BASE}/api/android-app/status`).then((r) => r.json()).then(({ available }) => {
+      btnAndroid.hidden = !available;
+      document.getElementById('androidSoon').hidden = !!available;
+    }).catch(() => {});
+  }
+
   /** Toggle a password field between masked and readable, update icon + aria. */
   function wirePasswordReveal(btnId, inputId) {
     const btn = document.getElementById(btnId);

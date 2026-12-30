@@ -3786,10 +3786,25 @@ export function createApp(
     }
   });
 
+  const androidAppUrl = () => process.env.ANDROID_APP_URL
+    || `https://github.com/${process.env.PRINT_AGENT_REPO || 'Ayan-css/PrintOK'}/releases/download/android/PrintOk.apk`;
+
   /** The Android app: the shop's remote, and its printer when that is on the Wi-Fi. */
-  app.get('/api/android-app', (_req: Request, res: Response) => {
-    const githubRepo = process.env.PRINT_AGENT_REPO || 'Ayan-css/PrintOK';
-    return res.redirect(process.env.ANDROID_APP_URL || `https://github.com/${githubRepo}/releases/download/android/PrintOk.apk`);
+  app.get('/api/android-app', (_req: Request, res: Response) => res.redirect(androidAppUrl()));
+
+  /**
+   * Whether there is an app to download. The site shows its download buttons only
+   * when there is, so publishing the file is all it takes to switch them on.
+   */
+  app.get('/api/android-app/status', async (_req: Request, res: Response) => {
+    let available = false;
+    try {
+      // GitHub answers a file that exists with a redirect, and a missing one with 404.
+      const file = await fetch(androidAppUrl(), { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(5000) });
+      available = file.status < 400;
+    } catch { /* could not ask: no button is better than a broken one */ }
+    res.set('Cache-Control', 'public, max-age=60');
+    return res.json({ available });
   });
 
   /**

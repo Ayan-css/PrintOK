@@ -517,6 +517,28 @@ test('PrintOk API Endpoints Integration Test', async (t) => {
     assert.strictEqual(crossShop.status, 403, 'one shop must not read another');
   });
 
+  await t.test('the Android download is offered only when the file is there', async () => {
+    const http = await import('node:http');
+    let status = 404;
+    const host = http.createServer((_q, r) => { r.statusCode = status; if (status === 302) r.setHeader('location', '/elsewhere'); r.end(); });
+    await new Promise<void>((done) => host.listen(0, done));
+    const before = process.env.ANDROID_APP_URL;
+    process.env.ANDROID_APP_URL = `http://127.0.0.1:${(host.address() as any).port}/PrintOk.apk`;
+    try {
+      const ask = async () => (await (await fetch(`${baseUrl}/api/android-app/status`)).json() as any).available;
+      assert.strictEqual(await ask(), false, 'a missing file must not be offered');
+      status = 302;
+      assert.strictEqual(await ask(), true, 'GitHub redirects to a file that exists');
+      const link = await fetch(`${baseUrl}/api/android-app`, { redirect: 'manual' });
+      assert.strictEqual(link.headers.get('location'), process.env.ANDROID_APP_URL);
+      await new Promise((done) => { host.closeAllConnections(); host.close(done); });
+      assert.strictEqual(await ask(), false, 'no answer means no button');
+    } finally {
+      if (before === undefined) delete process.env.ANDROID_APP_URL; else process.env.ANDROID_APP_URL = before;
+      host.close();
+    }
+  });
+
   await t.test('10. Agent Installer Endpoint redirects to release binary', async () => {
     const res = await fetch(`${baseUrl}/api/agent-installer`, { redirect: 'manual' });
     assert.strictEqual(res.status, 302);

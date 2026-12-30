@@ -170,6 +170,16 @@
     watcher.observe(line);
   }
 
+  /** The app's download link, once there is a file behind it. */
+  async function offerAndroid() {
+    const line = document.getElementById('getAndroid');
+    if (!line) return;
+    try {
+      const { available } = await (await fetch(`${API_BASE}/api/android-app/status`)).json();
+      line.hidden = !available;
+    } catch { /* leave it hidden */ }
+  }
+
   /** Renders the contact address from the shared site config. */
   function renderContactEmail() {
     if (!CONTACT_EMAIL) return; // the markup already links to /contact
@@ -264,5 +274,6 @@
     wireContactForm();
     wireReceipt();
     watchStatus();
+    offerAndroid();
   });
 })();

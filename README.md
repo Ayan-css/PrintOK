@@ -406,7 +406,8 @@ Then delete the text copy: `rm printok-base64.txt`.
 **5. Publish.** On GitHub: Actions, then Android app, then Run workflow, on
 `main`. When it passes, `PrintOk.apk` is in the release named
 [PrintOk for Android](https://github.com/Ayan-css/PrintOK/releases/tag/android).
-After that, each push to `main` that touches the app or the API publishes it
+The site's download buttons
+appear by themselves within a minute or so of that file existing. After that, each push to `main` that touches the app or the API publishes it
 again. For a new version, raise `versionCode` and `versionName` in
 `android/app/build.gradle.kts` first.
 
