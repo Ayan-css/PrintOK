@@ -5,6 +5,10 @@ id=store.printok.remote
 adb install -r -t android/app/build/outputs/apk/debug/app-debug.apk
 adb install -r -t android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell pm grant $id android.permission.POST_NOTIFICATIONS
+# A build machine's phone is slow, and its own apps complain about that over ours.
+adb shell settings put global hide_error_dialogs 1
+sleep 20
+adb shell input keyevent KEYCODE_HOME
 adb shell settings put secure show_ime_with_hard_keyboard 0
 adb logcat -c
 adb shell am instrument -w -e password "$PASSWORD" $id.test/androidx.test.runner.AndroidJUnitRunner | tee shots/walk.txt
