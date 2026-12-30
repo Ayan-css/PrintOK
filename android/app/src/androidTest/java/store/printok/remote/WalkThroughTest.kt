@@ -54,12 +54,10 @@ class WalkThroughTest {
         val boxes = { phone.findObjects(By.clazz("android.widget.EditText")) }
         boxes()[0].text = "owner@example.com"
         boxes()[1].text = "not the password"
-        phone.pressBack()
         tap("Sign in")
         see("Incorrect email or password")
         shot("sign-in-wrong")
         boxes()[1].text = password
-        phone.pressBack()
         tap("Sign in")
 
         // The shop as it is.
