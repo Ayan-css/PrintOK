@@ -517,6 +517,19 @@ test('customer web routing', async (t) => {
     assert.doesNotMatch(html, /testimonial|trusted by|happy (shops|customers)|\d+\+ shops|★/i);
   });
 
+  await t.test('the opening shutter can never be left shut over the page', async () => {
+    const html = readPublic('index.html'), css = readPublic('landing.css');
+    // Off until a script turns it on, so a page without scripts has no shutter.
+    assert.match(css, /\.opening \{ display: none; \}/);
+    assert.match(css, /animation: shutter-up \d+ms linear forwards/, 'it opens by itself, with no script');
+    assert.ok(Number(css.match(/shutter-up (\d+)ms/)[1]) <= 2000, 'it is over within two seconds');
+    // A customer scanning a poster is sent on before it, and less motion means none.
+    const head = html.slice(0, html.indexOf('</head>'));
+    assert.ok(head.indexOf("location.replace('/print'") < head.indexOf("classList.add('is-opening')"));
+    assert.match(head, /prefers-reduced-motion: reduce/);
+    assert.match(head, /sessionStorage\.getItem\('printok_opened'\)/);
+  });
+
   await t.test('a plan chosen on the pricing table is still chosen at sign-up', async () => {
     assert.match(readPublic('landing.js'), /\/register\?plan=\$\{/);
     assert.match(readPublic('app.js'), /URLSearchParams\(location\.search\)\.get\('plan'\)/);

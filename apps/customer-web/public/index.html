@@ -16,7 +16,17 @@
     (function () {
       var params = new URLSearchParams(location.search);
       var printer = params.get('printer');
-      if (printer) location.replace('/print' + location.search + location.hash);
+      if (printer) { location.replace('/print' + location.search + location.hash); return; }
+
+      // The shutter goes up once per visit, at the top of the page, and never
+      // for someone who asked their device for less motion. Everything that
+      // moves is in landing.css; without this class there is no shutter at all.
+      try {
+        if (location.hash || sessionStorage.getItem('printok_opened')) return;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        sessionStorage.setItem('printok_opened', '1');
+        document.documentElement.classList.add('is-opening');
+      } catch (e) { /* storage is off: show the page straight away */ }
     })();
   </script>
 
@@ -35,6 +45,35 @@
 </head>
 <body data-scene="scroll">
   <script src="/scene.js"></script>
+
+  <!-- The shop's shutter, closed over the page until it rolls up. -->
+  <div class="opening" id="opening" aria-hidden="true">
+    <div class="opening-shutter">
+      <svg class="opening-mark" viewBox="8 2 48 60"><path fill="#fff" fill-rule="evenodd" d="M16 3h32a7 7 0 0 1 7 7v32a7 7 0 0 1-7 7H19v9a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V10a7 7 0 0 1 7-7zM21 13a2 2 0 0 0-2 2v22a2 2 0 0 0 2 2h22a2 2 0 0 0 2-2V15a2 2 0 0 0-2-2z"/><rect class="opening-lamp" x="24.5" y="18.5" width="15" height="15" rx="2.5"/></svg>
+      <div class="opening-rail"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var root = document.documentElement, opening = document.getElementById('opening');
+      if (!root.classList.contains('is-opening')) { opening.remove(); return; }
+      var hurry = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+      // Any sign of impatience, and the rest of it goes by at five times the speed.
+      function skip() {
+        if (!document.getAnimations) return done();
+        document.getAnimations().forEach(function (a) {
+          var el = a.effect && a.effect.target;
+          if (el && (opening.contains(el) || el.classList.contains('char'))) a.playbackRate = 5;
+        });
+      }
+      function done() {
+        hurry.forEach(function (type) { window.removeEventListener(type, skip); });
+        opening.remove();
+      }
+      hurry.forEach(function (type) { window.addEventListener(type, skip, { passive: true }); });
+      opening.addEventListener('animationend', function (e) { if (e.animationName === 'shutter-up') done(); });
+    })();
+  </script>
 
   <header class="top">
     <div class="grid">
