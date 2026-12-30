@@ -3,6 +3,12 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
 
+# The portfolio shows the home page running in a small player. Only that page,
+# and only there: everything that takes payment or needs a login stays blocked.
+/
+  ! X-Frame-Options
+  Content-Security-Policy: frame-ancestors 'self' https://ayanansari.vercel.app
+
 /dashboard
   X-Frame-Options: DENY
 
