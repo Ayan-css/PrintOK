@@ -58,8 +58,10 @@ class Papers(private val c: Context) {
 
     fun poster(shop: String, code: Bitmap, address: String): File = page("poster.pdf") {
         drawRect(0f, 0f, 595f, 232f, fill(0xFF000000.toInt()))
-        words("Print here from your phone", 52f, 42f, display, 0xFFFFFFFF.toInt(), centre = true)
-        words(shop, 166f, 22f, display, 0xFFFFFFFF.toInt(), centre = true)
+        val under = words("Print here\nfrom your phone", 34f, 46f, display, 0xFFFFFFFF.toInt(), centre = true)
+        // One line, however long the name over the door is.
+        val name = TextPaint().apply { typeface = display; textSize = 24f }
+        words(shop, under + 16, minOf(24f, 24f * 499 / name.measureText(shop).coerceAtLeast(1f)) * 0.99f, display, 0xFFFFFFFF.toInt(), centre = true)
         // No smoothing: a code is squares, and a blurred one is a code that fails in bad light.
         drawBitmap(code, null, RectF(147.5f, 262f, 447.5f, 562f), Paint().apply { isFilterBitmap = false; isAntiAlias = false })
         var y = 588f

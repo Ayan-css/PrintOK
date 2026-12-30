@@ -537,10 +537,7 @@ public class PrintAgentWorker : BackgroundService
     }
 
     /// <summary>Pages the customer chose, not pages in the file.</summary>
-    private static int PagesPrinted(PrintJob job) =>
-        PrintOptions.ParsePageRange(job.PageRange)?.Count(p => p <= Math.Max(1, job.PageCount)) is > 0 and var chosen
-            ? chosen
-            : Math.Max(1, job.PageCount);
+    private static int PagesPrinted(PrintJob job) => Math.Max(1, job.PageCount);
 
     /// <summary>
     /// Job payloads arrive either inline as a base64 data URI (local storage mode) or as

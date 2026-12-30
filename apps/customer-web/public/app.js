@@ -629,6 +629,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const btnDownloadAgentConfig = document.getElementById('btnDownloadAgentConfig');
 
             if (btnDownloadAgentExe) btnDownloadAgentExe.href = `${API_BASE}/api/agent-installer`;
+            const btnDownloadAndroid = document.getElementById('btnDownloadAndroid');
+            if (btnDownloadAndroid) btnDownloadAndroid.href = `${API_BASE}/api/android-app`;
             if (btnDownloadAgentConfig) {
               // Authorised per click, not a standing URL. See downloadAgentConfig.
               btnDownloadAgentConfig.removeAttribute('href');

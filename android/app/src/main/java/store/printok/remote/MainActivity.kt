@@ -52,6 +52,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             val ui by model.ui.collectAsStateWithLifecycle()
+            // Kept here, so setting up a printer comes back to the page it started from.
+            var tab by rememberSaveable { mutableStateOf(Tab.Shop) }
             PrintOkTheme(ui.look) {
                 val dark = LocalPalette.current.dark
                 // Every page starts with the night, so the clock and battery are always white.
@@ -66,7 +68,7 @@ class MainActivity : ComponentActivity() {
                 when {
                     !ui.signedIn -> SignInScreen(ui, model)
                     finding != null -> FindScreen(finding, ui, model)
-                    else -> Remote(ui, model)
+                    else -> Remote(ui, model, tab) { tab = it }
                 }
             }
         }
@@ -81,20 +83,19 @@ private enum class Tab(val label: String, @DrawableRes val icon: Int) {
 }
 
 @Composable
-private fun Remote(ui: Ui, model: RemoteModel) {
-    var tab by rememberSaveable { mutableStateOf(Tab.Shop) }
+private fun Remote(ui: Ui, model: RemoteModel, tab: Tab, onTab: (Tab) -> Unit) {
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     val news = remember { SnackbarHostState() }
     val owner = LocalLifecycleOwner.current
 
     LaunchedEffect(owner) { owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.follow() } }
     LaunchedEffect(Unit) { model.news.collect { news.currentSnackbarData?.dismiss(); news.showSnackbar(it) } }
-    BackHandler(tab != Tab.Shop) { tab = Tab.Shop }
+    BackHandler(tab != Tab.Shop) { onTab(Tab.Shop) }
 
     Scaffold(
         containerColor = LocalPalette.current.page,
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
-        bottomBar = { Tabs(tab, ui.shop?.let { it.cash.size + it.held.size } ?: 0) { tab = it } },
+        bottomBar = { Tabs(tab, ui.shop?.let { it.cash.size + it.held.size } ?: 0, onTab) },
         snackbarHost = {
             SnackbarHost(news) { data ->
                 Snackbar(Modifier.padding(16.dp), shape = RoundedCornerShape(12.dp), containerColor = LocalPalette.current.ink) {
@@ -105,7 +106,7 @@ private fun Remote(ui: Ui, model: RemoteModel) {
     ) { bottom ->
         Box(Modifier.fillMaxSize()) {
             when (tab) {
-                Tab.Shop -> ShopScreen(ui, model, bottom, { open = it.id }, { tab = Tab.Orders }) { tab = Tab.Printer }
+                Tab.Shop -> ShopScreen(ui, model, bottom, { open = it.id }, { onTab(Tab.Orders) }) { onTab(Tab.Printer) }
                 Tab.Orders -> OrdersScreen(ui, model, bottom) { open = it.id }
                 Tab.Printer -> PrinterScreen(ui, model, bottom)
                 Tab.More -> MoreScreen(ui, model, bottom)

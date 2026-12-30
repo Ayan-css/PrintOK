@@ -2044,7 +2044,7 @@ export function createApp(
         today: {
           orders: today.length,
           printed: printed.length,
-          pages: printed.reduce((n, j) => n + billablePages(j.pageRange, j.pageCount) * j.copies, 0),
+          pages: printed.reduce((n, j) => n + j.pageCount * j.copies, 0),
           valueInCents: printed.reduce((n, j) => n + j.totalPriceInCents, 0),
         },
         cash: views.filter((v) => v.actions.includes('approve')),
@@ -3784,6 +3784,12 @@ export function createApp(
     } catch (err: any) {
       return res.status(500).json({ error: err.message });
     }
+  });
+
+  /** The Android app: the shop's remote, and its printer when that is on the Wi-Fi. */
+  app.get('/api/android-app', (_req: Request, res: Response) => {
+    const githubRepo = process.env.PRINT_AGENT_REPO || 'Ayan-css/PrintOK';
+    return res.redirect(process.env.ANDROID_APP_URL || `https://github.com/${githubRepo}/releases/download/android/PrintOk.apk`);
   });
 
   /**
