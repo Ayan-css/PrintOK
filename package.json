@@ -9,6 +9,7 @@
     "packages/*"
   ],
   "scripts": {
+    "stamp": "node scripts/stamp-assets.mjs",
     "dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev -c wrangler.jsonc -c services/realtime/wrangler.jsonc",
     "build": "npm run build --workspace=@printok/shared-types && npm run build --workspace=@printok/api",
     "deploy": "npm run build && npm run deploy:ci",
