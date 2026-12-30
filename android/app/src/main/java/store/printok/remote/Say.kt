@@ -1,6 +1,5 @@
 package store.printok.remote
 
-import java.text.NumberFormat
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -10,13 +9,12 @@ import java.util.Locale
 
 /** How the app says money, time and orders, in one place. */
 object Say {
-    private val india = Locale("en", "IN")
-
+    /** Grouped the Indian way by hand, because the platform does it on some phones and not on others. */
     fun rupees(paise: Int): String {
-        val n = NumberFormat.getNumberInstance(india)
-        n.minimumFractionDigits = if (paise % 100 == 0) 0 else 2
-        n.maximumFractionDigits = n.minimumFractionDigits
-        return "₹" + n.format(paise / 100.0)
+        val whole = (paise / 100).toString()
+        val head = whole.dropLast(3)
+        val grouped = if (head.isEmpty()) whole else head.reversed().chunked(2).joinToString(",").reversed() + "," + whole.takeLast(3)
+        return "₹" + grouped + if (paise % 100 == 0) "" else ".%02d".format(paise % 100)
     }
 
     fun count(n: Int, one: String, many: String = one + "s") = "$n ${if (n == 1) one else many}"
