@@ -34,6 +34,9 @@ public record PrintJob(
     [property: JsonPropertyName("totalPriceInCents")] int? TotalPriceInCents = null
 );
 
+/// <summary>The part of several answers that says whether the shop has paused printing.</summary>
+public record PauseAnswer([property: JsonPropertyName("pausedUntil")] DateTimeOffset? PausedUntil);
+
 public record AgentPollResponse(
     [property: JsonPropertyName("jobs")] List<PrintJob> Jobs,
     /// <summary>
@@ -43,7 +46,9 @@ public record AgentPollResponse(
     /// busy the counter is. Defaults to "none" so a server that does not send
     /// it, or an older one, changes nothing.
     /// </summary>
-    [property: JsonPropertyName("separator")] string? Separator = null
+    [property: JsonPropertyName("separator")] string? Separator = null,
+    /// <summary>Set while the shop has paused printing, from here or from its phone.</summary>
+    [property: JsonPropertyName("pausedUntil")] DateTimeOffset? PausedUntil = null
 );
 
 public record AgentUpdateStatusDto(

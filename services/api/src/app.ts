@@ -35,6 +35,7 @@ import {
   parseOrientation, parsePageRange, billablePages,
   AUTO_PRINT_MODES, SEPARATOR_MODES, shouldPrintSeparator,
   bucketForState, countJobBuckets, jobMatchesSearch,
+  activePause, MAX_PAUSE_MINUTES,
 } from '@printok/shared-types';
 import {
   hashPassword, verifyPassword, validatePasswordStrength,
@@ -1949,6 +1950,157 @@ export function createApp(
         ),
         total: jobs.length,
       });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  // ------------------------------------------------------------- shop remote ---
+
+  /** An order as the shop's phone shows it, with what can be done about it. */
+  function remoteJobView(job: PrintJob) {
+    const awaiting = job.printState === PrintState.AwaitingPayment;
+    // Never opened online checkout, so the customer is coming to the counter.
+    const isCash = awaiting && !job.razorpayOrderId;
+    return {
+      id: job.id,
+      printerId: job.printerId,
+      tokenNumber: job.tokenNumber ?? null,
+      fileName: job.fileName,
+      pageCount: job.pageCount,
+      copies: job.copies,
+      isColor: job.isColor,
+      isDuplex: job.isDuplex ?? false,
+      paperSize: job.paperSize ?? null,
+      totalPriceInCents: job.totalPriceInCents,
+      customerName: job.customerName ?? null,
+      printState: job.printState,
+      paymentState: job.paymentState,
+      bucket: bucketForState(job.printState),
+      problem: job.errorMessage ?? null,
+      createdAt: job.createdAt,
+      printedAt: job.printedAt ?? null,
+      actions: isCash ? ['approve', 'decline']
+        : job.printState === PrintState.HeldForRelease ? ['release', 'decline']
+        : [PrintState.Queued, PrintState.RequiresShopAction].includes(job.printState) ? ['decline']
+        : [],
+    };
+  }
+
+  /**
+   * Everything the shop's phone shows, in one answer.
+   *
+   * One request rather than five: the phone asks every few seconds, often on a
+   * poor connection, and five answers arriving at different moments can say that
+   * an order is both waiting for cash and printed.
+   */
+  app.get('/api/shops/:shopId/remote', async (req: Request, res: Response) => {
+    const merchant = await authenticateMerchant(req, res);
+    if (!merchant) return;
+
+    try {
+      const { shopId } = req.params;
+      const now = new Date();
+
+      // "Today" is the shop's day and this server runs on UTC, so the phone says
+      // how far ahead it is. India is +330.
+      const offset = Math.max(-720, Math.min(840, Number(req.query.utcOffsetMinutes) || 0)) * 60_000;
+      const local = new Date(now.getTime() + offset);
+      const startOfDay = new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()) - offset);
+      const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+
+      const [shop, user, printers, jobs, stuck] = await Promise.all([
+        storage.getShop(shopId),
+        storage.getMerchantUser(merchant.sub),
+        storage.listPrintersForShop(shopId),
+        storage.getShopJobsSince(shopId, dayAgo),
+        storage.getJobsRequiringAction(shopId, 20),
+      ]);
+      const telemetry = await Promise.all(printers.map((p) => storage.getPrinterTelemetry(p.id)));
+
+      const today = jobs.filter((j) => new Date(j.createdAt) >= startOfDay);
+      const printed = today.filter((j) => PRINTED_STATES.has(j.printState));
+      const waiting = jobs.filter((j) => j.printState === PrintState.Queued);
+      const views = jobs.map(remoteJobView);
+
+      return res.json({
+        serverTime: now.toISOString(),
+        shop: { id: shopId, name: shop?.name ?? 'Your shop' },
+        user: { name: user?.name ?? null, email: merchant.email, role: user?.role ?? merchant.role },
+        printers: printers.map((p, i) => ({
+          id: p.id,
+          name: p.printerName,
+          isOnline: telemetry[i].isOnline,
+          lastSeen: telemetry[i].lastHeartbeat || null,
+          paperStatus: telemetry[i].paperStatus ?? 'UNKNOWN',
+          pausedUntil: activePause(p, now),
+          waiting: waiting.filter((j) => j.printerId === p.id).length,
+        })),
+        today: {
+          orders: today.length,
+          printed: printed.length,
+          pages: printed.reduce((n, j) => n + billablePages(j.pageRange, j.pageCount) * j.copies, 0),
+          valueInCents: printed.reduce((n, j) => n + j.totalPriceInCents, 0),
+        },
+        cash: views.filter((v) => v.actions.includes('approve')),
+        held: views.filter((v) => v.actions.includes('release')),
+        attention: [
+          ...stuck.map(remoteJobView),
+          ...views.filter((v) => v.printState === PrintState.Failed),
+        ],
+        printing: views.filter((v) =>
+          [PrintState.Assigned, PrintState.Downloading, PrintState.Printing].includes(v.printState)),
+        recent: views.slice(0, 30),
+      });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /** Wakes the PC so waiting orders print now and not at its next poll. */
+  async function wakeAgent(printerId: string) {
+    const [next] = await storage.getPendingJobsForPrinter(printerId);
+    if (next && wsServer) wsServer.notifyJobQueued(next);
+  }
+
+  /** How long to hold printing. No figure means as long as a pause may last. */
+  function pauseEnd(minutes: unknown): Date | undefined {
+    const asked = minutes === undefined || minutes === null ? MAX_PAUSE_MINUTES : Number(minutes);
+    if (!Number.isFinite(asked) || asked < 1) return undefined;
+    return new Date(Date.now() + Math.min(asked, MAX_PAUSE_MINUTES) * 60_000);
+  }
+
+  /**
+   * Pauses or resumes one printer from the shop's phone or dashboard. Staff may
+   * do it too: it is the counter's call, it costs nothing and it undoes itself.
+   */
+  app.post('/api/printers/:printerId/:decision(pause|resume)', async (req: Request, res: Response) => {
+    try {
+      const ctx = await authorizePrinter(req, res);
+      if (!ctx) return;
+
+      const pausing = req.params.decision === 'pause';
+      const until = pausing ? pauseEnd(req.body?.minutes) : null;
+      if (until === undefined) return res.status(400).json({ error: 'minutes must be a number of at least 1.' });
+
+      const printer = await storage.setPrinterPause(ctx.printer.id, until);
+      if (!pausing) await wakeAgent(ctx.printer.id);
+      return res.json({ printerId: ctx.printer.id, pausedUntil: printer ? activePause(printer) : null });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /** The same, from the Pause button on the shop's PC, so both show one state. */
+  app.post('/api/agent/pause', async (req: Request, res: Response) => {
+    try {
+      const identity = await authenticateAgent(storage, req, res);
+      if (!identity) return;
+      if (typeof req.body?.paused !== 'boolean') return res.status(400).json({ error: 'paused must be true or false.' });
+
+      const printer = await storage.setPrinterPause(identity.printerId, req.body.paused ? pauseEnd(undefined)! : null);
+      if (!req.body.paused) await wakeAgent(identity.printerId);
+      return res.json({ pausedUntil: printer ? activePause(printer) : null });
     } catch (err: any) {
       return res.status(500).json({ error: err.message });
     }
@@ -3891,7 +4043,8 @@ export function createApp(
 
       const { paperStatus } = req.body || {};
       const telemetry = await storage.recordHeartbeat(printer.id, paperStatus || 'OK');
-      return res.json({ success: true, telemetry });
+      const current = await storage.getPrinter(printer.id);
+      return res.json({ success: true, telemetry, pausedUntil: current ? activePause(current) : null });
     } catch (err: any) {
       return res.status(500).json({ error: err.message });
     }
@@ -4879,6 +5032,15 @@ export function createApp(
       // moves Queued -> Assigned, so a second agent polling concurrently is told
       // the job is taken rather than printing it a second time (PRD 11).
       const deviceId = identity.deviceId || (req.headers['x-agent-device-id'] as string) || printer.id;
+
+      // Held here rather than by the PC, so a pause from the shop's phone works
+      // whichever version of the agent is running, or how many of them.
+      const current = await storage.getPrinter(printer.id);
+      const pausedUntil = current ? activePause(current) : null;
+      if (pausedUntil) {
+        return res.json({ jobs: [], separator: 'none', pausedUntil } satisfies AgentPollResponse);
+      }
+
       const pendingJobs = await storage.getPendingJobsForPrinter(printer.id);
 
       // Whether a separator sheet belongs in front of these jobs, decided once

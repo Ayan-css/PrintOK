@@ -51,6 +51,14 @@ test('PrismaStorage (D1) integration', async (t) => {
     assert.strictEqual(pricing.colorSinglePerPageCents, 1000);
   });
 
+  await t.test('a pause is kept, and lifted', async () => {
+    const until = new Date(Date.now() + 60_000);
+    assert.strictEqual((await storage.setPrinterPause(printer.id, until))?.pausedUntil, until.toISOString());
+    assert.strictEqual((await storage.listPrintersForShop(shop.id))[0].pausedUntil, until.toISOString());
+    assert.strictEqual((await storage.setPrinterPause(printer.id, null))?.pausedUntil, undefined);
+    assert.strictEqual(await storage.setPrinterPause('prn_none', until), undefined);
+  });
+
   await t.test('rate card edits persist across reads', async () => {
     // Previously updateShopPricing returned the merged object without writing
     // it, so the merchant Rates Matrix appeared to save and then reverted.

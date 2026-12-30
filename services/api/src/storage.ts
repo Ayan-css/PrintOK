@@ -388,6 +388,8 @@ export interface IStorageProvider {
   listAgentFleet(): Promise<AgentFleetEntry[]>;
   /** Printers belonging to a shop, for the dashboard after sign-in. */
   listPrintersForShop(shopId: string): Promise<Printer[]>;
+  /** Holds printing until then; null lets it print again. */
+  setPrinterPause(printerId: string, until: Date | null): Promise<Printer | undefined>;
   /**
    * Rebuilds a printer's QR target and image against a new web base URL, for
    * printers registered while the public URL was misconfigured.
@@ -427,6 +429,8 @@ export interface IStorageProvider {
   reclaimStaleJobs(now?: Date): Promise<ReclaimResult>;
   /** Jobs currently waiting on a human decision (PRD 12). */
   getJobsRequiringAction(shopId: string, limit?: number): Promise<PrintJob[]>;
+  /** Every job created since then, newest first. */
+  getShopJobsSince(shopId: string, since: Date, limit?: number): Promise<PrintJob[]>;
   findJobByIdempotencyKey(key: string): Promise<PrintJob | undefined>;
   getIdempotencyRecord(key: string): Promise<StoredIdempotencyRecord | undefined>;
   saveIdempotencyRecord(record: StoredIdempotencyRecord): Promise<void>;
@@ -914,6 +918,17 @@ export class MemoryStorage implements IStorageProvider {
       }
     }
     return undefined;
+  }
+
+  public async setPrinterPause(printerId: string, until: Date | null): Promise<Printer | undefined> {
+    const printer = this.printers.get(printerId);
+    if (!printer) return undefined;
+    printer.pausedUntil = until?.toISOString();
+    return printer;
+  }
+
+  public async getShopJobsSince(shopId: string, since: Date, limit = 1000): Promise<PrintJob[]> {
+    return (await this.getRecentJobsForShop(shopId, limit)).filter((j) => new Date(j.createdAt) >= since);
   }
 
   public async listPrintersForShop(shopId: string): Promise<Printer[]> {

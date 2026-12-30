@@ -12,6 +12,7 @@ public class DeskTests
     private sealed class Server : HttpMessageHandler
     {
         private int _calls;
+        public Func<HttpRequestMessage, string> Body = _ => "{}";
         public Func<HttpRequestMessage, HttpStatusCode> Answer = _ => HttpStatusCode.ServiceUnavailable;
         public int Calls => Volatile.Read(ref _calls);
         public readonly List<string> Paths = new();
@@ -20,7 +21,7 @@ public class DeskTests
         {
             Interlocked.Increment(ref _calls);
             lock (Paths) Paths.Add(request.RequestUri?.AbsolutePath ?? "");
-            return Task.FromResult(new HttpResponseMessage(Answer(request)) { Content = new StringContent("{}") });
+            return Task.FromResult(new HttpResponseMessage(Answer(request)) { Content = new StringContent(Body(request), System.Text.Encoding.UTF8, "application/json") });
         }
 
         public HttpClient Client() => new(this, disposeHandler: false) { BaseAddress = new Uri("http://127.0.0.1:9") };
@@ -90,6 +91,44 @@ public class DeskTests
 
         Assert.Contains(seen, p => p.Contains("heartbeat"));
         Assert.DoesNotContain(seen, p => p.EndsWith("/jobs/pending") || p.EndsWith("/agent/jobs"));
+    }
+
+    [Fact]
+    public async Task Pause_is_one_button_on_the_PC_and_the_phone()
+    {
+        string? until = null;
+        var server = new Server { Answer = _ => HttpStatusCode.OK };
+        server.Body = r =>
+        {
+            if (r.RequestUri!.AbsolutePath == "/api/agent/pause")
+            {
+                bool pausing = r.Content!.ReadAsStringAsync().Result.Contains("true");
+                until = pausing ? DateTimeOffset.UtcNow.AddHours(12).ToString("O") : null;
+            }
+            string value = until is null ? "null" : $"\"{until}\"";
+            return $"{{\"jobs\":[],\"pausedUntil\":{value}}}";
+        };
+        var status = new AgentStatus();
+        var worker = new PrintAgentWorker(NullLogger<PrintAgentWorker>.Instance, new Factory(server), new Printer(), Settings("token"), status);
+        async Task Until(Func<bool> done) { for (int i = 0; i < 100 && !done(); i++) await Task.Delay(50); Assert.True(done()); }
+
+        await worker.StartAsync(default);
+        await Until(() => server.Calls > 2);
+
+        status.SetPaused(true);
+        await Until(() => until is not null && !status.PauseUnsent);
+        Assert.True(status.Paused);
+
+        until = null; // Resume, pressed on the phone.
+        await Until(() => !status.Paused);
+
+        until = DateTimeOffset.UtcNow.AddMinutes(30).ToString("O"); // And pause.
+        await Until(() => status.Paused && status.PausedUntil is not null);
+
+        status.SetPaused(false);
+        await Until(() => until is null && !status.PauseUnsent);
+        Assert.False(status.Paused);
+        await worker.StopAsync(default);
     }
 
     [Fact]

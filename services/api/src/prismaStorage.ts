@@ -119,6 +119,20 @@ export class PrismaStorage implements IStorageProvider {
     return printer ? this.mapPrinter(printer) : undefined;
   }
 
+  public async setPrinterPause(printerId: string, until: Date | null): Promise<Printer | undefined> {
+    const { count } = await this.prisma.printer.updateMany({ where: { id: printerId }, data: { pausedUntil: until } });
+    return count ? this.getPrinter(printerId) : undefined;
+  }
+
+  public async getShopJobsSince(shopId: string, since: Date, limit = 1000): Promise<PrintJob[]> {
+    const jobs = await this.prisma.printJob.findMany({
+      where: { shopId, createdAt: { gte: since } },
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+    });
+    return jobs.map((j) => this.mapPrintJob(j));
+  }
+
   public async listPrintersForShop(shopId: string): Promise<Printer[]> {
     const printers = await this.prisma.printer.findMany({
       where: { shopId },
@@ -2316,7 +2330,7 @@ export class PrismaStorage implements IStorageProvider {
 
   private mapPrinter(p: {
     id: string; shopId: string; printerName: string; qrTargetUrl: string;
-    qrCodeDataUrl: string; apiKey: string; status: string; createdAt: Date;
+    qrCodeDataUrl: string; apiKey: string; status: string; createdAt: Date; pausedUntil: Date | null;
   }): Printer {
     return {
       id: p.id,
@@ -2326,6 +2340,7 @@ export class PrismaStorage implements IStorageProvider {
       qrCodeDataUrl: p.qrCodeDataUrl,
       apiKey: p.apiKey,
       status: p.status as Printer['status'],
+      ...(p.pausedUntil ? { pausedUntil: p.pausedUntil.toISOString() } : {}),
       createdAt: p.createdAt.toISOString(),
     };
   }

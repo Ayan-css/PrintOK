@@ -335,8 +335,14 @@ public class PrintAgentWorker : BackgroundService
     public async Task PollAndProcessJobsAsync(CancellationToken cancellationToken)
     {
         // Left on the server, not collected and held: a job this PC has claimed
-        // is one no other PC in the shop can print.
-        if (_status?.Paused == true) return;
+        // is one no other PC in the shop can print. Once the server knows about
+        // the pause it hands out nothing, and asking it is how this PC learns
+        // that somebody pressed Resume on their phone.
+        if (_status?.PauseUnsent == true)
+        {
+            await SendPauseAsync(cancellationToken);
+            if (_status.PauseUnsent && _status.Paused) return;
+        }
 
         await _printing.WaitAsync(cancellationToken);
         try
@@ -346,6 +352,25 @@ public class PrintAgentWorker : BackgroundService
         finally
         {
             _printing.Release();
+        }
+    }
+
+    /// <summary>Tells the server about the button on this PC. Tried again at every poll until it answers.</summary>
+    private async Task SendPauseAsync(CancellationToken cancellationToken)
+    {
+        bool paused = _status!.Paused;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/agent/pause") { Content = JsonContent.Create(new { paused }) };
+            ApplyAuthHeaders(request);
+            using var response = await _httpClient.SendAsync(request, cancellationToken);
+            if (!response.IsSuccessStatusCode) return;
+            var answer = await response.Content.ReadFromJsonAsync<PauseAnswer>(cancellationToken: cancellationToken);
+            _status.AdoptPause(answer?.PausedUntil, answersButton: true);
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            _logger.LogWarning("The server has not been told that printing is {State} yet ({Message}).", paused ? "paused" : "resumed", ex.Message);
         }
     }
 
@@ -377,6 +402,7 @@ public class PrintAgentWorker : BackgroundService
         _status?.SetState(_status.PushConnected ? ConnectionState.Connected : ConnectionState.Degraded);
 
         var pollResult = await response.Content.ReadFromJsonAsync<AgentPollResponse>(cancellationToken: cancellationToken);
+        if (pollResult != null) _status?.AdoptPause(pollResult.PausedUntil);
         if (pollResult == null || pollResult.Jobs.Count == 0)
         {
             return;

@@ -30,7 +30,7 @@
     <AssemblyTitle>PrintOk</AssemblyTitle>
     <Product>PrintOk</Product>
     <Company>PrintOk</Company>
-    <Version>2.0.0</Version>
+    <Version>2.1.0</Version>
     <!-- DPI awareness is in app.manifest, where WPF reads it. -->
     <NoWarn>$(NoWarn);WFAC010</NoWarn>
   </PropertyGroup>

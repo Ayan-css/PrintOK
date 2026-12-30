@@ -143,7 +143,7 @@ public sealed class AgentServices : IAgentServices
         Status.ShopName = null;
         Status.ShopId = Status.PrinterId = Status.DeviceId = null;
         Status.TokenExpiresAt = null;
-        Status.SetPaused(false);
+        Status.ForgetPause();
         Status.SetState(ConnectionState.NotPaired, "This PC was disconnected from the shop here.");
         _log.LogInformation("Disconnected from the shop, from the window.");
     }

@@ -6366,6 +6366,86 @@ test('PrintOk API Endpoints Integration Test', async (t) => {
     assert.strictEqual(entry.targetId, shopToTest.shopId || shopToTest.id);
   });
 
+  await t.test("the shop's phone: one summary, cash decisions and pausing", async () => {
+    const json = { 'Content-Type': 'application/json' };
+    const signup = await fetch(`${baseUrl}/api/merchant/signup`, {
+      method: 'POST', headers: json,
+      body: JSON.stringify({ acceptTerms: true, shopName: 'Remote Prints', ownerEmail: 'remote@example.com', printerName: 'HP M404', password: 'RemoteOwner77xy' }),
+    });
+    assert.strictEqual(signup.status, 201);
+    const { token } = (await signup.json()) as any;
+    const auth = { ...json, Authorization: `Bearer ${token}` };
+    const me = (await (await fetch(`${baseUrl}/api/merchant/me`, { headers: auth })).json()) as any;
+    const printer = me.printers[0];
+    const agent = { ...json, 'x-agent-api-key': printer.apiKey };
+    const remote = async () => (await (await fetch(`${baseUrl}/api/shops/${me.shop.id}/remote?utcOffsetMinutes=330`, { headers: auth })).json()) as any;
+    const order = async (fileName: string) => ((await (await fetch(`${baseUrl}/api/print-jobs?autoApprove=false`, {
+      method: 'POST', headers: json,
+      body: JSON.stringify({ printerId: printer.id, fileName, fileBase64: Buffer.from('%PDF-1.4 remote').toString('base64'), copies: 2, isColor: false }),
+    })).json()) as any).job;
+
+    // Nobody else's shop, and nobody without a session.
+    assert.strictEqual((await fetch(`${baseUrl}/api/shops/${me.shop.id}/remote`)).status, 401);
+    assert.strictEqual((await fetch(`${baseUrl}/api/shops/${me.shop.id}/remote`, { headers: merchantAuth })).status, 403);
+
+    const before = await remote();
+    assert.strictEqual(before.shop.name, 'Remote Prints');
+    assert.strictEqual(before.printers[0].isOnline, false);
+    assert.strictEqual(before.printers[0].pausedUntil, null);
+    assert.ok(!JSON.stringify(before).includes(printer.apiKey), 'the phone has no use for the agent key');
+
+    await fetch(`${baseUrl}/api/agent/heartbeat`, { method: 'POST', headers: agent, body: JSON.stringify({ paperStatus: 'OUT_OF_PAPER' }) });
+    const first = await order('first.pdf');
+    const second = await order('second.pdf');
+    let now = await remote();
+    assert.strictEqual(now.printers[0].isOnline, true);
+    assert.strictEqual(now.printers[0].paperStatus, 'OUT_OF_PAPER');
+    assert.deepStrictEqual(now.cash.map((j: any) => j.id).sort(), [first.id, second.id].sort());
+    assert.deepStrictEqual(now.cash[0].actions, ['approve', 'decline']);
+    assert.strictEqual(now.today.orders, 2);
+
+    // Paused from the phone: the PC is told so and handed nothing, however old it is.
+    const pause = (body: object, headers: Record<string, string> = auth) => fetch(`${baseUrl}/api/printers/${printer.id}/pause`, { method: 'POST', headers, body: JSON.stringify(body) });
+    assert.strictEqual((await pause({}, json)).status, 401);
+    assert.strictEqual((await pause({}, { ...json, ...merchantAuth })).status, 404, 'another shop may not pause this printer');
+    assert.strictEqual((await pause({ minutes: 'soon' })).status, 400);
+    const paused = (await (await pause({ minutes: 30 })).json()) as any;
+    const left = new Date(paused.pausedUntil).getTime() - Date.now();
+    assert.ok(left > 29 * 60_000 && left <= 30 * 60_000);
+    // A pause always ends, even one asked to last a year.
+    const long = (await (await pause({ minutes: 525600 })).json()) as any;
+    assert.ok(new Date(long.pausedUntil).getTime() - Date.now() <= 12 * 3_600_000);
+
+    assert.strictEqual((await fetch(`${baseUrl}/api/print-jobs/${first.id}/manual-override`, { method: 'POST', headers: auth })).status, 200);
+    const pending = async () => (await (await fetch(`${baseUrl}/api/agent/jobs/pending`, { headers: agent })).json()) as any;
+    const held = await pending();
+    assert.deepStrictEqual(held.jobs, []);
+    assert.strictEqual(held.pausedUntil, long.pausedUntil);
+    now = await remote();
+    assert.strictEqual(now.printers[0].waiting, 1);
+
+    assert.strictEqual((await fetch(`${baseUrl}/api/printers/${printer.id}/resume`, { method: 'POST', headers: auth })).status, 200);
+    assert.deepStrictEqual((await pending()).jobs.map((j: any) => j.id), [first.id], 'the order was waiting, not lost');
+
+    // Paused at the PC, seen on the phone.
+    assert.strictEqual((await fetch(`${baseUrl}/api/agent/pause`, { method: 'POST', headers: json, body: '{"paused":true}' })).status, 401);
+    await fetch(`${baseUrl}/api/agent/pause`, { method: 'POST', headers: agent, body: JSON.stringify({ paused: true }) });
+    assert.ok((await remote()).printers[0].pausedUntil);
+    await fetch(`${baseUrl}/api/agent/pause`, { method: 'POST', headers: agent, body: JSON.stringify({ paused: false }) });
+    assert.strictEqual((await remote()).printers[0].pausedUntil, null);
+
+    assert.strictEqual((await fetch(`${baseUrl}/api/shops/${me.shop.id}/jobs/${second.id}/decline`, { method: 'POST', headers: auth, body: JSON.stringify({ reason: 'Not paid.' }) })).status, 200);
+    assert.deepStrictEqual((await remote()).cash, []);
+
+    for (const state of ['Printing', 'Printed']) {
+      await fetch(`${baseUrl}/api/agent/jobs/${first.id}/status`, { method: 'POST', headers: agent, body: JSON.stringify({ printState: state }) });
+    }
+    now = await remote();
+    assert.strictEqual(now.today.printed, 1);
+    assert.strictEqual(now.today.pages, 2);
+    assert.strictEqual(now.today.valueInCents, first.totalPriceInCents);
+  });
+
   server.close();
 });
 

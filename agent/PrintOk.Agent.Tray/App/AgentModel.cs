@@ -278,7 +278,9 @@ public sealed class AgentModel : INotifyPropertyChanged
             string which = string.IsNullOrWhiteSpace(job.Token) ? "an order" : job.Token!;
             return ($"Printing {which}", $"{job.FileName}, {Say.Count(job.Sides, "page")} in all.", "Printing");
         }
-        if (s.Paused) return ("Printing is paused", "Customers can still order. Their jobs wait until you resume.", "Paused");
+        if (s.Paused) return ("Printing is paused", s.PausedUntil is { } until
+            ? $"Customers can still order. Their jobs wait until you resume, or until {Say.Clock(until)}."
+            : "Customers can still order. Their jobs wait until you resume.", "Paused");
         if (s.State == ConnectionState.Starting) return ("Opening up", "Connecting to your shop.", "Connecting");
         if (PrinterFix is { } fix) return (PrinterState, fix, "Check the printer");
         return ("Ready to print", s.State == ConnectionState.Degraded

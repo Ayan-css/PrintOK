@@ -73,7 +73,8 @@ order does not print.
 
 **Pause printing** on Home, or in the icon's menu, holds new orders without
 closing the shop: customers can still order, and everything prints when you
-resume. A restart always resumes.
+resume. It is the same pause as the one in the Android app, so either can start or
+end it, and it ends by itself after 12 hours at most.
 
 **Closing the window does not stop it.** To actually stop it, choose **Quit** in
 the icon's menu. It asks first, because quitting takes the shop offline.
@@ -133,7 +134,7 @@ Double-click `WindowsPrintAgent.exe`. A console window opens and should log:
 
 ```
   ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-  ┃ PrintOk · print agent                                2.0.0 ┃
+  ┃ PrintOk · print agent                                2.1.0 ┃
   ┃ Windows · X64                                              ┃
   ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 

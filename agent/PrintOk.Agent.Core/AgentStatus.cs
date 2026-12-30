@@ -37,6 +37,8 @@ public sealed class AgentStatus
     private int _jobsFailed;
     private bool _pushConnected;
     private bool _paused;
+    private bool _pauseUnsent;
+    private DateTimeOffset? _pausedUntil;
     private JobRecord? _current;
 
     /// <summary>Raised whenever anything below changes, so the UI can repaint.</summary>
@@ -58,24 +60,59 @@ public sealed class AgentStatus
 
     /// <summary>
     /// Held by the shop: orders stay queued on the server and nothing is
-    /// collected. Never survives a restart, because a shop that opens in the
-    /// morning to a silent printer has no reason to suspect a button pressed
-    /// yesterday.
+    /// collected. The server keeps the pause, so the button here and the one on
+    /// the shop's phone are the same button, and it ends every pause by itself.
     /// </summary>
     public bool Paused { get { lock (_gate) return _paused; } }
 
-    /// <summary>Set by the worker, to collect waiting jobs the moment a pause ends.</summary>
+    /// <summary>When the pause ends by itself, once the server has said.</summary>
+    public DateTimeOffset? PausedUntil { get { lock (_gate) return _pausedUntil; } }
+
+    /// <summary>
+    /// Pressed here and not yet agreed with the server. Until it is, this PC
+    /// holds the queue itself: Pause has to work with the internet down too.
+    /// </summary>
+    public bool PauseUnsent { get { lock (_gate) return _pauseUnsent; } }
+
+    /// <summary>Set by the worker, to act the moment the button is pressed.</summary>
     public Action? Resumed { get; set; }
 
+    /// <summary>The button on this PC.</summary>
     public void SetPaused(bool paused)
     {
         lock (_gate)
         {
             if (_paused == paused) return;
             _paused = paused;
+            _pausedUntil = null;
+            _pauseUnsent = true;
         }
         Changed?.Invoke();
-        if (!paused) Resumed?.Invoke();
+        Resumed?.Invoke();
+    }
+
+    /// <summary>What the server says, whoever pressed the button.</summary>
+    /// <param name="answersButton">True when this is the reply to the press itself.</param>
+    public void AdoptPause(DateTimeOffset? until, bool answersButton = false)
+    {
+        bool paused = until > DateTimeOffset.Now;
+        lock (_gate)
+        {
+            // An answer that was already on its way must not undo a press.
+            if (_pauseUnsent && !(answersButton && paused == _paused)) return;
+            _pauseUnsent = false;
+            if (_paused == paused && _pausedUntil == until) return;
+            _paused = paused;
+            _pausedUntil = paused ? until : null;
+        }
+        Changed?.Invoke();
+    }
+
+    /// <summary>For a PC leaving its shop: the pause belonged to the shop.</summary>
+    public void ForgetPause()
+    {
+        lock (_gate) { _paused = _pauseUnsent = false; _pausedUntil = null; }
+        Changed?.Invoke();
     }
 
     /// <summary>

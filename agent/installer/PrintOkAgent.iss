@@ -17,7 +17,7 @@
 
 #define AppName        "PrintOk Print Agent"
 #define AppShortName   "PrintOk"
-#define AppVersion     "2.0.0"
+#define AppVersion     "2.1.0"
 #define AppPublisher   "PrintOk"
 #define AppExe         "PrintOkAgent.exe"
 #define AppUrl         "https://printok.store"

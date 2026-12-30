@@ -20,7 +20,7 @@
     <AssemblyName>PrintOk.Agent.Core</AssemblyName>
     <Product>PrintOk Print Agent Core</Product>
     <Company>PrintOk</Company>
-    <Version>2.0.0</Version>
+    <Version>2.1.0</Version>
     <!-- No symbols in the shipped folder: the published agent is a single file
          and a stray .pdb beside it is confusing rather than useful. -->
     <DebugType>none</DebugType>

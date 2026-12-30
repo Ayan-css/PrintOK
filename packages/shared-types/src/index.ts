@@ -245,7 +245,22 @@ export interface Printer {
   qrCodeDataUrl: string; // Base64 PNG/SVG Data URI for rendering QR code
   apiKey: string; // Authentication key for Windows Print Agent
   status: 'online' | 'offline' | 'busy' | 'error';
+  /** Printing is held by the shop until then. Absent or past: printing as usual. */
+  pausedUntil?: string;
   createdAt: string;
+}
+
+/**
+ * The longest a pause can last without being asked for again.
+ *
+ * Every pause ends by itself. A shop that opens in the morning to a silent
+ * printer has no reason to suspect a button somebody pressed the evening before.
+ */
+export const MAX_PAUSE_MINUTES = 12 * 60;
+
+/** The pause still in force on this printer, or null. */
+export function activePause(printer: Pick<Printer, 'pausedUntil'>, now: Date = new Date()): string | null {
+  return printer.pausedUntil && new Date(printer.pausedUntil) > now ? printer.pausedUntil : null;
 }
 
 export interface PrinterTelemetry {
@@ -962,6 +977,8 @@ export interface AgentPollResponse {
    * Older agents ignore the field and behave exactly as they did.
    */
   separator?: SeparatorMode;
+  /** Set while the shop has paused printing: the jobs are waiting, not missing. */
+  pausedUntil?: string | null;
 }
 
 /**
