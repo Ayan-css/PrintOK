@@ -236,7 +236,7 @@ test('customer web routing', async (t) => {
       !/<script[^>]*src="https?:\/\//.test(printHtml),
       'the payment page must not block first paint on a third-party script'
     );
-    assert.match(printHtml, /<script src="\/app\.js" defer><\/script>/,
+    assert.match(printHtml, /<script src="\/app\.js\?v=\w+" defer><\/script>/,
       'and its own script must not block parsing either');
 
     // Lazily loaded is not less worth verifying: pdf.js keeps its hash.
@@ -395,7 +395,7 @@ test('customer web routing', async (t) => {
     for (const page of ['dashboard.html', 'setup.html']) {
       const html = read(page);
       assert.match(html, /id="btnSignOut"/, `${page} needs a sign-out control`);
-      assert.match(html, /src="\/session\.js"/, `${page} must load session.js`);
+      assert.match(html, /src="\/session\.js\?v=/, `${page} must load session.js`);
     }
   });
 
@@ -496,7 +496,7 @@ test('customer web routing', async (t) => {
     }
     for (const page of ['404', 'admin', 'contact', 'dashboard', 'index', 'print', 'privacy', 'refund', 'register', 'setup', 'terms']) {
       const html = readPublic(`${page}.html`);
-      assert.match(html, /<link rel="stylesheet" href="\/scene\.css">/, `${page} must use the shared scene`);
+      assert.match(html, /<link rel="stylesheet" href="\/scene\.css\?v=\w+">/, `${page} must use the shared scene`);
       assert.match(html, /<body data-scene="(scroll|band|story)">/, `${page} must say how it uses the scene`);
       assert.doesNotMatch(html, /style="[^"]*(font-size|color)/, `${page} must not set type or colour inline`);
       assert.doesNotMatch(html, /fonts\.g(oogleapis|static)\.com/, `${page} must not load fonts from another origin`);
@@ -515,6 +515,20 @@ test('customer web routing', async (t) => {
     assert.match(html, new RegExp(`id="receiptYours">₹${((10000 - shown[0] - gateway) / 100).toFixed(2)}<`));
     // PrintOk has no reviews to quote yet. Take this out when there are real ones.
     assert.doesNotMatch(html, /testimonial|trusted by|happy (shops|customers)|\d+\+ shops|★/i);
+  });
+
+  await t.test('no page can be shown with an older copy of its styles or scripts', async () => {
+    // Browsers keep these files for hours. A returning visitor once got the new
+    // landing page with the old landing.css, and a logo the size of the screen.
+    const hash = (file) => require('crypto').createHash('sha256')
+      .update(fs.readFileSync(path.join(__dirname, '..', 'public', file))).digest('hex').slice(0, 8);
+    for (const page of fs.readdirSync(path.join(__dirname, '..', 'public')).filter((f) => f.endsWith('.html'))) {
+      for (const [, file, version] of readPublic(page).matchAll(/\b(?:href|src)="\/([\w-]+\.(?:css|js))(?:\?v=(\w+))?"/g)) {
+        assert.strictEqual(version, hash(file), `${page} asks for an old ${file}: run "npm run stamp"`);
+      }
+    }
+    // And the shutter is out of sight until its own styles are known to be there.
+    assert.match(readPublic('index.html'), /<div class="opening" id="opening" aria-hidden="true" hidden>/);
   });
 
   await t.test('the opening shutter can never be left shut over the page', async () => {

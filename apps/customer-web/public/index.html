@@ -31,8 +31,8 @@
   </script>
 
   <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/scene.css">
-  <link rel="stylesheet" href="/landing.css">
+  <link rel="stylesheet" href="/scene.css?v=a788d6de">
+  <link rel="stylesheet" href="/landing.css?v=1ccb8813">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -44,10 +44,10 @@
   <meta name="twitter:card" content="summary_large_image">
 </head>
 <body data-scene="scroll">
-  <script src="/scene.js"></script>
+  <script src="/scene.js?v=1b2f2ea3"></script>
 
   <!-- The shop's shutter, closed over the page until it rolls up. -->
-  <div class="opening" id="opening" aria-hidden="true">
+  <div class="opening" id="opening" aria-hidden="true" hidden>
     <div class="opening-shutter">
       <svg class="opening-mark" viewBox="8 2 48 60"><path fill="#fff" fill-rule="evenodd" d="M16 3h32a7 7 0 0 1 7 7v32a7 7 0 0 1-7 7H19v9a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V10a7 7 0 0 1 7-7zM21 13a2 2 0 0 0-2 2v22a2 2 0 0 0 2 2h22a2 2 0 0 0 2-2V15a2 2 0 0 0-2-2z"/><rect class="opening-lamp" x="24.5" y="18.5" width="15" height="15" rx="2.5"/></svg>
       <div class="opening-rail"></div>
@@ -56,7 +56,14 @@
   <script>
     (function () {
       var root = document.documentElement, opening = document.getElementById('opening');
-      if (!root.classList.contains('is-opening')) { opening.remove(); return; }
+      // Stays hidden unless this page's own styles are here to draw it and move it.
+      opening.hidden = false;
+      var ready = getComputedStyle(opening.firstElementChild).animationName === 'shutter-up';
+      if (!root.classList.contains('is-opening') || !ready) {
+        root.classList.remove('is-opening');
+        opening.remove();
+        return;
+      }
       var hurry = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
       // Any sign of impatience, and the rest of it goes by at five times the speed.
       function skip() {
@@ -347,8 +354,8 @@
     </div>
   </footer>
 
-  <script src="/site-config.js"></script>
-  <script src="/landing.js"></script>
-  <script defer src="/landing-glass.js"></script>
+  <script src="/site-config.js?v=33f4e164"></script>
+  <script src="/landing.js?v=0a594928"></script>
+  <script defer src="/landing-glass.js?v=963dfae7"></script>
 </body>
 </html>
