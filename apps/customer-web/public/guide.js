@@ -16,7 +16,7 @@
   var STEPS = [
     { id: 'open', icon: 'store', name: 'Open', title: 'Your shop is open', text: 'It has a page, a QR code and your prices.' },
     { id: 'poster', icon: 'qr', name: 'Poster', title: 'Put up your QR poster', text: 'Print this A4 sheet and stick it where people queue. It is how customers find you.', action: 'Download the poster' },
-    { id: 'pc', icon: 'printer', name: 'Printer', title: 'Connect your printer', text: 'A Wi-Fi printer needs only our Android app, on any phone in the shop. Any other printer works through the Windows PC it is plugged into. After that, jobs print by themselves.', action: 'Show me how' },
+    { id: 'pc', icon: 'printer', name: 'Printer', title: 'Connect your printer', text: 'Install the PrintOk agent on the Windows PC your printer is plugged into, then pair it with a code. After that, jobs print by themselves.', action: 'Show me how' },
     { id: 'order', icon: 'smartphone', name: 'Test order', title: 'Order something from yourself', text: 'Scan your own poster with your phone, or open the page here. Upload any PDF and choose to pay cash.', action: 'Open my order page' },
     { id: 'print', icon: 'circle-check', name: 'First print', title: 'Take the cash, print the job', text: 'Your test order is waiting in the queue. Press Cash Received and it goes to the printer.', action: 'Go to the queue' },
   ];
@@ -143,17 +143,16 @@
 
   var TOURS = {
     pc: [
-      { hash: '#agent', at: '#androidApp', title: 'Wi-Fi printer? Start here', text: 'Install the app on an Android phone, sign in, and it finds the printer by itself. No PC needed, and you can skip the rest of this.' },
-      { hash: '#agent', at: '#btnDownloadAgentExe', title: 'Printer on a cable? Use its PC', text: 'Open this dashboard on the PC your printer is plugged into, and download it there. Windows may warn that it is not signed: choose More info, then Run anyway.' },
+      { hash: '#agent', at: '#btnDownloadAgentExe', title: 'Get the agent', text: 'Open this dashboard on the PC your printer is plugged into, and download it there. Windows may warn that it is not signed: choose More info, then Run anyway.' },
       { hash: '#agent', at: '#btnPairAgent', title: 'Then pair it', text: 'Press this for a code and type it into the agent. The code works once and lasts 15 minutes.' },
-      { at: '#dashTelemetryPill', title: 'Watch this lamp', text: 'It lights up when the phone or PC is connected, and this step ticks itself off.' },
+      { at: '#dashTelemetryPill', title: 'Watch this lamp', text: 'It lights up when the PC is connected, and this step ticks itself off.' },
     ],
     print: [
       { hash: '#queue', at: '[data-approve]', or: '#liveQueueList', title: 'Here is your order', text: 'When the customer has paid you, press Cash Received. The job goes straight to the printer.' },
     ],
     around: [
       { hash: '#queue', at: '#queueTabs', title: 'Your queue', text: 'Orders land here by themselves. Online ones are already paid; cash ones wait for you.' },
-      { at: '#dashTelemetryPill', title: 'Your printer', text: 'Lit means something is there to print. If it goes out, orders wait safely until it is back.' },
+      { at: '#dashTelemetryPill', title: 'Your printer', text: 'Lit means the shop PC is connected. If it goes out, orders wait safely until it is back.' },
       { at: '#tabBtnMoney', title: 'Your money', text: 'What customers paid, what the fees were, and what you keep.' },
       { at: '#tabBtnRates', title: 'Your prices', text: 'Change them any time. Customers see the new price at once.' },
       { at: '#btnBusinessSetup', title: 'Everything else', text: 'Services, opening details and staff accounts live in Business Setup.' },
