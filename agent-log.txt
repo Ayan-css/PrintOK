@@ -1,0 +1,48 @@
+﻿2026-12-30 02:36:49 +00:00 [Information] PrintOk.WindowsPrintAgent.Services.PrintAgentWorker: No credential yet. Waiting for this PC to be paired before polling for jobs.
+2026-12-30 02:36:49 +00:00 [Information] Microsoft.Hosting.Lifetime: Application started. Press Ctrl+C to shut down.
+2026-12-30 02:36:49 +00:00 [Information] Microsoft.Hosting.Lifetime: Hosting environment: Production
+2026-12-30 02:36:49 +00:00 [Information] Microsoft.Hosting.Lifetime: Content root path: C:\Users\runneradmin\AppData\Local\PrintOk\Agent\
+2026-12-30 02:36:49 +00:00 [Information] PrintOk.Window: PrintOk 2.0.0 started. Server: https://api.printok.store | Printer: (not connected)
+2026-12-30 02:36:53 +00:00 [Information] PrintOk.WindowsPrintAgent.Services.PrintAgentWorker: No credential yet. Waiting for this PC to be paired before polling for jobs.
+2026-12-30 02:36:53 +00:00 [Information] Microsoft.Hosting.Lifetime: Application started. Press Ctrl+C to shut down.
+2026-12-30 02:36:53 +00:00 [Information] Microsoft.Hosting.Lifetime: Hosting environment: Production
+2026-12-30 02:36:53 +00:00 [Information] Microsoft.Hosting.Lifetime: Content root path: C:\Users\runneradmin\AppData\Local\PrintOk\Agent\
+2026-12-30 02:36:53 +00:00 [Information] PrintOk.Window: PrintOk 2.1.0 started. Server: https://api.printok.store | Printer: (not connected)
+2026-12-30 02:37:10 +00:00 [Information] PrintOk.WindowsPrintAgent.Services.PrintAgentWorker: No credential yet. Waiting for this PC to be paired before polling for jobs.
+2026-12-30 02:37:10 +00:00 [Information] Microsoft.Hosting.Lifetime: Application started. Press Ctrl+C to shut down.
+2026-12-30 02:37:10 +00:00 [Information] Microsoft.Hosting.Lifetime: Hosting environment: Production
+2026-12-30 02:37:10 +00:00 [Information] Microsoft.Hosting.Lifetime: Content root path: C:\Users\runneradmin\AppData\Local\PrintOk\Agent\
+2026-12-30 02:37:10 +00:00 [Information] PrintOk.Window: PrintOk 2.1.0 started. Server: https://api.printok.store | Printer: (not connected)
+2026-12-30 02:37:18 +00:00 [Information] PrintOk.WindowsPrintAgent.Services.PrintAgentWorker: No credential yet. Waiting for this PC to be paired before polling for jobs.
+2026-12-30 02:37:18 +00:00 [Information] Microsoft.Hosting.Lifetime: Application started. Press Ctrl+C to shut down.
+2026-12-30 02:37:18 +00:00 [Information] Microsoft.Hosting.Lifetime: Hosting environment: Production
+2026-12-30 02:37:18 +00:00 [Information] Microsoft.Hosting.Lifetime: Content root path: C:\Users\runneradmin\AppData\Local\PrintOk\Agent\
+2026-12-30 02:37:18 +00:00 [Information] PrintOk.Window: PrintOk 2.1.0 started. Server: https://api.printok.store | Printer: (not connected)
+2026-12-30 02:37:25 +00:00 [Information] PrintOk.WindowsPrintAgent.Services.PrintAgentWorker: No credential yet. Waiting for this PC to be paired before polling for jobs.
+2026-12-30 02:37:25 +00:00 [Information] Microsoft.Hosting.Lifetime: Application started. Press Ctrl+C to shut down.
+2026-12-30 02:37:25 +00:00 [Information] Microsoft.Hosting.Lifetime: Hosting environment: Production
+2026-12-30 02:37:25 +00:00 [Information] Microsoft.Hosting.Lifetime: Content root path: C:\Users\runneradmin\AppData\Local\PrintOk\Agent\
+2026-12-30 02:37:25 +00:00 [Information] PrintOk.Window: PrintOk 2.1.0 started. Server: https://api.printok.store | Printer: (not connected)
+2026-12-30 02:37:33 +00:00 [Information] PrintOk.WindowsPrintAgent.Services.PrintAgentWorker: No credential yet. Waiting for this PC to be paired before polling for jobs.
+2026-12-30 02:37:33 +00:00 [Information] Microsoft.Hosting.Lifetime: Application started. Press Ctrl+C to shut down.
+2026-12-30 02:37:33 +00:00 [Information] Microsoft.Hosting.Lifetime: Hosting environment: Production
+2026-12-30 02:37:33 +00:00 [Information] Microsoft.Hosting.Lifetime: Content root path: C:\Users\runneradmin\AppData\Local\PrintOk\Agent\
+2026-12-30 02:37:33 +00:00 [Information] PrintOk.Window: PrintOk 2.1.0 started. Server: https://api.printok.store | Printer: (not connected)
+2026-12-30 02:37:42 +00:00 [Information] PrintOk.WindowsPrintAgent.Services.PrintAgentWorker: No credential yet. Waiting for this PC to be paired before polling for jobs.
+2026-12-30 02:37:42 +00:00 [Information] Microsoft.Hosting.Lifetime: Application started. Press Ctrl+C to shut down.
+2026-12-30 02:37:42 +00:00 [Information] Microsoft.Hosting.Lifetime: Hosting environment: Production
+2026-12-30 02:37:42 +00:00 [Information] Microsoft.Hosting.Lifetime: Content root path: C:\Users\runneradmin\AppData\Local\PrintOk\Agent\
+2026-12-30 02:37:42 +00:00 [Information] PrintOk.Window: PrintOk 2.1.0 started. Server: https://api.printok.store | Printer: (not connected)
+2026-12-30 02:37:46 +00:00 [Information] PrintOk.WindowsPrintAgent.Services.PrintAgentWorker: PrintOk Windows Print Agent started. Polling interval: 3000ms
+2026-12-30 02:37:46 +00:00 [Information] PrintOk.WindowsPrintAgent.Services.PrintAgentWorker: Connecting WebSocket push channel to ws://localhost:4010/ws/agent...
+2026-12-30 02:37:46 +00:00 [Information] Microsoft.Hosting.Lifetime: Application started. Press Ctrl+C to shut down.
+2026-12-30 02:37:46 +00:00 [Information] Microsoft.Hosting.Lifetime: Hosting environment: Production
+2026-12-30 02:37:46 +00:00 [Information] Microsoft.Hosting.Lifetime: Content root path: C:\Users\runneradmin\AppData\Local\PrintOk\Agent\
+2026-12-30 02:37:46 +00:00 [Information] PrintOk.Window: PrintOk 2.1.0 started. Server: http://localhost:4010 | Printer: prn_try
+2026-12-30 02:37:49 +00:00 [Warning] PrintOk.WindowsPrintAgent.Services.PrintAgentWorker: WebSocket push connection lost (The server returned status code '404' when status code '101' was expected.). Reconnecting in 1000ms...
+2026-12-30 02:37:50 +00:00 [Information] PrintOk.WindowsPrintAgent.Services.PrintAgentWorker: Connecting WebSocket push channel to ws://localhost:4010/ws/agent...
+2026-12-30 02:37:52 +00:00 [Warning] PrintOk.WindowsPrintAgent.Services.PrintAgentWorker: WebSocket push connection lost (The server returned status code '404' when status code '101' was expected.). Reconnecting in 2000ms...
+2026-12-30 02:37:54 +00:00 [Information] PrintOk.WindowsPrintAgent.Services.PrintAgentWorker: Connecting WebSocket push channel to ws://localhost:4010/ws/agent...
+2026-12-30 02:37:56 +00:00 [Warning] PrintOk.WindowsPrintAgent.Services.PrintAgentWorker: WebSocket push connection lost (The server returned status code '404' when status code '101' was expected.). Reconnecting in 4000ms...
+2026-12-30 02:38:00 +00:00 [Information] PrintOk.WindowsPrintAgent.Services.PrintAgentWorker: Connecting WebSocket push channel to ws://localhost:4010/ws/agent...
+2026-12-30 02:38:02 +00:00 [Warning] PrintOk.WindowsPrintAgent.Services.PrintAgentWorker: WebSocket push connection lost (The server returned status code '404' when status code '101' was expected.). Reconnecting in 8000ms...

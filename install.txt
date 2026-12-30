@@ -1,0 +1,14 @@
+Size: 155 MB
+Live version installed: 2.0.0+4805f83cbb3a92d189a11a2d31bdd4fc717f9b75
+Now installed: 2.1.0+6adee879898b4aa18289358ff89eef6b1f9d6d74
+Running by itself after a silent update: True
+Starts with Windows: True
+Update 1, exit 0, process 6452 replaced by 7208 after 0 s
+Update 2, exit 0, process 7208 replaced by 6848 after 0 s
+Update 3, exit 0, process 6848 replaced by 6308 after 0 s
+Update 4, exit 0, process 6308 replaced by 3384 after 0 s
+Update 5, exit 0, process 3384 replaced by 7668 after 0 s
+Memory in the background: 128 MB
+Opening it twice shows the one that is running: True
+Memory: 164 MB
+Uninstalled cleanly: True

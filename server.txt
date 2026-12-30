@@ -1,0 +1,6 @@
+GET /api/printers/prn_try 
+POST /api/agent/heartbeat 2.1.0
+GET /ws/agent 
+GET /api/agent/cash-jobs 2.1.0
+GET /api/agent/jobs/pending 2.1.0
+GET /api/agent/update-manifest 2.1.0
