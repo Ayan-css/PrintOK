@@ -4,11 +4,25 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import org.json.JSONObject
+import store.printok.remote.print.PrinterAddress
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
+
+data class StationSettings(val printerId: String, val deviceId: String, val name: String, val address: PrinterAddress, val uuid: String?) {
+    fun write() = JSONObject().put("printerId", printerId).put("deviceId", deviceId).put("name", name).put("uuid", uuid)
+        .put("host", address.host).put("port", address.port).put("path", address.path).put("tls", address.tls).put("pin", address.pin).toString()
+
+    companion object {
+        fun read(s: String) = JSONObject(s).let { o ->
+            fun t(k: String) = if (o.isNull(k)) null else o.getString(k)
+            StationSettings(o.getString("printerId"), o.getString("deviceId"), o.getString("name"), PrinterAddress(o.getString("host"), o.getInt("port"), o.getString("path"), o.getBoolean("tls"), t("pin")), t("uuid"))
+        }
+    }
+}
 
 /**
  * Who is signed in, and how this phone likes the app to behave.
@@ -46,6 +60,16 @@ class Session(context: Context) {
     var api: String
         get() = (if (BuildConfig.DEBUG) prefs.getString("api", null) else null) ?: BuildConfig.API
         set(value) { if (BuildConfig.DEBUG) prefs.edit().putString("api", value).apply() }
+
+    /** The Wi-Fi printer this phone prints to, when it does the PC's job. */
+    var station: StationSettings?
+        get() = prefs.getString("station", null)?.let { runCatching { StationSettings.read(it) }.getOrNull() }
+        set(value) = prefs.edit().apply { if (value == null) remove("station") else putString("station", value.write()) }.apply()
+
+    /** This phone's own key, like a PC's: it can print for the shop and nothing else, and the shop can cancel it. */
+    var stationToken: String?
+        get() = prefs.getString("stationToken", null)?.let(::open)
+        set(value) = prefs.edit().apply { if (value == null) remove("stationToken") else putString("stationToken", seal(value)) }.apply()
 
     val signedIn get() = shopId != null && token != null
 

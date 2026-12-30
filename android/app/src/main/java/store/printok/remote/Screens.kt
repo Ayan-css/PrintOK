@@ -69,7 +69,7 @@ fun openLink(c: Context, address: String) {
 }
 
 @Composable
-private fun Input(
+fun Input(
     value: String, onChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, hint: String = "",
     hidden: Boolean = false, options: KeyboardOptions = KeyboardOptions.Default, actions: KeyboardActions = KeyboardActions.Default,
 ) {
@@ -105,7 +105,7 @@ fun SignInScreen(ui: Ui, model: RemoteModel) {
         Column(Modifier.fillMaxWidth().background(Night).statusBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 androidx.compose.foundation.Image(painterResource(R.drawable.mark_on_dark), null, Modifier.size(28.dp))
-                Words("PrintOk Remote", Type.sub, Color.White, Modifier.padding(start = 12.dp))
+                Words("PrintOk", Type.sub, Color.White, Modifier.padding(start = 12.dp))
             }
             Shopfront("Your shop", open = false, printing = false, slate = "", modifier = Modifier.width(230.dp).padding(top = 8.dp))
             Box(Modifier.fillMaxWidth().height(10.dp).background(Ground))
@@ -137,11 +137,13 @@ fun ShopScreen(ui: Ui, model: RemoteModel, bottom: PaddingValues, onOrder: (Orde
     val printer = ui.printer
     var pausing by remember { mutableStateOf(false) }
 
-    Column(Modifier.fillMaxSize().background(p.page).verticalScroll(rememberScrollState()).padding(bottom)) {
+    Column(Modifier.fillMaxSize().background(p.page)) {
+      Box(Modifier.fillMaxWidth().background(Night).statusBarsPadding())
+      Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom)) {
         val head = if (shop == null) Headline(if (ui.offline == null) "Opening up" else "No connection", ui.offline ?: "Asking after your shop.", false, null) else Shop.headline(shop, printer)
         val stale = shop != null && ui.offline != null
 
-        Column(Modifier.fillMaxWidth().background(Night).statusBarsPadding()) {
+        Column(Modifier.fillMaxWidth().background(Night)) {
             if (stale) Row(Modifier.fillMaxWidth().background(Color(0xFF262626)).padding(horizontal = 20.dp, vertical = 10.dp)) {
                 Words("${ui.offline} Showing ${Say.clock(ui.seenAt ?: Instant.now())}.", color = Color.White)
             }
@@ -160,7 +162,7 @@ fun ShopScreen(ui: Ui, model: RemoteModel, bottom: PaddingValues, onOrder: (Orde
                     printer == null -> Spacer(Modifier.height(2.dp))
                     head.main == Headline.Main.Resume -> MainButton("Resume printing", { model.resume(printer) }, busy = printer.id in ui.busy, icon = R.drawable.ic_play)
                     head.main == Headline.Main.Pause -> PlainButton("Pause printing", { pausing = true }, Modifier.fillMaxWidth(), Kind.Night, printer.id in ui.busy, icon = R.drawable.ic_pause)
-                    head.main == Headline.Main.ConnectPc -> MainButton("Connect a PC", onPcs)
+                    head.main == Headline.Main.Connect -> MainButton("Connect a printer", onPcs)
                 }
             }
         }
@@ -202,6 +204,7 @@ fun ShopScreen(ui: Ui, model: RemoteModel, bottom: PaddingValues, onOrder: (Orde
                 shop.recent.take(6).forEach { OrderRow(it) { onOrder(it) } }
             }
         }
+      }
     }
 
     if (pausing && printer != null) PauseSheet({ model.pause(printer, it); pausing = false }) { pausing = false }
@@ -248,59 +251,6 @@ fun OrdersScreen(ui: Ui, model: RemoteModel, bottom: PaddingValues, onOrder: (Or
     }
 }
 
-// -------------------------------------------------------------------------- PCs ---
-
-@Composable
-fun PcsScreen(ui: Ui, model: RemoteModel, bottom: PaddingValues) {
-    val p = LocalPalette.current
-    var removing by remember { mutableStateOf<Pair<PrinterState, Device>?>(null) }
-    LaunchedEffect(ui.shop?.printers?.size) { model.loadDevices() }
-
-    Column(Modifier.fillMaxSize().background(p.page).verticalScroll(rememberScrollState()).padding(bottom)) {
-        NightHeader("Printer and PCs", "The PC beside your printer does the printing.")
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            ui.shop?.printers?.forEach { printer ->
-                Card {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Glyph(R.drawable.ic_printer, size = 28.dp)
-                        Column(Modifier.padding(start = 16.dp)) {
-                            Words(printer.name, Type.sub)
-                            val state = when {
-                                !printer.online -> printer.lastSeen?.let { "Offline. Last seen ${Say.ago(it)}." } ?: "No PC has connected yet."
-                                printer.trouble != null -> printer.trouble!!.title + ". " + printer.trouble!!.fix
-                                else -> "Online and ready."
-                            }
-                            Words(state, color = if (printer.online && printer.trouble == null) p.ink3 else p.accentText)
-                        }
-                    }
-                    val devices = ui.devices[printer.id].orEmpty()
-                    if (devices.isNotEmpty()) Words("Connected PCs", Type.strong, modifier = Modifier.padding(top = 20.dp, bottom = 6.dp))
-                    devices.forEach { d ->
-                        Rule()
-                        Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Words(d.name, Type.strong)
-                                Words(listOfNotNull(d.lastSeen?.let { "Seen ${Say.ago(it)}" } ?: "Not used yet", d.version?.let { "version $it" }).joinToString(", "), color = p.ink3)
-                            }
-                            PlainButton("Remove", { removing = printer to d }, kind = Kind.Quiet, busy = d.id in ui.busy)
-                        }
-                    }
-                    MainButton("Connect a PC", { model.newCode(printer) }, Modifier.padding(top = 18.dp))
-                }
-            }
-            if (ui.shop == null) Words(ui.offline ?: "Asking after your shop.", color = p.ink3, modifier = Modifier.padding(8.dp))
-        }
-    }
-
-    removing?.let { (printer, d) ->
-        ConfirmSheet(
-            "Remove ${d.name}?", "It stops printing for your shop straight away. To use it again you will need a new code. Your orders are not touched.",
-            "Remove this PC", { model.removeDevice(printer, d); removing = null },
-        ) { removing = null }
-    }
-    ui.code?.let { CodeSheet(it) { model.closeCode() } }
-}
-
 // ------------------------------------------------------------------------- more ---
 
 @Composable
@@ -309,17 +259,17 @@ fun MoreScreen(ui: Ui, model: RemoteModel, bottom: PaddingValues) {
     val context = LocalContext.current
     var leaving by remember { mutableStateOf(false) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) model.setWatching(true) else model.say("Android is blocking notifications for PrintOk Remote. Allow them in your phone’s settings first.")
+        if (ok) model.setWatching(true) else model.say("Android is blocking notifications for PrintOk. Allow them in your phone’s settings first.")
     }
 
-    Column(Modifier.fillMaxSize().background(p.page).verticalScroll(rememberScrollState()).padding(bottom)) {
-        NightHeader("More", listOfNotNull(ui.shop?.shopName, ui.email).joinToString("\n"))
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.fillMaxSize().background(p.page)) {
+      NightHeader("More", listOfNotNull(ui.shop?.shopName, ui.email).joinToString("\n"))
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Card {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f).padding(end = 16.dp)) {
                         Words("Alerts", Type.sub)
-                        Words("Hear about cash orders, orders that did not print, and a printer or PC that stops.", color = p.ink2, modifier = Modifier.padding(top = 4.dp))
+                        Words("Hear about cash orders, orders that did not print, and a printer that stops.", color = p.ink2, modifier = Modifier.padding(top = 4.dp))
                     }
                     Switch(
                         ui.watching,
@@ -342,13 +292,13 @@ fun MoreScreen(ui: Ui, model: RemoteModel, bottom: PaddingValues) {
             Card {
                 Words("Prices, payouts and your QR poster are in the full dashboard.", color = p.ink2)
                 PlainButton("Open dashboard", { openLink(context, BuildConfig.SITE + "/dashboard") }, Modifier.fillMaxWidth().padding(top = 14.dp), icon = R.drawable.ic_external_link)
-                PlainButton("Write to support", { openLink(context, "mailto:support@printok.store?subject=PrintOk%20Remote%20${BuildConfig.VERSION_NAME}") }, Modifier.fillMaxWidth().padding(top = 10.dp), icon = R.drawable.ic_life_buoy)
+                PlainButton("Write to support", { openLink(context, "mailto:support@printok.store?subject=PrintOk%20for%20Android%20${BuildConfig.VERSION_NAME}") }, Modifier.fillMaxWidth().padding(top = 10.dp), icon = R.drawable.ic_life_buoy)
             }
             PlainButton("Sign out", { leaving = true }, Modifier.fillMaxWidth(), Kind.Danger, icon = R.drawable.ic_log_out)
-            Words("PrintOk Remote ${BuildConfig.VERSION_NAME}", color = p.ink3, modifier = Modifier.fillMaxWidth(), align = TextAlign.Center)
+            Words("PrintOk ${BuildConfig.VERSION_NAME}", color = p.ink3, modifier = Modifier.fillMaxWidth(), align = TextAlign.Center)
         }
     }
-    if (leaving) ConfirmSheet("Sign out on this phone?", "Your shop keeps printing. Alerts on this phone stop.", "Sign out", { leaving = false; model.signOut() }) { leaving = false }
+    if (leaving) ConfirmSheet("Sign out on this phone?", if (model.station.value.printer != null) "This phone is printing your shop’s orders. They will wait until another phone or a PC prints them. Alerts on this phone stop too." else "Your shop keeps printing. Alerts on this phone stop.", "Sign out", { leaving = false; model.signOut() }) { leaving = false }
 }
 
 /** A dot with a number, for the tab that has something waiting. */

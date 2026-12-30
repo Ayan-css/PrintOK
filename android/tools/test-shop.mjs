@@ -4,7 +4,7 @@
 //
 //   node android/tools/test-shop.mjs <password>
 //
-// Steered while it runs:  /paper/OUT_OF_PAPER  /off  /on  /order/<file name>
+// Steered while it runs:  /paper/OUT_OF_PAPER  /off  /on  /order/<file name>  /paid
 import { createServer } from 'node:http';
 
 const API = process.env.API ?? 'http://127.0.0.1:4000';
@@ -18,10 +18,18 @@ const call = async (method, path, body, headers = {}) => {
   return data;
 };
 
+// Every page says which it is, with a corner marked, so a page printed twice, upside down or not at all can be seen.
 const pdf = (pages) => {
-  const kids = Array.from({ length: pages }, (_, i) => `${i + 3} 0 R`).join(' ');
-  const each = Array.from({ length: pages }, (_, i) => `${i + 3} 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]>>endobj\n`).join('');
-  return Buffer.from(`%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[${kids}]/Count ${pages}>>endobj\n${each}trailer<</Root 1 0 R>>\n%%EOF`).toString('base64');
+  const objects = ['<</Type/Catalog/Pages 2 0 R>>', `<</Type/Pages/Kids[${Array.from({ length: pages }, (_, i) => `${i * 2 + 4} 0 R`).join(' ')}]/Count ${pages}>>`, '<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold>>'];
+  for (let n = 1; n <= pages; n++) {
+    const draw = `0.9 0 0.44 rg 20 742 80 80 re f 0 g BT /F 140 Tf 150 420 Td (Page ${n}) Tj ET BT /F 14 Tf 60 60 Td (Bottom of page ${n}) Tj ET 0 0 1 rg 60 300 475 40 re f`;
+    objects.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F 3 0 R>>>>/Contents ${n * 2 + 3} 0 R>>`, `<</Length ${draw.length}>>stream\n${draw}\nendstream`);
+  }
+  let out = '%PDF-1.4\n';
+  const at = objects.map((o, i) => { const here = out.length; out += `${i + 1} 0 obj${o}endobj\n`; return here; });
+  const xref = out.length;
+  out += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${at.map((n) => `${String(n).padStart(10, '0')} 00000 n \n`).join('')}trailer<</Size ${objects.length + 1}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`;
+  return Buffer.from(out).toString('base64');
 };
 
 const signup = await call('POST', '/api/merchant/signup', {
@@ -81,6 +89,8 @@ createServer(async (req, res) => {
   if (what === 'off') on = false;
   if (what === 'on') { on = true; await beat(); }
   if (what === 'order') await order(value, 3);
+  // Paid for with everything a customer can ask: both sides, colour, two copies, some of the pages.
+  if (what === 'paid') await approve((await order('Project report.pdf', 5, { copies: 2, isColor: true, isDuplex: true, pageRange: '1-2, 4' })).id);
   console.log('steered', what, value ?? '');
   res.end('{"ok":true}');
 }).listen(4011, () => console.log('ready', shop.id));

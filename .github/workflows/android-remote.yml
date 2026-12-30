@@ -1,4 +1,4 @@
-name: Android remote
+name: Android app
 
 # Builds the owner's Android app, then walks through it on a real Android with
 # the real API running beside it. The pictures and the app go to their own branch.
@@ -52,7 +52,7 @@ jobs:
           fi
           set -o pipefail
           ./gradlew --console=plain assembleRelease 2>&1 | tee ../shots/release.txt | tail -40
-          cp app/build/outputs/apk/release/app-release.apk ../shots/PrintOkRemote.apk
+          cp app/build/outputs/apk/release/app-release.apk ../shots/PrintOk.apk
           ls -la ../shots
 
       - name: Start the API and a shop
@@ -69,6 +69,9 @@ jobs:
           nohup node android/tools/test-shop.mjs "$password" > shots/shop.txt 2>&1 &
           for i in $(seq 30); do grep -q ready shots/shop.txt && break; sleep 1; done
           cat shots/shop.txt; grep -q ready shots/shop.txt
+
+      - name: A Wi-Fi printer to print on
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq cups-ipp-utils avahi-daemon python3-pil && sudo systemctl start avahi-daemon
 
       - name: Let the emulator use the processor
         run: |

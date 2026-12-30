@@ -2017,6 +2017,10 @@ export function createApp(
         storage.getJobsRequiringAction(shopId, 20),
       ]);
       const telemetry = await Promise.all(printers.map((p) => storage.getPrinterTelemetry(p.id)));
+      // Whichever was heard from last is the one doing the printing.
+      const keepers = await Promise.all(printers.map(async (p) => (await storage.listAgentDevices(p.id))
+        .filter((d) => d.status === 'active' && d.lastSeenAt)
+        .sort((a, b) => String(b.lastSeenAt).localeCompare(String(a.lastSeenAt)))[0]));
 
       const today = jobs.filter((j) => new Date(j.createdAt) >= startOfDay);
       const printed = today.filter((j) => PRINTED_STATES.has(j.printState));
@@ -2035,6 +2039,7 @@ export function createApp(
           paperStatus: telemetry[i].paperStatus ?? 'UNKNOWN',
           pausedUntil: activePause(p, now),
           waiting: waiting.filter((j) => j.printerId === p.id).length,
+          printsFrom: keepers[i]?.osVersion?.startsWith('Android') ? 'phone' : 'pc',
         })),
         today: {
           orders: today.length,

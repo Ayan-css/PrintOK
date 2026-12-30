@@ -4,7 +4,7 @@ import java.time.Instant
 
 /** The Shop screen's headline, worked out here so it can be tested without a phone. */
 data class Headline(val title: String, val detail: String, val open: Boolean, val main: Main?) {
-    enum class Main { Pause, Resume, ConnectPc }
+    enum class Main { Pause, Resume, Connect }
 }
 
 object Shop {
@@ -14,11 +14,11 @@ object Shop {
         val paused = p.pausedUntil != null && p.pausedUntil > now
 
         if (!p.online && p.lastSeen == null)
-            return Headline("No PC connected", "Connect the shop’s PC, and orders print there by themselves.", false, Headline.Main.ConnectPc)
+            return Headline("Connect your printer", "A Wi-Fi printer works straight from this phone. Any other works through a PC.", false, Headline.Main.Connect)
         if (!p.online)
             return Headline(
-                "The shop PC is off",
-                "Last seen ${Say.ago(p.lastSeen!!, now)}. Check that it is on, awake and has internet.$waiting", false,
+                "The ${p.keeper} is off",
+                "Last seen ${Say.ago(p.lastSeen!!, now)}. Check that it is on${if (p.byPhone) ", charged" else ", awake"} and has internet.$waiting", false,
                 if (paused) Headline.Main.Resume else null,
             )
         if (paused)
@@ -64,7 +64,7 @@ object Alerts {
             val was = before.printers.firstOrNull { it.id == p.id } ?: continue
             val where = if (now.printers.size > 1) "${p.name}: " else ""
             if (was.online && !p.online)
-                out += Alert("printer-${p.id}", "The shop PC went offline", "${where}Orders are kept safe and print when it is back.", true)
+                out += Alert("printer-${p.id}", "The ${p.keeper} went offline", "${where}Orders are kept safe and print when it is back.", true)
             if (!was.online && p.online)
                 out += Alert("printer-${p.id}", "The shop is back online", "${where}Orders are printing again.", false)
             val trouble = p.trouble

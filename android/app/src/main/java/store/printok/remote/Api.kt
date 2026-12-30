@@ -3,6 +3,7 @@ package store.printok.remote
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -55,9 +56,44 @@ class Api(private val session: Session) {
         return PairingCode(a.getString("code"), Instant.parse(a.getString("expiresAt")))
     }
 
+    /** The poster's address and its code, as a picture. */
+    suspend fun poster(printer: String): Pair<String, String> {
+        val all = call("GET", "/api/merchant/me").getJSONArray("printers")
+        val p = (0 until all.length()).map { all.getJSONObject(it) }.first { it.getString("id") == printer }
+        return p.getString("qrTargetUrl") to p.getString("qrCodeDataUrl")
+    }
+
+    // --- As the shop's printer, with this phone's own key -------------------------
+
+    suspend fun pair(code: String, name: String): Pair<String, String> {
+        val a = call("POST", "/api/agent/pair", JSONObject().put("pairingCode", code).put("deviceName", name)
+            .put("osVersion", "Android ${android.os.Build.VERSION.RELEASE}").put("agentVersion", VERSION))
+        return a.getString("deviceId") to a.getString("deviceToken")
+    }
+
+    suspend fun heartbeat(paper: String) = call("POST", "/api/agent/heartbeat", JSONObject().put("paperStatus", paper), station = true)
+
+    suspend fun pendingJobs(): List<StationJob> = Parse.stationJobs(call("GET", "/api/agent/jobs/pending", station = true).getJSONArray("jobs"))
+
+    suspend fun report(job: String, state: String, problem: String? = null) =
+        call("POST", "/api/agent/jobs/$job/status", JSONObject().put("printState", state).put("errorMessage", problem), station = true)
+
+    suspend fun download(address: String, into: File) = withContext(Dispatchers.IO) {
+        if (address.startsWith("data:")) { into.writeBytes(android.util.Base64.decode(address.substringAfter("base64,"), android.util.Base64.DEFAULT)); return@withContext }
+        // Debug builds: "localhost" is the computer the API runs on, and this is not that computer.
+        val url = if (BuildConfig.DEBUG) address.replace("//localhost:", "//10.0.2.2:") else address
+        val c = URL(url).openConnection() as HttpURLConnection
+        try {
+            c.connectTimeout = 15_000
+            c.readTimeout = 60_000
+            if (c.responseCode != 200) throw IOException("The document could not be fetched (${c.responseCode}).")
+            c.inputStream.use { from -> into.outputStream().use { from.copyTo(it) } }
+        } finally { c.disconnect() }
+    }
+
     private fun shop() = session.shopId ?: throw Refused(401, "Sign in again.")
 
-    private suspend fun call(method: String, path: String, body: JSONObject? = null): JSONObject = withContext(Dispatchers.IO) {
+    private suspend fun call(method: String, path: String, body: JSONObject? = null, station: Boolean = false): JSONObject = withContext(Dispatchers.IO) {
         val c = URL(session.api + path).openConnection() as HttpURLConnection
         try {
             c.requestMethod = method
@@ -65,7 +101,10 @@ class Api(private val session: Session) {
             c.readTimeout = 25_000
             c.setRequestProperty("Accept", "application/json")
             c.setRequestProperty("User-Agent", "PrintOkRemote/${BuildConfig.VERSION_NAME} (Android)")
-            session.token?.let { c.setRequestProperty("Authorization", "Bearer $it") }
+            if (station) {
+                c.setRequestProperty("x-agent-device-token", session.stationToken ?: throw Refused(401, "This phone is not connected to a printer."))
+                c.setRequestProperty("x-agent-version", VERSION)
+            } else session.token?.let { c.setRequestProperty("Authorization", "Bearer $it") }
             if (body != null) {
                 c.doOutput = true
                 c.setRequestProperty("Content-Type", "application/json")
@@ -86,4 +125,6 @@ class Api(private val session: Session) {
             c.disconnect()
         }
     }
+
+    private companion object { const val VERSION = "android-${BuildConfig.VERSION_NAME}" }
 }

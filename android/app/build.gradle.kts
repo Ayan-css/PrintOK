@@ -14,7 +14,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "store.printok.remote"
+        applicationId = "store.printok.app"
         // 8.0. Adaptive icons, notification channels and java.time without extras.
         minSdk = 26
         targetSdk = 35

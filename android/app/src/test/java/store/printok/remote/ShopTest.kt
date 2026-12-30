@@ -30,7 +30,7 @@ class ShopTest {
 
     @Test fun `a PC that is off outranks everything, and one never seen is offered a code`() {
         assertEquals("The shop PC is off", headline(printer.copy(online = false, paper = "OUT_OF_PAPER")).title)
-        assertEquals(Headline.Main.ConnectPc, headline(printer.copy(online = false, lastSeen = null)).main)
+        assertEquals(Headline.Main.Connect, headline(printer.copy(online = false, lastSeen = null)).main)
         assertEquals("Out of paper", headline(printer.copy(paper = "OUT_OF_PAPER")).title)
         // Most cheap printers tell Windows nothing. Silence is not trouble.
         assertNull(printer.copy(paper = "UNKNOWN").trouble)
@@ -71,5 +71,10 @@ class ShopTest {
         assertEquals("10:30 am", Say.clock(now, ZoneId.of("Asia/Kolkata")))
         assertEquals("Yesterday, 10:30 am", Say.whenAt(now.minusSeconds(86_400), now, ZoneId.of("Asia/Kolkata")))
         assertEquals("1 minute ago", Say.ago(now.minusSeconds(75), now))
+    }
+
+    @Test fun `a shop that prints from a phone is told about its phone`() {
+        assertEquals("The shop phone is off", headline(printer.copy(online = false, byPhone = true)).title)
+        assertEquals("The shop phone went offline", Alerts.between(shop(printer.copy(byPhone = true)), shop(printer.copy(online = false, byPhone = true))).single().title)
     }
 }

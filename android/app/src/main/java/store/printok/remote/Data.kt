@@ -38,7 +38,11 @@ data class PrinterState(
     val paper: String,
     val pausedUntil: Instant?,
     val waiting: Int,
+    /** A phone printing to a Wi-Fi printer, rather than a PC. */
+    val byPhone: Boolean = false,
 ) {
+    val keeper get() = if (byPhone) "shop phone" else "shop PC"
+
     /** What is wrong with the printer, or null. The codes are the ones the Windows app sends. */
     val trouble: Trouble?
         get() = if (!online) null else when (paper) {
@@ -46,7 +50,7 @@ data class PrinterState(
             "PAPER_JAM" -> Trouble("Paper is jammed", "Open the printer and clear the paper.")
             "PAPER_PROBLEM" -> Trouble("Paper problem", "Check the tray and the paper path.")
             "DOOR_OPEN" -> Trouble("A cover is open", "Close the printer’s cover.")
-            "OFFLINE" -> Trouble("The printer is off", "The PC is on, but the printer is switched off or unplugged.")
+            "OFFLINE" -> Trouble("The printer is off", if (byPhone) "The phone is on, but the printer is switched off or has left the Wi-Fi." else "The PC is on, but the printer is switched off or unplugged.")
             "PAUSED" -> Trouble("Paused in Windows", "Open the printer in Windows on the PC and choose Resume.")
             "NO_PRINTER" -> Trouble("No printer chosen", "Choose one on the PC, on the Printer screen.")
             "ERROR" -> Trouble("The printer needs attention", "Look at its own screen or lights.")
@@ -96,6 +100,7 @@ object Parse {
                     paper = p.text("paperStatus") ?: "UNKNOWN",
                     pausedUntil = p.instant("pausedUntil"),
                     waiting = p.optInt("waiting"),
+                    byPhone = p.text("printsFrom") == "phone",
                 )
             },
             today = Today(today.getInt("orders"), today.getInt("printed"), today.getInt("pages"), today.getInt("valueInCents")),
@@ -124,6 +129,24 @@ object Parse {
             problem = j.text("problem"),
             created = j.instant("createdAt"),
             actions = j.optJSONArray("actions")?.let { x -> (0 until x.length()).map { x.getString(it) }.toSet() } ?: emptySet(),
+        )
+    }
+
+    fun stationJobs(a: JSONArray): List<StationJob> = a.map { j ->
+        StationJob(
+            id = j.getString("id"),
+            token = j.text("tokenNumber") ?: "",
+            url = j.getString("fileUrl"),
+            checksum = j.optString("fileChecksum"),
+            order = PrintOrder(
+                title = listOfNotNull(j.text("tokenNumber"), j.optString("fileName")).joinToString(" "),
+                copies = j.optInt("copies", 1).coerceIn(1, 999),
+                colour = j.optBoolean("isColor"),
+                bothSides = j.optBoolean("isDuplex"),
+                paper = j.text("paperSize") ?: "A4",
+                range = j.text("pageRange"),
+                orientation = j.text("orientation"),
+            ),
         )
     }
 

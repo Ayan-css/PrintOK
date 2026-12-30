@@ -62,7 +62,12 @@ class MainActivity : ComponentActivity() {
                         else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.argb(0x80, 0, 0, 0)),
                     )
                 }
-                if (ui.signedIn) Remote(ui, model) else SignInScreen(ui, model)
+                val finding = ui.finding
+                when {
+                    !ui.signedIn -> SignInScreen(ui, model)
+                    finding != null -> FindScreen(finding, ui, model)
+                    else -> Remote(ui, model)
+                }
             }
         }
     }
@@ -70,8 +75,8 @@ class MainActivity : ComponentActivity() {
 
 private enum class Tab(val label: String, @DrawableRes val icon: Int) {
     Shop("Shop", R.drawable.ic_store),
-    Orders("Orders", R.drawable.ic_receipt),
-    Pcs("PCs", R.drawable.ic_monitor),
+    Orders("Orders", R.drawable.ic_file_text),
+    Printer("Printer", R.drawable.ic_printer),
     More("More", R.drawable.ic_settings),
 }
 
@@ -100,9 +105,9 @@ private fun Remote(ui: Ui, model: RemoteModel) {
     ) { bottom ->
         Box(Modifier.fillMaxSize()) {
             when (tab) {
-                Tab.Shop -> ShopScreen(ui, model, bottom, { open = it.id }, { tab = Tab.Orders }) { tab = Tab.Pcs }
+                Tab.Shop -> ShopScreen(ui, model, bottom, { open = it.id }, { tab = Tab.Orders }) { tab = Tab.Printer }
                 Tab.Orders -> OrdersScreen(ui, model, bottom) { open = it.id }
-                Tab.Pcs -> PcsScreen(ui, model, bottom)
+                Tab.Printer -> PrinterScreen(ui, model, bottom)
                 Tab.More -> MoreScreen(ui, model, bottom)
             }
         }

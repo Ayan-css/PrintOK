@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">PrintOk Remote</string>
-    <string name="watch_description">Watches the shop between orders so the owner hears about cash orders and printer problems straight away. Turned on by the owner in the app.</string>
+    <string name="app_name">PrintOk</string>
+    <string name="watch_description">Prints the shop’s paid orders on its Wi-Fi printer as they arrive, and tells the owner about cash orders and printer problems. Both are turned on by the owner in the app.</string>
 </resources>

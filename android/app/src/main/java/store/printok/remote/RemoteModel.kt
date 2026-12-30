@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import store.printok.remote.print.PrinterAddress
+import store.printok.remote.print.PrinterRefused
 import java.time.Instant
 
 data class Ui(
@@ -34,6 +36,7 @@ data class Ui(
     val bucket: String = "all",
     val devices: Map<String, List<Device>> = emptyMap(),
     val code: PairingCode? = null,
+    val finding: Finding? = null,
 ) {
     val printer: PrinterState? get() = shop?.printers?.let { all -> all.firstOrNull { it.id == printerId } ?: all.firstOrNull() }
 }
@@ -41,6 +44,11 @@ data class Ui(
 class RemoteModel(app: Application) : AndroidViewModel(app) {
     private val session = (app as RemoteApp).session
     private val api = (app as RemoteApp).api
+    private val desk = (app as RemoteApp).station
+
+    /** What this phone prints, if it prints. */
+    val station = desk.ui
+    val ownDevice get() = session.station?.deviceId
 
     private val _ui = MutableStateFlow(Ui(session.signedIn, session.email.orEmpty(), session.look, session.watching))
     val ui = _ui.asStateFlow()
@@ -66,8 +74,13 @@ class RemoteModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun signOut(why: String? = null) {
-        WatchService.stop(getApplication())
+        // A session that ran out is no reason to shut the shop: the printing has its own key.
+        if (why == null && session.station != null) {
+            viewModelScope.launch { desk.close(); signOut(null) }
+            return
+        }
         session.end()
+        WatchService.refresh(getApplication())
         _ui.value = Ui(false, session.email.orEmpty(), session.look, false, signInProblem = why)
     }
 
@@ -182,13 +195,76 @@ class RemoteModel(app: Application) : AndroidViewModel(app) {
 
     fun closeCode() { _ui.update { it.copy(code = null) }; loadDevices() }
 
+    // --- Printing from this phone ---------------------------------------------------
+
+    fun find(printerId: String?) { if (printerId != null) _ui.update { it.copy(finding = Finding(printerId)) } }
+    fun stopFinding() = _ui.update { it.copy(finding = null) }
+    fun lookAgain() = finding { it.copy(met = null, problem = null, asking = null) }
+    private fun finding(change: (Finding) -> Finding) = _ui.update { it.copy(finding = it.finding?.let(change)) }
+
+    suspend fun listen() = Discover(getApplication()).printers().collect { all -> finding { it.copy(found = all) } }
+
+    fun meetTyped(text: String) {
+        val m = Regex("""^(?:ipps?://|https?://)?(\d{1,3}(?:\.\d{1,3}){3}|[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*)(?::(\d{1,5}))?(/.*)?$""").find(text)
+        if (m == null) return finding { it.copy(problem = "That does not look like an address. It is four numbers with dots between them.") }
+        val path = m.groupValues[3].takeIf { it.length > 1 } ?: "/ipp/print"
+        meet(PrinterAddress(m.groupValues[1], m.groupValues[2].toIntOrNull() ?: 631, path), null)
+    }
+
+    fun meet(address: PrinterAddress, name: String?) {
+        if (_ui.value.finding?.asking != null) return
+        finding { it.copy(asking = address.host, problem = null) }
+        viewModelScope.launch {
+            try {
+                val met = desk.meet(address)
+                finding { it.copy(met = met, name = name ?: met.second.name, asking = null) }
+            } catch (e: PrinterRefused) {
+                finding { it.copy(problem = e.message, asking = null) }
+            }
+        }
+    }
+
+    fun usePrinter() {
+        val f = _ui.value.finding ?: return
+        val (address, can) = f.met ?: return
+        finding { it.copy(asking = address.host, problem = null) }
+        viewModelScope.launch {
+            val problem = attempt { desk.open(f.printerId, f.name, address, can) }
+            finding { it.copy(asking = null, problem = problem, done = problem == null) }
+            loadDevices()
+        }
+    }
+
+    fun printTest() = own("test", "Test page sent.") { desk.testPage(_ui.value.shop?.shopName ?: "Your shop").also { p -> finding { it.copy(tested = p == null, problem = p) } } }
+    fun printPoster() = own("poster", "Your poster has printed. Put it where customers wait.") { desk.poster(_ui.value.shop?.shopName ?: "Your shop") }
+
+    private fun own(id: String, done: String, print: suspend () -> String?) {
+        if (id in _ui.value.busy) return
+        _ui.update { it.copy(busy = it.busy + id) }
+        viewModelScope.launch {
+            var said: String? = null
+            val problem = attempt { said = print() } ?: said
+            _ui.update { it.copy(busy = it.busy - id) }
+            _news.send(problem ?: done)
+        }
+    }
+
+    fun stopStation() {
+        viewModelScope.launch {
+            desk.close()
+            WatchService.refresh(getApplication())
+            loadDevices()
+            _news.send("This phone has stopped printing for the shop.")
+        }
+    }
+
     // --- Settings -----------------------------------------------------------------
 
     fun setLook(look: String) { session.look = look; _ui.update { it.copy(look = look) } }
 
     fun setWatching(on: Boolean) {
         session.watching = on
-        if (on) WatchService.start(getApplication()) else WatchService.stop(getApplication())
+        WatchService.refresh(getApplication())
         _ui.update { it.copy(watching = on) }
     }
 

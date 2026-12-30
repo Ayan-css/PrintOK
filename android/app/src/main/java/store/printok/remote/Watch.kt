@@ -76,7 +76,8 @@ object Notify {
 }
 
 /**
- * Asks after the shop every half minute while the app is closed.
+ * What goes on while the app is closed: asking after the shop every half minute
+ * for alerts, and printing its orders if this phone is the shop's printer.
  *
  * It asks, and is not told, because being told needs Google's push service and
  * an account with it. The cost is some battery and a line in the notification
@@ -85,20 +86,37 @@ object Notify {
 class WatchService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var watching: Job? = null
+    private var printing: Job? = null
     private var awake: PowerManager.WakeLock? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val first = Notify.watching(this, "Watching your shop")
+        val app = application as RemoteApp
+        val first = Notify.watching(this, if (app.session.station != null) "Printing for your shop" else "Watching your shop")
+        // Always, and before anything else: Android stops an app that promises this and does not do it.
         if (Build.VERSION.SDK_INT >= 34) startForeground(Notify.WATCH_ID, first, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         else startForeground(Notify.WATCH_ID, first)
 
-        if (watching == null) {
-            awake = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "printok:watch").apply { acquire() }
-            watching = scope.launch { watch() }
+        val watch = app.session.signedIn && app.session.watching
+        val print = app.session.station != null
+        if (!watch) { watching?.cancel(); watching = null } else if (watching?.isActive != true) watching = scope.launch { watch() }
+        if (!print) { printing?.cancel(); printing = null } else if (printing?.isActive != true) printing = scope.launch {
+            launch { app.station.ui.collect { show(line(it)) } }
+            app.station.work()
+            refresh(app)
         }
+        if (!watch && !print) { stopSelf(); return START_NOT_STICKY }
+        if (awake == null) awake = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "printok:watch").apply { acquire() }
         return START_STICKY
+    }
+
+    private fun line(s: StationUi) = when {
+        s.printer == null -> "Watching your shop"
+        s.missing -> "${s.printer} is not answering"
+        s.printing != null -> "Printing ${s.printing}".trim()
+        s.status != null && s.status.code != "OK" -> "${s.printer} needs you"
+        else -> "Ready to print on ${s.printer}"
     }
 
     private suspend fun watch() {
@@ -106,7 +124,7 @@ class WatchService : Service() {
         var before: Snapshot? = null
         var misses = 0
         while (true) {
-            if (!app.session.signedIn || !app.session.watching) { stopSelf(); return }
+            if (!app.session.signedIn || !app.session.watching) return
             try {
                 val now = app.api.snapshot()
                 misses = 0
@@ -115,20 +133,20 @@ class WatchService : Service() {
                     old.cash.filter { o -> now.cash.none { it.id == o.id } }.forEach { Notify.clear(this, "cash-${it.id}") }
                     old.held.filter { o -> now.held.none { it.id == o.id } }.forEach { Notify.clear(this, "held-${it.id}") }
                 }
-                show("${now.shopName}: ${Shop.headline(now, now.printers.firstOrNull()).title}")
+                if (app.session.station == null) show("${now.shopName}: ${Shop.headline(now, now.printers.firstOrNull()).title}")
                 before = now
             } catch (e: Refused) {
                 if (e.status == 401) {
                     Notify.send(this, Alert("session", "Sign in to PrintOk again", "Your session has ended, so alerts have stopped.", true))
                     app.session.end()
-                    stopSelf()
+                    refresh(app)
                     return
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 // The phone's own connection, most of the time. Not the shop's news.
-                if (++misses == 4) show("No connection. Alerts are waiting for it.")
+                if (++misses == 4 && app.session.station == null) show("No connection. Alerts are waiting for it.")
             }
             delay(30_000)
         }
@@ -149,7 +167,12 @@ class WatchService : Service() {
 
     companion object {
         fun start(c: Context) { c.startForegroundService(Intent(c, WatchService::class.java)) }
-        fun stop(c: Context) { c.stopService(Intent(c, WatchService::class.java)) }
+
+        /** After a setting changed: starts what should run, and stops the rest. */
+        fun refresh(c: Context) {
+            val s = (c.applicationContext as RemoteApp).session
+            if (s.station != null || (s.signedIn && s.watching)) start(c) else c.stopService(Intent(c, WatchService::class.java))
+        }
     }
 }
 
@@ -157,6 +180,6 @@ class WatchService : Service() {
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val session = (context.applicationContext as RemoteApp).session
-        if (session.signedIn && session.watching) runCatching { WatchService.start(context) }
+        if (session.station != null || (session.signedIn && session.watching)) runCatching { WatchService.start(context) }
     }
 }
