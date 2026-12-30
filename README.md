@@ -351,11 +351,81 @@ Shop-side setup: [`agent/windows-print-agent/INSTALL.md`](agent/windows-print-ag
 | Database | Cloudflare D1 `printok` | Migrated with the API |
 | Documents | Cloudflare R2 `printok-documents` | — |
 | Agent binary | GitHub Releases | GitHub Actions on `agent/**` changes |
+| Android app | GitHub Releases, tag `android` | GitHub Actions, once the [signing key](#android-app-signing-key) is set |
 
 `wrangler.jsonc` is the source of truth for bindings: a binding added only in the
 dashboard is removed by the next deploy.
 
 Details: [`docs/deployment-guide.md`](docs/deployment-guide.md).
+
+---
+
+### Android app signing key
+
+Android installs an update only if it is signed with the same key as the copy
+already on the phone. So the app needs one permanent key, made once and kept for
+good. Until it is set, the "Android app" workflow signs with a temporary key that
+changes every build: fine for testing, not for shops.
+
+> **This repository is public.** Never commit the key, its base64 text or its
+> password, and never paste them into an issue, a pull request or a chat.
+
+**1. Make the key**, on your own computer and outside this folder. You need a
+Java JDK (`sudo pacman -S jdk-openjdk` on Arch).
+
+```bash
+mkdir -m 700 -p ~/printok-key && cd ~/printok-key
+keytool -genkeypair -keystore printok.jks -alias printok \
+  -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=PrintOk"
+```
+
+It asks for a new password, twice. Use a long one from a password manager. The
+alias must stay `printok`, because the workflow looks for that name.
+
+**2. Back it up before going on.** Keep `printok.jks` and its password in two
+safe places, such as a password manager and an offline USB drive. GitHub never
+shows a secret again, so it is not a backup. If the key is lost, every shop has
+to uninstall the app and set it up again.
+
+**3. Turn the key into text** that GitHub can store:
+
+```bash
+base64 -w0 printok.jks > printok-base64.txt
+```
+
+**4. Add two secrets on GitHub**: Settings, then Secrets and variables, then
+Actions, then New repository secret. Names must match exactly.
+
+| Name | Value |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | Everything in `printok-base64.txt`, which is one long line |
+| `ANDROID_KEYSTORE_PASSWORD` | The password from step 1 |
+
+Then delete the text copy: `rm printok-base64.txt`.
+
+**5. Publish.** On GitHub: Actions, then Android app, then Run workflow, on
+`main`. When it passes, `PrintOk.apk` is in the release named
+[PrintOk for Android](https://github.com/Ayan-css/PrintOK/releases/tag/android).
+After that, each push to `main` that touches the app or the API publishes it
+again. For a new version, raise `versionCode` and `versionName` in
+`android/app/build.gradle.kts` first.
+
+**6. Uninstall any test copy** before installing the published app. It was signed
+with a temporary key, so Android refuses to update it.
+
+If it goes wrong:
+
+| What you see | What to do |
+|---|---|
+| The run passes, but there is no release | `ANDROID_KEYSTORE_BASE64` is missing, or the run was not on `main` |
+| "keystore password was incorrect" | Set `ANDROID_KEYSTORE_PASSWORD` again, with no space or new line after it |
+| "No key with alias 'printok'" | The key was made with another alias. Make it again as in step 1 |
+| "App not installed" on the phone | A copy signed with another key is on it. Uninstall that first |
+
+If the key or its password ever leaks, do not carry on with it: anyone holding it
+can sign an app that phones accept as an update to PrintOk.
+
+How the app itself works: [`docs/android-app.md`](docs/android-app.md).
 
 ---
 

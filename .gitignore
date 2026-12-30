@@ -17,6 +17,9 @@ obj/
 *.pem
 *.key
 *.pfx
+*.jks
+*.keystore
+printok-base64.txt
 *.cer
 *.crt
 credentials.json
